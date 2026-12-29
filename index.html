@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Tracker</title>
+<meta name="claude:search" content="Dark productivity app with a left sidebar: dashboard, nutrition and study. Log meals and study time, see daily goals, charts and weekly statistics, and start an adjustable study timer in which a glowing yellow dot climbs to the summit on one of 24 painted mountain pictures. Near-black background with orange accents. Also: calorie counter, study tracker, study timer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#131211;--side:#0c0b0b;--card:#1c1b19;--up:#282623;--line:#34312d;--ink:#f3efe8;--mut:#aaa398;--acc:#cf7d60;--o:#c06a45;--b:#4a83c9;--g:#3aa277;--sel:#3a2f29;--on:#1a0f0a;--track:#2b2926;--serif:"Source Serif 4",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font:400 clamp(28px,4vw,38px)/1.1 var(--serif)}
+h2{font:400 24px/1.2 var(--serif)}
+h3{font-size:16px;font-weight:600;line-height:1.3}
+small,.mut{color:var(--mut);font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:10px;min-height:44px;padding:0 14px}
+button:hover{background:var(--up)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--on);font-weight:600}.pri:hover{background:#dd8a6d}
+.sec{background:var(--up)}.sec:hover{background:var(--line)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+input::placeholder{color:#8a8378}
+label{display:grid;gap:5px;font-size:14px;color:var(--mut)}label>*{color:var(--ink);font-size:16px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+
+#side{width:268px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:12px 10px;gap:2px;overflow-y:auto}
+#side .top{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px 10px;font:500 21px var(--serif)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}
+#side nav button,#side .go{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:0 10px;flex:none}
+#side nav button svg{color:var(--mut)}
+#side [aria-current=page]{background:var(--up)}#side [aria-current=page] svg{color:var(--acc)}
+#side .go svg{background:var(--acc);color:var(--on);border-radius:50%;padding:3px;width:24px;height:24px;margin-left:-2px}
+#side h4{margin:18px 10px 4px;font-size:13px;font-weight:500;color:var(--mut)}
+#side .day{justify-content:space-between}#side .day span:last-child,#side .soon{color:var(--mut);font-size:13px;margin-left:auto;white-space:nowrap}
+#side .foot{margin-top:auto;padding-top:14px}
+body.shut #side{display:none}
+#open{display:none;position:fixed;left:10px;top:10px;z-index:4;background:var(--up)}
+body.shut #open{display:grid}
+#veil{display:none}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden}
+#main{max-width:1180px;margin:auto;padding:26px clamp(16px,3.2vw,44px) 70px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+body.shut #main{padding-top:64px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.card{background:var(--card);border-radius:16px;padding:18px 20px}
+.note{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--track);border-radius:14px;padding:10px 12px 10px 18px;font-size:15px}
+.date{display:flex;align-items:center;background:var(--card);border-radius:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.big{font:400 clamp(46px,7vw,68px)/1 var(--serif)}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:20px}
+.m{display:grid;gap:6px;font-size:15px}.m>div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bar{height:8px;border-radius:8px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--c,var(--o));opacity:.82}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--up);font-size:15px;display:inline-flex;align-items:center;gap:8px;text-align:left}
+.chip:hover{background:var(--line)}
+.chip[aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 1px var(--o)}.chip[aria-pressed=true] svg{color:var(--o)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal small{font-size:13px}
+.cal button{padding:0;min-height:42px;border-radius:9px;position:relative;font-size:15px;font-variant-numeric:tabular-nums}
+.cal button:disabled{color:#6f695f;cursor:default;background:none}
+.cal .sel{outline:2px solid var(--ink);outline-offset:1px}
+.cal b{position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:currentColor}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);align-items:center}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.seg{display:inline-flex;background:var(--card);border-radius:12px;padding:3px}.seg button{min-height:40px}.seg [aria-pressed=true]{background:var(--up);color:var(--ink)}
+.ch{display:flex;flex-direction:column;gap:10px}.ch header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ch header p{font-size:14px;color:var(--mut)}.ch header div:last-child{display:flex;margin:-8px -10px 0 0;color:var(--mut)}
+.plot svg{display:block;width:100%;touch-action:pan-y}
+.plot text{fill:var(--mut);font:13px Inter,sans-serif}.plot text.v{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.hb{display:grid;gap:9px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.hb>div{display:grid;grid-template-columns:minmax(92px,34%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:15px}
+.hb span:last-child{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.split{display:flex;gap:2px;height:28px}.split i{border-radius:4px;font:600 14px/28px Inter;padding-left:8px;color:#0d0d0d;overflow:hidden}
+.scroll{overflow:auto;max-height:260px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:500;color:var(--mut);font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line)}td:not(:first-child),th:not(:first-child){text-align:right}
+.li{display:grid;gap:4px 10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;grid-template-columns:minmax(0,1fr) auto 44px}
+.li input{width:76px;text-align:right}
+.res{display:grid;max-height:300px;overflow-y:auto}.res button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;padding:6px 10px}.res button span:last-child{color:var(--mut);font-size:14px;text-align:right;flex:none}
+.res [aria-pressed=true]{background:var(--track)}
+.empty{color:var(--mut);padding:16px 0}
+.hg{display:grid;grid-template-columns:minmax(120px,1fr) repeat(7,44px) 58px 44px;gap:6px;align-items:center;min-width:600px}
+.hg .c{width:44px;height:44px;padding:0;background:var(--up);display:grid;place-items:center}.hg .c[aria-pressed=true]{background:var(--sel);color:#e0a187}.hg .c:disabled{opacity:.45;cursor:default}
+.hg small{text-align:center}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#000;border-radius:9px;padding:7px 11px;font-size:14px;opacity:0;white-space:pre-line;max-width:240px}
+#toast{position:fixed;z-index:9;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#17140f;border-radius:12px;padding:4px 8px 4px 18px;display:none;align-items:center;gap:8px;min-height:48px;max-width:92vw}
+#toast button{color:#8f3a1c;font-weight:600}#toast button:hover{background:#e0d9cd}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+.ch header>div:last-child{flex:none}.g2>.ch:last-child:nth-child(odd){grid-column:1/-1}
+.g3 .m>div:first-child{flex-direction:column;gap:0}
+@media(max-width:600px){.m>div:first-child{flex-direction:column;gap:0}}
+@media(max-width:980px){.hero,.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){#side{position:fixed;inset:0 auto 0 0;z-index:6;width:min(300px,86vw)}body:not(.shut) #veil{display:block;position:fixed;inset:0;background:#000a;z-index:5}.card{padding:16px}}
+.meal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.meal p{color:var(--mut);font-size:15px}
+.amt{display:flex;gap:10px;align-items:center;padding:4px 10px 12px;background:var(--track);border-radius:0 0 10px 10px;margin-top:-6px}.amt input{width:92px;text-align:right}.amt .pri{margin-left:auto}
+.res{max-height:none}.wide .hb span:last-child{min-width:86px}
+main{scrollbar-gutter:stable}
+#side{font-family:var(--serif);font-size:18px}
+#tw-slot{aspect-ratio:16/9}
+.tw{position:relative;width:100%;height:100%;overflow:hidden;border-radius:18px;background:#14161f;color:#fff;isolation:isolate}
+.tw .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55)}
+.tw>svg.sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tw .hit{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;background:none}.tw .hit:focus-visible{outline-offset:-4px}
+.tw .cp circle{fill:#fff6d8;opacity:.75}
+.tw .lb text{font-family:var(--serif);fill:#fffaf0;filter:drop-shadow(0 0 2px #000a) drop-shadow(0 1px 5px #000a)}
+@keyframes glow{50%{opacity:.65}}.tw .gw{animation:glow 3.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.tw .gw{animation:none}}
+.pill,.pan,.tw .gl#tx{background:#0000008c;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill{position:absolute;left:18px;bottom:18px;display:flex;align-items:baseline;gap:12px;padding:8px 16px;border-radius:14px}.pill:hover{background:#000000b0}.pill b{font:400 26px/1.2 var(--serif);font-variant-numeric:tabular-nums}.pill .s{color:#ddd8ce;font-size:15px}
+.pan{position:absolute;left:clamp(16px,3vw,44px);top:50%;transform:translateY(-50%);width:312px;max-height:calc(100% - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;border-radius:18px;padding:14px 18px 18px;display:none}
+.tw.full:not(.calm) .pan{display:block}.tw.open:not(.calm) .pill{display:none}
+.p1{display:grid;gap:12px}.p2{display:none;gap:8px}.pics .p1{display:none}.pics .p2{display:grid}
+.pan .s,.pan label,.pan .all{color:#ddd8ce;font-size:15px}.pan .t{font-size:58px;font-variant-numeric:tabular-nums;margin-top:-10px}.pan button:hover{background:#ffffff1f}.pan .pri:hover{background:#dd8a6d}
+.pan #thide{margin-right:-10px;color:#ddd8ce}
+.sb{display:flex;gap:4px}.sb span{height:4px;border-radius:2px;background:#ffffff30;overflow:hidden}.sb i{display:block;height:100%;width:0;background:#f3cf6a}
+.set{display:grid;gap:2px}.tw.on .set{display:none}.st{display:grid;grid-template-columns:1fr 44px 74px 44px;align-items:center}.st input{background:none;border:0;padding:0;text-align:center;font-family:var(--serif);font-size:18px}.st button{font-size:20px}
+.pan select{background:#ffffff14;border-color:#ffffff2e}.pan option{background:#1c1b19}
+.pan .gl{background:#ffffff1a}.pic{display:grid;grid-template-columns:72px 1fr 20px;gap:12px;align-items:center;text-align:left;padding:4px 8px 4px 4px;margin:0 -4px}.pic img{width:72px;height:41px;object-fit:cover;border-radius:6px;display:block}
+.lands{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lands button{padding:4px;display:grid;gap:5px;text-align:left;font-size:14px;line-height:1.25;align-content:start}.lands img{width:100%;aspect-ratio:16/9;border-radius:7px;display:block}.lands [aria-pressed=true]{background:#ffffff24;box-shadow:inset 0 0 0 1px #f3cf6a}
+#tx{position:absolute;right:18px;top:18px;display:none}.tw.open #tx{display:grid}
+#tm{position:fixed;inset:0;z-index:8;display:none}#tm.on{display:block}#tm .tw{position:absolute}#tm .tw.full{border-radius:0;inset:0}
+@media(max-aspect-ratio:1/1){.tw.full>svg.sc{top:74px;height:56.25vw}.tw.full .pan{left:14px;right:14px;width:auto;top:calc(86px + 56.25vw);transform:none;max-height:calc(100% - 100px - 56.25vw)}}
+@media(max-width:600px){.amt{flex-wrap:wrap}.pill{left:10px;bottom:10px;padding:4px 12px;min-height:40px}.pill b{font-size:21px}}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Sidebar"></aside>
+<div id="veil" data-a="side"></div>
+<button id="open" class="ic" data-a="side" aria-label="Open sidebar"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14"/></svg></button>
+<main><div id="main"><p class="mut">Loading your data …</p></div></main>
+<div id="tm" role="dialog" aria-modal="true" aria-label="Study timer"></div>
+<div id="tip" role="status"></div><div id="toast" role="status"></div>
+<script>
+{
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s), h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const f=(n,d=0)=>(+n||0).toLocaleString('en-GB',{maximumFractionDigits:d});
+const num=s=>{const t=String(s??'').trim(),n=parseFloat(/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(t)?t.replace(/,/g,''):t.replace(',','.'));return n>=0&&n<1e5?n:0};
+const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const D=s=>{const [y,m,d]=s.split('-');return new Date(+y,m-1,+d)}, today=()=>iso(new Date());
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>add(s,-((D(s).getDay()+6)%7));
+const fd=(s,o={day:'numeric',month:'numeric'})=>D(s).toLocaleDateString('en-GB',o);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sum=a=>a.reduce((x,y)=>x+y,0), avg=a=>a.length?sum(a)/a.length:0;
+const IC={dash:'M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z',food:'M7 3v7a2.5 2.5 0 0 1-3-2.500V3M7 10v11M10 3v4.500A2.500 2.500 0 0 1 7 10M17 13V3c-2.500 1-4 4-4 7v3zM17 13v8',gym:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',habit:'M4 12.500 9 17.500 20 6.500',learn:'M4 5c3 0 6 .5 8 2 2-1.500 5-2 8-2v13c-3 0-6 .5-8 2-2-1.500-5-2-8-2zM12 7v13',timer:'M12 8v5l3 2M9 2h6M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6 8-6s8 2 8 6',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6 6 18',l:'M14 6l-6 6 6 6',r:'M10 6l6 6-6 6',side:'M4 5h16v14H4zM9 5v14',table:'M4 5h16v14H4zM4 10h16M10 5v14',play:'M7 5l12 7-12 7z',pause:'M8 5v14M16 5v14',land:'M3 19l6-10 4 6 3-4 5 8zM17 7h.01',hide:'M3 3l18 18M10 6c5-1 9 2 11 6-.7 1.300-1.500 2.500-2.600 3.500M6 8c-1.300 1-2.300 2.400-3 4 2.500 5 8 7.500 13 5'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+
+/* ---------- Nutrients: the order is fixed in storage, only append at the end ---------- */
+const N=[['Calories','kcal'],['Protein','g'],['Carbohydrates','g'],['Fat','g'],['Fibre','g'],['Vitamin A','µg'],['Vitamin C','mg'],['Vitamin D','µg'],['Vitamin E','mg'],['Vitamin K','µg'],['Vitamin B6','mg'],['Folate','µg'],['Vitamin B12','µg'],['Calcium','mg'],['Iron','mg'],['Magnesium','mg'],['Zinc','mg'],['Potassium','mg'],['Sodium','mg'],['Omega-3 (EPA/DHA)','mg']];
+const REF={m:[850,110,20,13,70,1.6,300,4,1000,11,350,14,4000,2400,250],w:[700,95,20,11,60,1.4,300,4,1000,16,300,8,4000,2400,250]};
+const MICRO=[5,6,7,8,9,10,11,12,13,14,15,16,17,19], NA=18;
+/* Name | serving in g | values per 100 g in the order of N */
+const FOODS=`Rolled oats|60|370,13.5,59,7,10,0,0,0,.4,2,.12,50,0,50,4.3,135,3.6,360,5,0
+Low-fat quark|250|67,12,4,.2,0,2,1,0,0,0,.05,16,.9,110,.1,11,.5,130,40,0
+Skyr, plain|200|63,11,4,.2,0,2,0,0,0,0,.05,12,.6,130,.1,11,.5,150,45,0
+Yoghurt 3.5%|200|61,3.5,4.7,3.3,0,27,.5,.1,.1,.2,.03,7,.4,121,.05,12,.6,155,46,0
+Milk 1.5%|250|47,3.4,4.8,1.5,0,14,1,0,0,.1,.04,5,.4,120,.05,11,.4,150,45,0
+Gouda|30|356,25,1,27,0,165,0,.5,.2,2.3,.08,21,1.5,700,.2,29,3.9,121,820,0
+Cottage cheese|200|98,11,3.4,4.3,0,37,0,.1,.1,0,.05,12,.4,83,.1,8,.4,104,364,0
+Whey protein|30|390,78,7,6,0,0,0,0,0,0,.2,20,1.5,500,1,70,1.5,500,250,0
+Egg|58|143,12.6,.7,9.5,0,160,0,2,1,.3,.17,47,.9,56,1.75,12,1.3,138,142,58
+Chicken breast, cooked|150|165,31,0,3.6,0,6,0,.1,.3,.3,.6,4,.3,15,1,29,1,256,74,20
+Lean ground beef|150|137,21,0,5,0,4,0,.1,.2,1,.38,5,2.2,10,2.4,22,5,346,66,0
+Salmon, cooked|150|206,22,0,12,0,60,3.7,13,1.1,.1,.65,34,2.8,15,.3,30,.4,384,61,2100
+Tuna in water|130|116,25.5,0,.8,0,17,0,1.7,.3,.2,.35,4,3,11,1.5,27,.8,237,250,270
+Sardines in oil|100|208,24.6,0,11.5,0,32,0,4.8,2,2.6,.17,10,8.9,382,2.9,39,1.3,397,307,980
+Tofu|150|144,15.5,3,9,2,0,0,0,0,2.4,.09,29,0,350,2.5,58,1.6,237,14,0
+Lentils, cooked|200|116,9,20,.4,7.9,0,1.5,0,.1,1.7,.18,181,0,19,3.3,36,1.3,369,2,0
+Chickpeas, cooked|150|164,8.9,27.4,2.6,7.6,1,1.3,0,.35,4,.14,172,0,49,2.9,48,1.5,291,7,0
+Rice, cooked|200|130,2.7,28,.3,.4,0,0,0,0,0,.09,3,0,10,.2,12,.5,35,1,0
+Wholegrain pasta, cooked|250|149,6,30,1.7,3.9,0,0,0,.2,.7,.09,21,0,13,1.7,54,1.3,96,4,0
+Potatoes, boiled|250|87,1.9,20,.1,1.8,0,13,0,0,2,.3,10,0,5,.3,22,.3,379,4,0
+Sweet potato, baked|200|90,2,20.7,.15,3.3,961,19.6,0,.7,2.3,.29,6,0,38,.7,27,.3,475,36,0
+Wholegrain bread|50|215,7.5,39,1.5,8,0,0,0,.5,3,.2,30,0,40,2.3,60,1.6,260,450,0
+Broccoli, cooked|200|35,2.4,7.2,.4,3.3,77,65,0,1.5,141,.2,108,0,40,.7,21,.45,293,41,0
+Spinach, cooked|150|23,3,3.8,.3,2.4,524,9.8,0,2.1,494,.24,146,0,136,3.6,87,.76,466,70,0
+Red bell pepper|150|31,1,6,.3,2.1,157,128,0,1.6,4.9,.29,46,0,7,.4,12,.25,211,4,0
+Carrot|100|41,.9,9.6,.2,2.8,835,6,0,.7,13,.14,19,0,33,.3,12,.24,320,69,0
+Tomato|150|18,.9,3.9,.2,1.2,42,14,0,.5,8,.08,15,0,10,.3,11,.17,237,5,0
+Mushrooms|100|22,3.1,3.3,.3,1,0,2,.2,0,0,.1,17,0,3,.5,9,.5,318,5,0
+Avocado|100|160,2,8.5,14.7,6.7,7,10,0,2.1,21,.26,81,0,12,.55,29,.64,485,7,0
+Banana|120|89,1.1,22.8,.3,2.6,3,8.7,0,.1,.5,.37,20,0,5,.26,27,.15,358,1,0
+Apple|150|52,.3,13.8,.2,2.4,3,4.6,0,.2,2.2,.04,3,0,6,.1,5,.04,107,1,0
+Orange|150|47,.9,11.8,.1,2.4,11,53,0,.2,0,.06,30,0,40,.1,10,.07,181,0,0
+Blueberries|125|57,.7,14.5,.3,2.4,3,9.7,0,.6,19,.05,6,0,6,.3,6,.16,77,1,0
+Almonds|30|579,21,21.6,50,12.5,0,0,0,25.6,0,.14,44,0,269,3.7,270,3.1,733,1,0
+Walnuts|30|654,15,13.7,65,6.7,1,1.3,0,.7,2.7,.54,98,0,98,2.9,158,3.1,441,2,0
+Pumpkin seeds|20|559,30,10.7,49,6,1,1.9,0,2.2,7.3,.14,58,0,46,8.8,592,7.8,809,7,0
+Peanut butter|20|598,22,22,51,5,0,0,0,9,.3,.44,87,0,49,1.7,168,2.5,558,17,0
+Olive oil|10|884,0,0,100,0,0,0,0,14.4,60,0,0,0,1,.6,0,0,1,2,0
+Dark chocolate|25|598,7.8,46,43,10.9,2,0,0,.6,7.3,.04,0,.3,73,11.9,228,3.3,715,20,0`.split('\n').map(l=>{const [n,p,v]=l.split('|');return{n,p:+p,v:v.split(',').map(Number)}});
+const MEALS=['Breakfast','Lunch','Dinner','Snacks'];
+const MUS=['Chest','Back','Legs','Shoulders','Arms','Core'];
+const EX={'Bench press':'Chest','Incline bench press':'Chest','Dips':'Chest','Cable fly':'Chest','Pull-ups':'Back','Barbell row':'Back','Lat pulldown':'Back','Deadlift':'Back','Squat':'Legs','Leg press':'Legs','Romanian deadlift':'Legs','Leg curl':'Legs','Calf raise':'Legs','Shoulder press':'Shoulders','Lateral raise':'Shoulders','Face pulls':'Shoulders','Biceps curls':'Arms','Triceps pushdown':'Arms','Plank':'Core','Leg raise':'Core'};
+const PLAN={Push:['Bench press','Incline bench press','Shoulder press','Lateral raise','Triceps pushdown'],Pull:['Pull-ups','Barbell row','Lat pulldown','Face pulls','Biceps curls'],Legs:['Squat','Romanian deadlift','Leg press','Leg curl','Calf raise'],'Full body':['Squat','Bench press','Barbell row','Shoulder press','Leg raise']};
+const SPORT=['Running','Cycling','Swimming','Football','Yoga','Hiking','Rowing'];
+const HAB=()=>[{id:'p',n:'Protein goal reached',auto:'p'},{id:'b',n:'Fibre goal reached',auto:'b'},{id:'w',n:'Water goal reached',auto:'w'},{id:'k',n:'Took creatine'},{id:'s',n:'At least 7 hours of sleep'},{id:'t',n:'10,000 steps'}];
+
+/* ---------- Modules: new tracker = entry here + view in VIEWS ---------- */
+const MODULES=[{id:'dashboard',n:'Dashboard',i:'dash'},{id:'nutrition',n:'Nutrition',i:'food'},{id:'study',n:'Study',i:'learn'}];
+
+/* ---------- State & storage ---------- */
+const S={view:'dashboard',date:today(),month:today().slice(0,7),range:30,f:{},demo:true,pick:null,plan:'Push',tab:{},menu:false,sub:'tracker',cat:null};
+let own={},demo={},ready=false,col=null,busy={},dirty={};
+const docs=()=>S.demo?demo:own;
+const cfg=()=>docs().cfg||{habits:HAB(),hide:[],foods:[],p:{}};
+const day=d=>docs()['d-'+d]||{d};
+const LS='my-tracker-v1';
+function save(id){
+ if(S.demo)return;
+ if(!col){try{localStorage.setItem(LS,JSON.stringify(own))}catch(e){toast('Saving is not possible in this browser.')}return}
+ dirty[id]=1;if(busy[id])return;busy[id]=1;
+ (async()=>{let tries=0;while(dirty[id]){dirty[id]=0;try{await col.doc(id).set(JSON.parse(JSON.stringify(own[id])));tries=0}catch(e){if(e?.code==='unavailable'&&tries++<2){dirty[id]=1;await new Promise(r=>setTimeout(r,900+Math.random()*900))}else toast('Not saved. Please check your connection and enter it again.')}}busy[id]=0})();
+}
+function edit(d,fn){const k='d-'+d,o=JSON.parse(JSON.stringify(docs()[k]||{d}));fn(o);docs()[k]=o;save(k);render()}
+function editCfg(fn){const o=JSON.parse(JSON.stringify(cfg()));fn(o);docs().cfg=o;save('cfg');render()}
+let tt;function toast(m,undo){const t=$('#toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();t.style.display='none'};t.append(b)}else t.style.paddingRight='18px';t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',6000)}
+function withUndo(d,fn,msg){const k='d-'+d,old=docs()[k],set=docs();edit(d,fn);toast(msg,()=>{set[k]=old;save(k);render()})}
+
+/* ---------- Calculations ---------- */
+function goals(){const c=cfg(),p={s:'m',age:26,cm:180,kg:76,act:1.55,z:'gain',...c.p};
+ let kcal=(10*p.kg+6.25*p.cm-5*p.age+(p.s==='w'?-161:5))*p.act+({gain:300,keep:0,cut:-400})[p.z];
+ kcal=c.g?.[0]||Math.round(kcal/10)*10;const pr=c.g?.[1]||Math.round(p.kg*(p.z==='cut'?2:1.8)),fat=c.g?.[3]||Math.round(kcal*.28/9),kh=c.g?.[2]||Math.max(0,Math.round((kcal-pr*4-fat*9)/4));
+ return{v:[kcal,pr,kh,fat,c.g?.[4]||30,...REF[p.s].map((x,i)=>c.g?.[i+5]||x)],water:c.water||2500,p}}
+const tot=o=>{const t=Array(20).fill(0);for(const x of o.foods||[])x.v.forEach((v,i)=>t[i]+=v*x.g/100);return t};
+const vol=o=>sum((o.sets||[]).map(s=>s.kg*s.r));
+const done=(o,x,g)=>x.auto?({p:()=>tot(o)[1]>=g.v[1]*.95,b:()=>tot(o)[4]>=g.v[4],w:()=>(o.water||0)>=g.water})[x.auto]():!!o.h?.[x.id];
+const habitsOn=d=>cfg().habits.filter(x=>!x.from||x.from<=d);
+const hp=(d,g=goals())=>{const hs=habitsOn(d);return hs.length?hs.filter(x=>done(day(d),x,g)).length/hs.length*100:0};
+const first=()=>Object.keys(docs()).filter(k=>k[0]==='d').map(k=>k.slice(2)).sort()[0]||today();
+const span=(n,end=today())=>Array.from({length:n},(_,i)=>add(end,i-n+1));
+const used=n=>span(n).filter(d=>d>=first());
+const weeks=n=>{const m=monday(today());return Array.from({length:n},(_,i)=>add(m,(i-n+1)*7))};
+const week=m=>Array.from({length:7},(_,i)=>add(m,i));
+const e1=s=>s.kg*(1+s.r/30);
+const pl=(n,a,b)=>f(n)+' '+(n===1?a:b);
+const trained=o=>!!(o.sets?.length||o.sport?.length);
+
+const CATS=['Mathematics','Languages','Sciences','Programming','Other'];
+const cats=()=>cfg().cats||CATS, lmin=d=>sum((day(d).learn||[]).map(x=>x.min));
+const dur=m=>{m=Math.round(m);const a=Math.floor(m/60),b=m%60;return a?a+' h'+(b?' '+b+' min':''):b+' min'};
+
+/* ---------- Sample data (kept in page memory only) ---------- */
+function makeDemo(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,o={cfg:{habits:HAB(),hide:[],foods:[],p:{}}},F=(m,l)=>l.split(',').map(t=>{const [n,g]=t.split(':'),x=FOODS.find(y=>y.n.startsWith(n));return{id:uid(),n:x.n,g:Math.round(g*(.86+R()*.3)/5)*5||5,m,v:x.v}});
+ const M=[['Rolled oats:80,Milk 1.5%:300,Banana:120,Whey protein:30,Peanut butter:20','Wholegrain bread:120,Egg:174,Gouda:40,Tomato:150,Orange:150','Skyr:300,Blueberries:125,Rolled oats:60,Walnuts:30,Apple:150'],['Chicken breast:180,Rice:320,Broccoli:200,Olive oil:12','Lean ground beef:180,Wholegrain pasta:320,Tomato:200,Olive oil:12','Lentils:250,Rice:220,Spinach:150,Yoghurt 3.5%:100,Olive oil:15'],['Salmon:150,Potatoes:350,Spinach:200,Olive oil:10','Tofu:200,Sweet potato:300,Red bell pepper:150,Olive oil:12','Wholegrain bread:150,Cottage cheese:200,Avocado:100,Carrot:100'],['Low-fat quark:250,Blueberries:125,Almonds:30','Yoghurt 3.5%:200,Banana:120,Pumpkin seeds:30','Dark chocolate:25,Apple:150,Whey protein:30']];
+ const B={'Bench press':70,'Incline bench press':55,'Shoulder press':42.5,'Lateral raise':10,'Triceps pushdown':27.5,'Pull-ups':76,'Barbell row':62.5,'Lat pulldown':60,'Face pulls':22.5,'Biceps curls':14,'Squat':90,'Romanian deadlift':80,'Leg press':150,'Leg curl':42.5,'Calf raise':70};
+ span(90).forEach((d,i)=>{const x={d,foods:[],h:{}},t=i===89,w=D(d).getDay(),pr=1+i/90*.12;
+  M.forEach((m,j)=>{if(t&&j>1)return;if(j===3&&R()<.12)return;x.foods.push(...F(j,m[Math.floor(R()*3)]))});
+  x.water=t?1500:1500+Math.round(R()*7)*250;
+  const pl={1:'Push',3:'Pull',5:'Legs'}[w];
+  if(pl&&(t||R()>.1)){x.plan=pl;x.sets=PLAN[pl].flatMap(e=>[0,1,2].map(q=>({id:uid(),e,m:EX[e],kg:Math.round(B[e]*pr/2.5)*2.5,r:(B[e]<30?12:8)-Math.floor(R()*2)-(q>1?1:0)})))}
+  if(w===6&&R()>.25)x.sport=[{id:uid(),n:'Running',min:30+Math.round(R()*20),km:5+Math.round(R()*30)/10}];
+  if(i%3===2||t)x.kg=Math.round((74+i/90*2+(R()-.5)*.7)*10)/10;
+  if(R()<.62+i/400)x.h.k=1;if(R()<.6)x.h.s=1;if(!t&&R()<.45+i/450)x.h.t=1;
+  if(i>86||R()<(w%6?.85:.4)){x.learn=[];const n=i>86?3:1+Math.floor(R()*3);for(let q=0;q<n;q++)x.learn.push({id:uid(),c:CATS[Math.floor(R()*R()*4)],min:R()<.6?50:25+Math.round(R()*8)*5})}
+  o['d-'+d]=x});return o}
+
+/* ---------- Charts ---------- */
+const tip=$('#tip');
+function showTip(t,x,y){tip.textContent=t;tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-r.width-6,x-r.width/2))+'px';tip.style.top=(y-r.height-14<4?y+18:y-r.height-14)+'px'}
+const hideTip=()=>tip.style.opacity=0;
+function nice(lo,hi){const s=(hi-lo)/4||1,p=10**Math.floor(Math.log10(s)),st=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=s*.999),a=[];for(let v=Math.floor(lo/st)*st;;v+=st){a.push(+v.toFixed(6));if(v>=hi-1e-9)break}return a}
+function plot(el,o){
+ const W=el.clientWidth;if(!W)return;const P=o.pts,vs=P.map(p=>p.v).filter(v=>v!=null);
+ if(!vs.length){el.innerHTML='<p class="empty">No entries in this period yet.</p>';return}
+ const H=210,r=o.line?44:8,t=20,b=26,ih=H-t-b;
+ const hi=Math.max(...vs,o.goal||0),lo=o.float?Math.min(...vs):0,tk=o.pct?[0,25,50,75,100]:nice(lo,hi===lo?lo+1:hi),a=tk[0],z=tk.at(-1),l=14+8*Math.max(3,...tk.map(v=>f(v,1).length)),iw=W-l-r;
+ const Y=v=>t+ih-(v-a)/(z-a)*ih,bw=iw/P.length,X=i=>l+bw*(i+.5);
+ const col=`var(--${o.c||'o'})`;let g=tk.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${f(v,1)}</text>`).join('');
+ const ev=Math.max(1,Math.ceil(54/bw));P.forEach((p,i)=>{if((P.length-1-i)%ev===0&&X(i)>l+12)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===P.length-1&&bw<40&&!o.line?'end':'middle'}">${h(p.l)}</text>`});
+ g+=`<rect class="hv" y="${t}" height="${ih}" width="${Math.max(bw,2)}" fill="#fff" opacity="0"/>`;
+ if(o.line){let path='',pen=0,q=[];P.forEach((p,i)=>{if(p.v==null){if(!o.join)pen=0;return}path+=(pen?'L':'M')+X(i)+' '+Y(p.v);pen=1;q.push(i)});
+  g+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;const e=q.at(-1);
+  g+=`<circle cx="${X(e)}" cy="${Y(P[e].v)}" r="5" fill="var(--o)" stroke="var(--card)" stroke-width="2"/><text class="v" x="${X(e)+9}" y="${Y(P[e].v)+4}">${f(P[e].v,o.dec||0)}</text>`}
+ else{const lastI=P.findLastIndex(p=>p.v),w=Math.max(1,Math.min(24,bw-2));P.forEach((p,i)=>{if(!p.v)return;const y=Y(p.v),k=Math.min(4,w/2,t+ih-y),x=X(i)-w/2;g+=`<path d="M${x} ${t+ih}V${y+k}q0 ${-k} ${k} ${-k}h${w-2*k}q${k} 0 ${k} ${k}V${t+ih}z" fill="${col}"${i===lastI?'':' opacity=".6"'}/>`})}
+ if(o.goal)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" stroke="${o.c?'var(--o)':'var(--mut)'}" stroke-width="1.5" stroke-dasharray="6 4"/><rect x="${l+4}" y="${Y(o.goal)-11}" width="${12+7.6*('Goal '+f(o.goal)+' '+o.u).length}" height="22" rx="6" fill="var(--up)"/><text x="${l+10}" y="${Y(o.goal)+5}" style="fill:var(--ink)">Goal ${f(o.goal)} ${h(o.u)}</text>`;
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${h(o.name)}. Use the arrow keys to read single values.">${g}</svg>`;
+ const sv=el.firstChild,hv=sv.querySelector('.hv');let cur=P.length;
+ const at=i=>{cur=Math.max(0,Math.min(P.length-1,i));const q=P[cur],b=sv.getBoundingClientRect();hv.setAttribute('x',X(cur)-bw/2);hv.setAttribute('opacity',.08);showTip((q.t||q.l)+'\n'+(q.v==null?'no entry':f(q.v,o.dec||0)+(o.u==='%'?'':' ')+o.u)+(o.goal?'\nGoal '+f(o.goal)+' '+o.u:''),b.left+X(cur),b.top+(q.v==null?t+40:Y(q.v)))};
+ const out=()=>{hv.setAttribute('opacity',0);hideTip()};
+ sv.onpointermove=sv.onpointerdown=e=>at(Math.floor((e.clientX-sv.getBoundingClientRect().left-l)/bw));sv.onpointerleave=sv.onblur=out;
+ sv.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();at(cur+k)}}
+}
+const hbars=(rows,max=100,c='o')=>rows.length?`<div class="hb" style="--c:var(--${c})">${rows.map(r=>`<div data-tip="${h(r.t)}"><span>${h(r.l)}</span><div class="bar"><i style="width:${Math.min(100,r.v/max*100)}%"></i></div><span>${h(r.s)}</span></div>`).join('')}</div>`:'<p class="empty">No entries in this period yet.</p>';
+const dl=d=>({l:fd(d),t:fd(d,{weekday:'long',day:'numeric',month:'long'})});
+const logged=n=>used(n).filter(d=>day(d).foods?.length);
+const nut=(i,n)=>used(n).map(d=>({...dl(d),v:day(d).foods?.length?tot(day(d))[i]:null}));
+const nw=n=>n<30?4:Math.ceil(n/7);
+const wk=(n,fn)=>weeks(nw(n)).map(m=>({l:fd(m),t:'Week of '+fd(m),v:fn(week(m))}));
+const topEx=()=>{const c={};for(const k in docs())for(const s of docs()[k].sets||[])c[s.e]=(c[s.e]||0)+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])};
+const microRows=(t,g)=>MICRO.map(i=>({i,l:N[i][0],v:t[i]/g.v[i]*100,s:f(t[i]/g.v[i]*100)+'%',t:`${N[i][0]}\n${f(t[i],1)} of ${f(g.v[i],1)} ${N[i][1]}`})).sort((a,b)=>a.v-b.v);
+const avgTot=n=>{const T=logged(n).map(d=>tot(day(d)));return N.map((_,i)=>avg(T.map(t=>t[i])))};
+const nutChart=(i,o={})=>n=>{const g=goals().v[i],p=nut(i,n),v=p.map(x=>x.v).filter(x=>x!=null);return{sub:v.length?`Average ${f(avg(v))} ${N[i][1]} per day, goal ${f(g)}`:'Per day',plot:{pts:p,goal:g,u:N[i][1],...o}}};
+const CH=[
+ {id:'kcal',k:'Nutrition',n:'Calories',b:nutChart(0)},
+ {id:'prot',k:'Nutrition',n:'Protein',b:nutChart(1,{line:1,c:'g'})},
+ {id:'makro',k:'Nutrition',n:'Macro split',b:n=>{const t=avgTot(n),k=[t[1]*4,t[2]*4,t[3]*9],s=sum(k)||1,c=['--g','--b','--o'],nm=['Protein','Carbohydrates','Fat'],gr=[t[1],t[2],t[3]],g=goals().v;
+  return{sub:'Share of calories, daily average',rows:nm.map((x,i)=>[x,f(gr[i])+' g',f(k[i]/s*100)+'%']),head:['Macro','Amount','Share'],html:sum(k)?`<div class="split">${k.map((x,i)=>`<i data-tip="${nm[i]}\n${f(gr[i])} g · ${f(x/s*100)}%" style="flex:${x};background:var(${c[i]})">${f(x/s*100)}%</i>`).join('')}</div><div class="key" style="font-size:14px">${nm.map((x,i)=>`<span><i style="background:var(${c[i]})"></i>${x}</span>`).join('')}</div><div class="g3" style="margin-top:8px">${nm.map((x,i)=>`<div><div style="font:400 30px var(--serif)">${f(gr[i])} g</div><small>${x}, goal ${f(g[i+1])} g</small></div>`).join('')}</div>`:hbars([])}}},
+ {id:'fib',k:'Nutrition',n:'Fibre',b:nutChart(4,{c:'b'})},
+ {id:'micro',k:'Nutrition',n:'Vitamins and minerals',b:n=>{const has=logged(n).length,r=has?microRows(avgTot(n),goals()):[];return{sub:'Average share of daily needs covered, lowest first',html:hbars(r,100,'g'),rows:r.map(x=>[x.l,x.s]),head:['Nutrient','Coverage']}}},
+ {id:'hday',k:'Habits',n:'Habit progress',b:n=>{const g=goals(),p=used(n).map(d=>({...dl(d),v:hp(d,g)}));return{sub:`Average ${f(avg(p.map(x=>x.v)))}% done`,plot:{pts:p,u:'%',line:1,pct:1,c:'g'}}}},
+ {id:'heach',k:'Habits',n:'Rate per habit',b:n=>{const g=goals(),r=cfg().habits.map(x=>{const ds=used(n).filter(d=>!x.from||x.from<=d),c=ds.filter(d=>done(day(d),x,g)).length,v=ds.length?c/ds.length*100:0;return{l:x.n,v,s:f(v)+'%',t:`${x.n}\n${c} of ${ds.length} days`}});return{sub:'Share of days on which you did it',html:hbars(r,100,'b'),rows:r.map(x=>[x.l,x.s]),head:['Habit','Rate']}}},
+ {id:'vol',k:'Training and body',n:'Training volume',b:n=>({sub:`Weight moved per week, last ${nw(n)} weeks`,plot:{pts:wk(n,ds=>sum(ds.map(d=>vol(day(d))))),u:'kg'}})},
+ {id:'mus',k:'Training and body',n:'Sets per muscle group',b:n=>{const ds=used(n),w=Math.max(1,ds.length/7),r=MUS.map(m=>{const v=sum(ds.map(d=>(day(d).sets||[]).filter(s=>s.m===m).length))/w;return{l:m,v,s:f(v,1),t:`${m}\n${f(v,1)} sets per week`}});return{sub:'Weekly average. Full bar = 20 sets',html:hbars(r,20,'b'),rows:r.map(x=>[x.l,x.s]),head:['Muscle group','Sets per week']}}},
+ {id:'str',k:'Training and body',n:'Strength progress',b:n=>{const x=S.ex||topEx()[0],p=used(Math.max(n,30)).map(d=>[d,(day(d).sets||[]).filter(s=>s.e===x)]).filter(q=>q[1].length).map(([d,s])=>({...dl(d),v:Math.max(...s.map(e1))}));return{sub:x?`${x}, estimated one-rep max`:'Estimated one-rep max',plot:{pts:p,u:'kg',line:1,float:1,dec:1}}}},
+ {id:'kg',k:'Training and body',n:'Body weight',b:n=>{const p=used(n).map(d=>({...dl(d),v:day(d).kg??null})),v=p.filter(x=>x.v!=null);return{sub:v.length>1?`${v.at(-1).v>=v[0].v?'+':'−'}${f(Math.abs(v.at(-1).v-v[0].v),1)} kg in this period`:'Days weighed',plot:{pts:p,u:'kg',line:1,join:1,float:1,dec:1,c:'b'}}}}
+];
+let plots=[];
+function chart(id,hideable){const c=CH.find(x=>x.id===id),r=c.b(S.range),tb=S.tab[id];
+ let body;if(tb){const hd=r.head||['Date',r.plot.u],rows=r.rows||r.plot.pts.filter(p=>p.v!=null).map(p=>[p.t,f(p.v,r.plot.dec||0)]).reverse();body=`<div class="scroll"><table><thead><tr>${hd.map(x=>`<th>${h(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(q=>`<tr>${q.map(x=>`<td>${h(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+ else if(r.plot){plots.push([id,{...r.plot,name:c.n}]);body=`<div class="plot" id="pl-${id}" style="min-height:210px"></div>`}else body=r.html;
+ return`<section class="card ch"><header><div><h3>${c.n}</h3><p>${h(r.sub)}</p></div><div><button class="ic" data-a="tab" data-v="${id}" aria-pressed="${!!tb}" aria-label="${c.n}: Show ${tb?'chart':'table'}" title="Show ${tb?'chart':'table'}">${ic('table')}</button>${hideable?`<button class="ic" data-a="hide" data-v="${id}" aria-label="Hide ${c.n}" title="Hide">${ic('hide')}</button>`:''}</div></header>${body}</section>`}
+const drawAll=()=>plots.forEach(([id,o])=>{const e=$('#pl-'+id);e&&plot(e,o)});
+
+/* ---------- Building blocks ---------- */
+const val=(id,d='')=>`id="${id}" value="${h(S.f[id]??d)}"`;
+const opt=(id,list,d)=>`<select id="${id}">${list.map(([v,n])=>`<option value="${h(v)}"${String(S.f[id]??d)===String(v)?' selected':''}>${h(n)}</option>`).join('')}</select>`;
+const inp=(l,id,d,ph='')=>`<label>${l}<input ${val(id,d)} inputmode="decimal" autocomplete="off" placeholder="${h(ph)}"></label>`;
+const MC={Calories:'o',Protein:'g',Carbohydrates:'b',Fat:'o',Fibre:'b'};
+const meter=(n,v,g,u)=>`<div class="m" style="--c:var(--${MC[n]||'o'})"><div><span>${n}</span><span class="mut">${f(v)} / ${f(g)} ${u}</span></div><div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div></div>`;
+const dateNav=()=>`<div class="date"><button class="ic" data-a="day" data-v="-1" aria-label="Previous day">${ic('l')}</button><button data-a="today">${S.date===today()?'Today':fd(S.date,{weekday:'short',day:'numeric',month:'short'})}</button><button class="ic" data-a="day" data-v="1" aria-label="Next day"${S.date>=today()?' disabled style="opacity:.35"':''}>${ic('r')}</button></div>`;
+const head=(t,s='')=>`<div class="row sp"><div><h1>${t}</h1>${s?`<p class="mut" style="margin-top:6px">${s}</p>`:''}</div>${dateNav()}</div>`;
+const rangeSeg=()=>`<div class="seg" role="group" aria-label="Period">${[7,30,90].map(n=>`<button data-a="range" data-v="${n}" aria-pressed="${S.range===n}">${n} days</button>`).join('')}</div>`;
+const del=(a,v,n)=>`<button class="ic" data-a="${a}" data-v="${h(v)}" aria-label="Delete ${h(n)}">${ic('x')}</button>`;
+const water=(o,g)=>`<div class="row sp"><span>Water <span class="mut">${f((o.water||0)/1000,2)} / ${f(g.water/1000,2)} l</span></span><span class="row"><button class="sec ic" data-a="water" data-v="-250" aria-label="Remove 250 ml">−</button><button class="sec" data-a="water" data-v="250">+250 ml</button></span></div>`;
+const habitChips=(o,g)=>`<div class="chips">${habitsOn(S.date).map(x=>{const y=done(o,x,g);return x.auto?`<span class="chip" style="min-height:44px;padding:0 14px;border-radius:10px;${y?'':'color:var(--mut)'}" title="Calculated automatically from your entries">${y?ic('habit'):''}${h(x.n)}</span>`:`<button class="chip" data-a="habit" data-v="${h(x.id)}" aria-pressed="${y}">${y?ic('habit'):''}${h(x.n)}</button>`}).join('')}</div>`;
+
+function calendar(){const g=goals(),[y,m]=S.month.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7,F=first(),T=today();
+ const ramp=p=>p>=80?['#7d5546','#fff']:p>=60?['#64483e','#fff']:p>=40?['#4e3c35','#f3efe8']:p>0?['#3b312d','#f3efe8']:['#282623','#f3efe8'];
+ let c='';for(let i=1;i<=n;i++){const d=`${S.month}-${pad(i)}`,ok=d<=T,p=ok&&d>=F?hp(d,g):0,[bg,fg]=ramp(p),tr=trained(day(d));c+=`<button data-a="pick" data-v="${d}"${ok?` style="background:${bg};color:${fg}" data-tip="${fd(d,{weekday:'short',day:'numeric',month:'long'})}\n${f(p)}% Habits${tr?'\nTraining':''}" aria-label="${fd(d,{day:'numeric',month:'long'})}, ${f(p)}% Habits${tr?', Training':''}"`:' disabled'} class="${d===S.date?'sel':''}">${i}${tr?'<b></b>':''}</button>`}
+ return`<section class="card" style="display:grid;gap:12px;align-content:start"><div class="row sp" style="flex-wrap:nowrap"><h2>${new Date(y,m-1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><div class="row" style="gap:0;flex-wrap:nowrap"><button class="ic" data-a="month" data-v="-1" aria-label="Previous month">${ic('l')}</button><button class="ic" data-a="month" data-v="1" aria-label="Next month">${ic('r')}</button></div></div><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<small>${x}</small>`).join('')}${'<span></span>'.repeat(off)}${c}</div><div class="key"><span>Habits: 0%</span><span style="display:flex;gap:3px">${[0,20,50,70,90].map(p=>`<i style="margin:0;width:16px;background:${ramp(p)[0]}"></i>`).join('')}</span><span>100%</span><span><i style="width:6px;height:6px;border-radius:50%;background:var(--ink);vertical-align:2px"></i>Training</span></div></section>`}
+
+/* ---------- Views ---------- */
+const VIEWS={
+dashboard(){const o=day(S.date),g=goals(),t=tot(o),rest=g.v[0]-t[0],hid=cfg().hide||[],p=hp(S.date,g);
+ const gym=o.sets?.length?`${h(o.plan||'Strength training')}: ${pl(o.sets.length,'set','sets')}, ${f(vol(o))} kg`:o.sport?.length?o.sport.map(s=>`${h(s.n)}, ${f(s.min)} min`).join(' · '):'No training logged yet';
+ const groups=[...new Set(CH.map(c=>c.k))];
+ return head(fd(S.date,{weekday:'long',day:'numeric',month:'long'}))+`
+ <div class="hero"><section class="card"><div class="row sp" style="align-items:flex-end"><div><div class="big">${f(t[0])}</div><p class="mut" style="margin-top:6px">of ${f(g.v[0])} kcal, ${rest>=0?f(rest)+' left':f(-rest)+' over'}</p></div><button class="pri" data-a="new">Log a meal</button></div>
+ <div class="meters">${[1,2,3,4].map(i=>meter(N[i][0],t[i],g.v[i],'g')).join('')}</div>
+ <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:12px;display:grid;gap:12px">${water(o,g)}<div class="row sp"><span>${gym}</span><button class="sec" data-a="go" data-v="training">Open training</button></div></div></section>${calendar()}</div><section class="card" style="display:grid;gap:10px;margin-top:-6px"><div class="row sp"><h2>Habits</h2><span class="row"><span class="mut">${f(p)}% done</span><button class="sec" data-a="go" data-v="habits">Edit</button></span></div>${habitChips(o,g)}</section>
+ <div class="row sp"><h2>History</h2><div class="row">${rangeSeg()}<button class="sec" data-a="menu" aria-expanded="${S.menu}">Choose charts</button></div></div>
+ ${S.menu?`<section class="card"><p class="mut" style="margin-bottom:12px">Outlined charts are shown on the dashboard.</p><div class="chips">${CH.map(c=>`<button class="chip" data-a="hide" data-v="${c.id}" aria-pressed="${!hid.includes(c.id)}">${c.n}</button>`).join('')}</div></section>`:''}
+ ${groups.map(k=>{const l=CH.filter(c=>c.k===k&&!hid.includes(c.id));return l.length?`<h3 class="mut" style="margin-bottom:-10px">${k}</h3><div class="g2">${l.map(c=>chart(c.id,1)).join('')}</div>`:''}).join('')}${hid.length===CH.length?'<p class="empty">All charts are hidden. Use “Choose charts” to bring them back.</p>':''}`},
+
+nutrition(){const o=day(S.date),g=goals(),t=tot(o),add=S.sub==='log',cur=S.meal??dmeal(),of=i=>(o.foods||[]).filter(x=>x.m===i),kc=l=>f(sum(l.map(x=>x.v[0]*x.g/100)));
+ const top=head('Nutrition')+`<div class="seg" role="group" aria-label="View" style="justify-self:start">${[['tracker','Tracker'],['log','Log food']].map(([v,n])=>`<button data-a="sub" data-v="${v}" aria-pressed="${S.sub===v}">${n}</button>`).join('')}</div>`;
+ const goalCard=`<section class="card"><div class="g3">${[0,1,2,3,4].map(i=>meter(N[i][0],t[i],g.v[i],N[i][1])).join('')}</div></section>`;
+ if(add){const l=of(cur);return top+goalCard+`<section class="card"><div class="row sp" style="margin-bottom:12px"><h2>Meals</h2><button class="sec" data-a="sub" data-v="tracker">Done</button></div>
+ <div class="chips" role="group" aria-label="Meal" style="border-top:1px solid var(--line);padding:14px 0">${MEALS.map((m,i)=>`<button class="chip" data-a="meal" data-v="${i}" aria-pressed="${cur===i}">${m}</button>`).join('')}</div>
+ <div class="hero" style="gap:20px 36px"><div style="display:grid;gap:12px;align-content:start"><input ${val('q')} type="search" placeholder="Search foods" aria-label="Search foods" autocomplete="off"><div class="res" id="res">${results()}</div>
+ <details${S.f.cn?' open':''}><summary>Create your own food</summary><div style="display:grid;gap:10px"><label>Name<input ${val('cn')} autocomplete="off"></label><small>Values per 100 g, as on the package</small><div class="g3">${[0,1,2,3,4].map(i=>inp(`${N[i][0]} (${N[i][1]})`,'c'+i,'')).join('')}</div><details><summary>Vitamins and minerals (optional)</summary><div class="g3">${N.slice(5).map((n,i)=>inp(`${n[0]} (${n[1]})`,'c'+(i+5),'')).join('')}</div></details><button class="sec" data-a="custom">Save and select</button></div></details></div>
+ <div><div class="row sp" style="min-height:44px"><h3>${MEALS[cur]}</h3><span class="mut">${l.length?kc(l)+' kcal':''}</span></div>${l.map(x=>`<div class="li"><span>${h(x.n)}<br><small>${f(x.v[0]*x.g/100)} kcal</small></span><span class="row" style="flex-wrap:nowrap;gap:6px"><input id="g-${h(x.id)}" data-c="gram" data-v="${h(x.id)}" value="${h(x.g)}" inputmode="decimal" aria-label="Grams of ${h(x.n)}"><small>g</small></span>${del('delfood',x.id,x.n)}</div>`).join('')||'<p class="empty">Nothing here yet. Tap a food to add it.</p>'}</div></div></section>`}
+ const mi=microRows(t,g),low=mi.filter(x=>x.v<70).slice(0,3),tips=[...(t[4]<g.v[4]*.7?[4]:[]),...low.map(x=>x.i)].slice(0,3);
+ const best=i=>FOODS.map(x=>[x.n,x.v[i]*x.p/100,x.p]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>0).map(x=>`${x[0]} (${x[2]} g)`).join(', ');
+ return top+goalCard+`
+ <section class="card"><div class="row sp" style="margin-bottom:12px"><h2>Meals</h2><button class="sec" data-a="copyday">Copy previous day</button></div>${MEALS.map((m,i)=>{const l=of(i);return`<div class="meal"><div><h3>${m}${l.length?` <span class="mut" style="font-weight:400">${kc(l)} kcal</span>`:''}</h3><p>${l.length?l.map(x=>`${h(x.n)} ${f(x.g)} g`).join(', '):'Nothing logged yet'}</p></div><button class="sec ic" data-a="mealadd" data-v="${i}" aria-label="Log ${m.toLowerCase()}" title="Log ${m.toLowerCase()}">${ic('plus')}</button></div>`}).join('')}<div style="border-top:1px solid var(--line);padding-top:12px">${water(o,g)}</div></section>
+ <div class="g2"><section class="card ch"><div><h2>Vitamins and minerals</h2><p class="mut">Coverage on the selected day, lowest first</p></div>${o.foods?.length?hbars(mi,100,'g'):'<p class="empty">Log a meal to see your coverage.</p>'}<small>Sodium: ${f(t[NA])} mg, at most ${f(g.v[NA])} mg${t[NA]>g.v[NA]?' (exceeded)':''}</small></section>
+ <section class="card ch"><h2>What still helps today</h2>${o.foods?.length&&tips.length?tips.map(i=>`<div><h3>${N[i][0]}: ${f(t[i]/g.v[i]*100)}%</h3><p class="mut">${h(best(i))}</p></div>`).join(''):`<p class="mut">${o.foods?.length?'All values are at 70% or more.':'Suggestions appear as soon as something is logged.'}</p>`}${t[1]<g.v[1]?`<div><h3>${f(g.v[1]-t[1])} g protein to go</h3><p class="mut">For muscle growth, best spread over several meals of about ${f(g.p.kg*.4)} g each.</p></div>`:''}<small style="margin-top:auto">Nutrition values are approximations per 100 g. The body also makes vitamin D from sunlight. Not a substitute for medical advice.</small></section></div>
+ <div class="row sp"><h2>History</h2>${rangeSeg()}</div><div class="g2">${['kcal','prot','fib','micro'].map(c=>chart(c)).join('')}</div>`},
+
+study(){const w=week(monday(S.date)),T0=today(),o=day(S.date),l=o.learn||[],c={};for(const d of w)for(const x of day(d).learn||[])c[x.c]=(c[x.c]||0)+x.min;
+ const r=Object.entries(c).sort((a,b)=>b[1]-a[1]),all=sum(r.map(x=>x[1])),mx=Math.max(1,...r.map(x=>x[1]));
+ plots.push(['lw',{name:'Study time this week',u:'hours',dec:1,pts:w.map(d=>({l:fd(d,{weekday:'short'}),t:fd(d,{weekday:'long',day:'numeric',month:'long'}),v:d>T0?null:lmin(d)/60}))}]);
+ const wn=w[0]===monday(T0)?'This week':`Week of ${fd(w[0])}`;
+ return head('Study')+`<div id="tw-slot"></div>
+ <div class="g2"><section class="card ch"><div><h2>Study time this week</h2><p class="mut">${wn}: ${dur(all)}</p></div><div class="plot" id="pl-lw" style="min-height:210px"></div></section>
+ <section class="card ch"><div><h2>Study categories</h2><p class="mut">${wn}, by study time</p></div>${r.length?'<div class="wide">'+hbars(r.map(([n,m])=>({l:n,v:m,s:dur(m),t:`${n}\n${dur(m)} · ${f(m/all*100)}%`})),mx,'b')+'</div>':'<p class="empty">No study time logged this week yet.</p>'}</section></div>
+ <section class="card"><div class="row sp" style="margin-bottom:12px"><h2>${S.date===T0?'Today':fd(S.date,{weekday:'long',day:'numeric',month:'long'})}</h2><span class="mut">${dur(sum(l.map(x=>x.min)))} studied</span></div>
+ ${l.map(x=>`<div class="li"><span>${h(x.c)}</span><span class="mut">${dur(x.min)}</span>${del('dellearn',x.id,x.c)}</div>`).join('')||'<p class="empty">Nothing logged yet. The timer adds your study time here automatically.</p>'}
+ <div class="row" style="align-items:flex-end;border-top:1px solid var(--line);padding-top:14px"><label style="flex:2 1 180px">Category${opt('lc',cats().map(x=>[x,x]),curCat())}</label><div style="flex:1 1 110px">${inp('Minutes','lm','')}</div><button class="sec" data-a="addlearn">Log</button></div>
+ <details style="margin-top:8px"><summary>Edit categories</summary><div class="chips" style="margin-bottom:12px">${cats().map(x=>`<button class="chip" data-a="delcat" data-v="${h(x)}" aria-label="Remove ${h(x)}">${h(x)}<span class="mut" aria-hidden="true">✕</span></button>`).join('')}</div><div class="row" style="align-items:flex-end"><label style="flex:1 1 180px">New category<input ${val('cat')} autocomplete="off"></label><button class="sec" data-a="addcat">Add</button></div></details></section>`},
+
+training(){const o=day(S.date),cur=o.plan||S.plan,e=S.f.ex??PLAN[cur][0],last=Object.keys(docs()).filter(k=>k[0]==='d'&&k<'d-'+S.date).sort().reverse().map(k=>[k,(docs()[k].sets||[]).filter(s=>s.e===e)]).find(q=>q[1].length),bs=last&&last[1].reduce((a,b)=>e1(b)>e1(a)?b:a);
+ const by=[...new Set((o.sets||[]).map(s=>s.e))],hist=Object.keys(docs()).filter(k=>k[0]==='d'&&trained(docs()[k])).sort().reverse().slice(0,8),ex=topEx();
+ return head('Training',`This week: ${pl(week(monday(S.date)).filter(d=>trained(day(d))).length,'training day','training days')}`)+`
+ <div class="hero"><section class="card" style="display:grid;gap:14px;align-content:start"><h2>Log a set</h2><div class="chips" role="group" aria-label="Plan">${Object.keys(PLAN).map(p=>`<button class="chip" data-a="plan" data-v="${p}" aria-pressed="${cur===p}">${p}</button>`).join('')}</div>
+ <div class="chips">${PLAN[cur].map(x=>`<button class="chip" data-a="ex" data-v="${x}" aria-pressed="${e===x}">${x}</button>`).join('')}</div>
+ <div class="g3"><label style="grid-column:1/-1">Exercise<input ${val('ex',e)} list="exl" autocomplete="off"></label><datalist id="exl">${Object.keys(EX).map(x=>`<option>${x}</option>`).join('')}</datalist>${EX[e]?'':`<label style="grid-column:1/-1">Muscle group${opt('mu',MUS.map(m=>[m,m]),'Chest')}</label>`}${inp('Weight (kg)','kg',bs?String(bs.kg):'')}${inp('Reps','rp',bs?bs.r:'')}</div>
+ <div class="row sp"><small>${bs?`Last time on ${fd(last[0].slice(2))}: ${f(bs.kg,1)} kg × ${bs.r}`:'No earlier set for this exercise'}</small><button class="pri" data-a="addset">Save set</button></div>
+ <div style="border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px"><h3>Other sport</h3><div class="g3"><label>Sport<input ${val('sn','Running')} list="spl" autocomplete="off"></label><datalist id="spl">${SPORT.map(x=>`<option>${x}</option>`).join('')}</datalist>${inp('Minutes','sm','')}${inp('Kilometres (optional)','sk','')}</div><button class="sec" data-a="addsport">Save sport</button></div></section>
+ <section class="card" style="display:grid;gap:14px;align-content:start"><h2>${S.date===today()?'Today':fd(S.date,{day:'numeric',month:'long'})}</h2>${trained(o)?'':'<p class="empty">Nothing logged yet. Choose an exercise and save your first set.</p>'}
+ ${o.sets?.length?`<p class="mut">${pl(o.sets.length,'set','sets')}, ${f(vol(o))} kg moved</p>`:''}${by.map(x=>`<div><h3>${h(x)}</h3><div class="chips" style="margin-top:6px">${o.sets.filter(s=>s.e===x).map(s=>`<button class="chip" data-a="delset" data-v="${h(s.id)}" aria-label="Delete ${h(x)} ${f(s.kg,1)} kg times ${f(s.r)}">${f(s.kg,1)} kg × ${f(s.r)}<span class="mut" aria-hidden="true">✕</span></button>`).join('')}</div></div>`).join('')}
+ ${(o.sport||[]).map(s=>`<div class="li"><span>${h(s.n)}</span><span class="mut">${f(s.min)} min${s.km?` · ${f(s.km,1)} km`:''}</span>${del('delsport',s.id,s.n)}</div>`).join('')}
+ <div style="border-top:1px solid var(--line);padding-top:14px" class="row"><div style="flex:1">${inp('Body weight (kg)','bw',o.kg?String(o.kg):'')}</div><button class="sec" style="align-self:flex-end" data-a="weight">Save</button></div></section></div>
+ <div class="row sp"><h2>Progress</h2><div class="row">${ex.length?`<select id="S-ex" data-c="exsel" aria-label="Exercise for strength progress" style="width:auto;max-width:240px">${ex.map(x=>`<option${x===(S.ex||ex[0])?' selected':''}>${h(x)}</option>`).join('')}</select>`:''}${rangeSeg()}</div></div><div class="g2">${['str','vol','mus','kg'].map(c=>chart(c)).join('')}</div>
+ <section class="card"><h2 style="margin-bottom:10px">Recent sessions</h2>${hist.length?hist.map(k=>{const x=docs()[k];return`<button data-a="pick" data-v="${x.d}" class="row sp" style="width:100%;border-radius:0;border-top:1px solid var(--line);padding:8px 4px;text-align:left"><span>${fd(x.d,{weekday:'short',day:'numeric',month:'short'})}: ${x.sets?.length?h(x.plan||'Strength training'):''}${x.sets?.length&&x.sport?.length?' + ':''}${(x.sport||[]).map(s=>h(s.n)).join(', ')}</span><span class="mut">${x.sets?.length?`${pl(x.sets.length,'set','sets')} · ${f(vol(x))} kg`:`${f(sum(x.sport.map(s=>s.min)))} min`}</span></button>`}).join(''):'<p class="empty">Your saved sessions will appear here.</p>'}</section>`},
+
+habits(){const g=goals(),w=week(monday(S.date)),T=today();
+ return head('Habits',`${f(hp(S.date,g))}% done on the selected day`)+`<section class="card"><div class="scroll" style="max-height:none"><div class="hg"><span></span>${w.map(d=>`<small style="${d===S.date?'color:var(--ink);font-weight:600':''}">${fd(d,{weekday:'short'})}<br>${D(d).getDate()}</small>`).join('')}<small>Week</small><span></span>
+ ${cfg().habits.map(x=>{const ds=w.filter(d=>d<=T&&(!x.from||x.from<=d)),n=ds.filter(d=>done(day(d),x,g)).length;return`<span>${h(x.n)}${x.auto?'<br><small>automatic</small>':''}</span>${w.map(d=>{const y=ds.includes(d)&&done(day(d),x,g);return`<button class="c" ${x.auto||d>T?'disabled style="opacity:'+(y?1:.45)+'"':''} data-a="hcell" data-v="${h(x.id)}|${d}" aria-pressed="${y}" aria-label="${h(x.n)}, ${fd(d)}">${y?ic('habit'):''}</button>`}).join('')}<small>${ds.length?f(n/ds.length*100)+'%':'–'}</small>${del('delhabit',x.id,x.n)}`}).join('')}</div></div>
+ <div class="row" style="margin-top:18px;align-items:flex-end"><label style="flex:1 1 200px">New habit<input ${val('hn')} placeholder="For example, stretch for 10 minutes" autocomplete="off"></label><button class="pri" data-a="addhabit">Add</button></div></section>
+ <div class="row sp"><h2>Progress</h2>${rangeSeg()}</div><div class="g2">${chart('hday')}${chart('heach')}</div>`},
+
+profile(){const c=cfg(),isNew=S.demo&&!own.cfg,p=isNew?{act:1.55,z:'gain'}:goals().p,g=goals();
+ return`<div><h1>Profile and goals</h1><p class="mut" style="margin-top:6px">${isNew?'These details are used to calculate your daily needs. You then start with an empty diary.':'Your daily goals are based on these details.'}</p></div>
+ <section class="card" style="display:grid;gap:16px"><div class="g3"><label>Reference values for${opt('ps',[...(p.s?[]:[['','Please choose']]),['m','Men'],['w','Women']],p.s||'')}</label>${inp('Age','page',p.age||'')}${inp('Height (cm)','pcm',p.cm||'')}${inp('Weight (kg)','pkg',p.kg?String(p.kg):'')}</div>
+ <div class="g3"><label>Daily life and exercise${opt('pact',[[1.4,'Mostly sitting, little exercise'],[1.55,'Training 3 to 4 times a week'],[1.7,'Training 5 to 6 times a week'],[1.9,'Physical work and training']],p.act)}</label><label>Goal${opt('pz',[['gain','Build muscle (+300 kcal)'],['keep','Maintain weight'],['cut','Lose fat (−400 kcal)']],p.z)}</label></div>
+ ${isNew?'':`<details><summary>Set individual goals yourself</summary><p class="mut" style="margin-bottom:10px">Empty fields are calculated. The grey value currently applies.</p><div class="g3">${N.map((n,i)=>inp(`${n[0]} (${n[1]})`,'z'+i,c.g?.[i]||'',f(g.v[i],1))).join('')}${inp('Water (ml)','zw',c.water||'','2,500')}</div></details>`}
+ <div class="row"><button class="pri" data-a="saveprofile">${isNew?'Start your own diary':'Save'}</button>${own.cfg?`<button class="sec" data-a="demo">${S.demo?'Back to my data':'View sample data'}</button>`:''}</div>
+ <small>Basal metabolic rate after Mifflin-St Jeor. Protein 1.8 g per kg body weight (2 g when losing fat). Vitamins and minerals are guide values for adults, based on DGE (German Nutrition Society) and EFSA.</small></section>`}
+};
+const dmeal=()=>{const h=new Date().getHours();return h<11?0:h<15?1:h<18?3:2};
+const allFoods=()=>[...(cfg().foods||[]),...FOODS];
+function results(){const q=(S.f.q||'').toLowerCase().trim();let l=allFoods();if(q)l=l.filter(x=>x.n.toLowerCase().includes(q));else{const c={};for(const d of span(21))for(const x of day(d).foods||[])c[x.n]=(c[x.n]||0)+1;l=[...l].sort((a,b)=>(c[b.n]||0)-(c[a.n]||0)).slice(0,6)}
+ return l.length?l.slice(0,8).map(x=>`<button data-a="food" data-v="${h(x.n)}" aria-pressed="${S.pick?.n===x.n}"><span>${h(x.n)}</span><span>${f(x.v[0])} kcal per 100 g</span></button>${S.pick?.n===x.n?`<div class="amt"><input ${val('gr',x.p)} inputmode="decimal" autocomplete="off" aria-label="Amount in grams"><span>grams</span><button class="pri" data-a="addfood">Add</button></div>`:''}`).join(''):'<p class="empty">Not found. Create it below as your own food.</p>'}
+
+const keepOpen=()=>{const d=[...document.querySelectorAll('details')].at(-1);if(d)d.open=true};
+
+/* ---------- Study timer: freely adjustable, default 3 x 50 min of study with 10 min breaks ----------
+   Settings in cfg.tm. A running session lives in the document "timer": f/p/n = study time, break, rounds;
+   el = elapsed ms, run = start time or 0, cred = minutes already logged per round. */
+const MIN=60000,TMD={f:50,p:10,n:3},LIM={f:[1,240],p:[0,120],n:[1,12]};
+const LAND=[
+ {"id":"matterhorn","n":"Matterhorn at Sunset","pts":[[1075.2,862.7],[1070.4,852.3],[1064.9,842.3],[1057.8,833.9],[1059.5,823.4],[1066.2,814.1],[1073.6,805.2],[1082.3,797.9],[1091.1,790.8],[1098.4,781.9],[1103.3,771.9],[1102,760.7],[1096.9,750.5],[1089.4,741.9],[1082.1,733],[1074.5,724.4],[1068.1,714.9],[1063.1,704.6],[1062.4,693.1],[1064.1,681.8],[1069.1,671.5],[1075.5,662],[1082.4,652.8],[1090,644.2],[1094.7,633.9],[1097.9,622.8],[1103.6,613.5],[1111,604.9],[1119.9,599.1],[1125.1,588.8],[1125,577.5],[1125,566.1],[1131.9,557.2],[1140.2,549.5],[1142,538.3],[1140.7,526.9],[1141.2,515.4],[1140.4,504.2],[1138.8,492.9],[1141.6,482.4],[1147.6,473.1],[1158.4,469.2],[1167.7,463.2],[1172.8,453],[1179.7,443.9],[1188.5,436.5],[1195.6,427.6],[1200.1,417.1],[1192.6,409.8],[1184,402.2],[1183.2,391.4],[1190.4,382.7],[1195.1,372.8],[1195.1,361.4],[1196.3,350],[1196.2,338.5],[1196.9,327.9],[1196,316.4],[1199.3,305.4],[1208.2,298.3],[1218.1,292.4]]},
+ {"id":"matterhorn-morning","n":"Matterhorn in the Morning","pts":[[960,905.5],[970.6,897.5],[978.9,887.1],[985.6,875.5],[993.2,864.6],[1002.5,855],[1010.2,844.4],[1017.4,833.5],[1027,824.3],[1036.5,814.9],[1045.8,805.4],[1054.3,795.2],[1058,782.6],[1060.2,769.5],[1063,756.5],[1060.2,743.5],[1055.9,730.8],[1054.7,717.6],[1062.4,707.2],[1070.2,697],[1070.7,683.8],[1068.8,670.6],[1067.8,657.2],[1063.8,644.9],[1058,632.9],[1050.9,624.7],[1051.4,611.5],[1055.1,598.8],[1051.1,586.2],[1050.6,573],[1052.6,559.7],[1053.9,546.5],[1059.9,535.2],[1070.9,528.5],[1078.9,517.8],[1090.9,511.8],[1102,504.8],[1110,494.2],[1118.7,484.4],[1130.8,479],[1143.7,475.4],[1154.2,467.5],[1162,456.7],[1168.9,445.7],[1170.1,433],[1160.3,427.7],[1151.1,418.2],[1145.9,406.2],[1139.3,397.4],[1141.3,384.2],[1141.7,370.9],[1144.2,358.8],[1150.3,346.9],[1160.8,338.9],[1169,328.3],[1176.5,317.3],[1188,312],[1200.5,311.3],[1207.5,300.2],[1214.9,289.1],[1226.6,284.9]]},
+ {"id":"fuji","n":"Fuji at Dawn","pts":[[1075.2,711.9],[1066.5,705.1],[1060.9,696.5],[1065.4,686.5],[1071.6,677.4],[1079.5,669.8],[1085.1,660.4],[1086.4,649.6],[1083.6,639],[1079,629],[1070.9,621.8],[1062.3,614.9],[1054.1,607.8],[1043,607.8],[1034,602.2],[1030.8,591.7],[1027.4,581.2],[1024.5,570.6],[1028.1,560.5],[1035.8,552.6],[1044.1,545.3],[1053.5,541.5],[1063,538.1],[1071.2,530.7],[1078.5,522.4],[1086.7,515.1],[1095.2,508.2],[1102.7,500.1],[1109.7,491.6],[1119.4,486.4],[1129.6,482.6],[1138.4,476],[1147.2,469.3],[1155.9,462.6],[1163.7,454.8],[1170.8,446.4],[1180.4,441.4],[1188.9,438.2],[1193.3,428.1],[1199.2,418.9],[1195.4,408.8],[1194.8,398.2],[1199.6,388.3],[1205.6,379.1],[1211.4,369.9],[1214.7,359.6],[1211.7,349.1],[1205.3,340.3],[1205,329.3],[1210.7,320.2],[1219.2,315.9],[1225.1,306.6],[1232.2,298.2],[1233.4,289.2],[1228.9,279.1],[1228.8,268.4],[1235.9,260.1],[1243.8,252.3],[1253.6,248.3],[1261.3,240.7],[1264.2,232.2]]},
+ {"id":"fuji-winter","n":"Fuji in Winter","pts":[[1152,776.1],[1160.4,769],[1168.9,761.9],[1176.4,753.8],[1183.8,745.6],[1190.6,737],[1193.9,726.6],[1192.6,715.7],[1188.5,705.6],[1181.9,696.8],[1177.1,687.1],[1177.6,676.3],[1182.1,666.3],[1187.2,656.5],[1189.3,645.9],[1184.6,636],[1178.4,626.8],[1173.1,617.1],[1172.4,607.2],[1175.2,596.6],[1172.9,586.1],[1167.2,576.7],[1158.9,569.7],[1154.1,560],[1156.6,549.6],[1161.9,540],[1161,530],[1153,522.6],[1144.5,515.5],[1136.8,507.6],[1136.6,498.1],[1142.3,488.7],[1149.1,479.9],[1154.3,470.4],[1150.4,460.4],[1147.5,451],[1154.5,442.7],[1159,433.2],[1157.5,422.3],[1153.9,412],[1148,402.7],[1141.9,393.6],[1138,384.5],[1144.5,376.7],[1148.7,366.9],[1145.4,356.7],[1142,346.3],[1144.2,335.9],[1151.6,328.1],[1152.4,317.2],[1148.6,306.9],[1143.8,297.2],[1144.2,286.2],[1147.2,275.7],[1149.7,265.1],[1152.6,254.7],[1160.2,246.7],[1169,241.8],[1178.9,237.8],[1188,231.6],[1197.6,226.5]]},
+ {"id":"tre-cime","n":"Tre Cime in Evening Light","pts":[[806.4,906.4],[826.8,901.8],[846.5,895.2],[864.9,884.8],[884,875.9],[902.4,865.5],[920.6,854.8],[937.8,842.7],[956.3,832.4],[975.5,823.7],[992.6,811.6],[1009.2,799.2],[1021.4,782],[1034.9,766.1],[1050,751.4],[1065.5,737.1],[1081,722.9],[1098,710.6],[1113.5,697.6],[1133.4,690.8],[1152,680.8],[1169.3,668.8],[1182.4,653.5],[1171.1,636.8],[1156.6,621.5],[1137.5,612.7],[1129.8,593.6],[1126.4,572.9],[1122.8,560.4],[1116.1,547.8],[1111.5,547.8],[1107.8,546.9],[1104,526.1],[1102.5,505.1],[1109.3,491.6],[1110.9,470.6],[1108.3,456.1],[1116.4,441.9],[1120.6,421.2],[1136.2,409.2],[1142.9,389.2],[1147.4,368.6],[1152.4,350.9],[1164,350.9],[1178.7,350.9],[1189.8,350.9],[1200.4,337],[1193.9,331.2],[1183.7,331.2],[1174,320.7],[1183.1,311.7],[1191.1,311.7],[1194.7,292],[1200.9,272.5],[1213.8,256.6],[1214.2,236.2],[1200.3,227],[1210.2,210.6],[1220.3,192.1],[1232.2,174.8],[1249.1,164.3]]},
+ {"id":"tre-cime-night","n":"Tre Cime under the Stars","pts":[[1075.2,884],[1089.9,874.8],[1104.2,865.2],[1120.2,858.8],[1135.8,851.4],[1150.4,842.2],[1163.6,831.1],[1175.8,818.9],[1186.9,806.1],[1193.6,791.4],[1204,777.5],[1214.9,764.1],[1224.2,749.5],[1228.3,734.3],[1223.4,717.9],[1227.9,701.3],[1227.9,685],[1220.1,669.6],[1206.8,658.8],[1196,645.3],[1189.1,629.6],[1177.1,617.2],[1164.1,606.1],[1148.7,598.2],[1135.2,587.8],[1124.8,574.2],[1114.7,565.6],[1107.8,549.9],[1104.7,532.9],[1110.1,530.2],[1113.5,513.3],[1117.1,496.4],[1125.5,488.2],[1130.6,471.9],[1133.2,454.8],[1139.3,439.7],[1145.5,424.5],[1145.9,407.3],[1155.9,394.2],[1161.7,378.5],[1163.3,366],[1156.9,350.8],[1164.4,341.8],[1170.4,325.5],[1177.5,316.3],[1178.7,303.8],[1176.6,286.6],[1173.7,269.6],[1174.8,252.5],[1184.2,240],[1194.3,228.4],[1201.4,213],[1217.3,208.3],[1230.5,197.1],[1245.2,193.2],[1259.1,193.2],[1271.8,184],[1275,184],[1261.3,184],[1255.1,170.7],[1244.6,157.1]]},
+ {"id":"mirror-lake","n":"Mirror Lake","pts":[[1152,690],[1147.7,681.3],[1139.1,676.4],[1130.3,671.9],[1122.6,665.4],[1118.6,656.2],[1117.3,646.7],[1124.3,640],[1132.9,634.9],[1141.3,629.4],[1149.8,623.9],[1156.9,617.3],[1161.9,608.6],[1165.8,599.4],[1169.5,590.1],[1174.2,581.2],[1180.9,573.9],[1188.1,567],[1192.1,558.4],[1192,548.3],[1195.2,538.9],[1201,530.9],[1203.3,521.9],[1200,521.9],[1197.3,521.9],[1195.8,516.4],[1194.3,506.5],[1189.8,497.6],[1182.1,492.1],[1173.3,487.7],[1164.3,485.4],[1154.4,485.4],[1146.8,481.5],[1140.6,473.6],[1135.6,465],[1131.3,455.9],[1129.2,446.2],[1136.2,439.6],[1143.7,432.9],[1152.9,429],[1162.6,429],[1167.3,422.2],[1165.4,412.4],[1160.9,403.4],[1157.1,394.2],[1152.2,385.5],[1148.4,376.2],[1149.1,368.9],[1156.1,362.7],[1165.5,359.3],[1175,358],[1182.1,351.7],[1186.4,342.9],[1189.1,333.2],[1194.5,324.8],[1198.7,315.8],[1206.6,309.8],[1213.4,306.2],[1220.7,306.2],[1227.2,298.6],[1231.8,289.8]]},
+ {"id":"mirror-lake-evening","n":"Mirror Lake in the Evening","pts":[[1152,701.8],[1159.2,696.9],[1165,690.5],[1168.4,682.6],[1168.1,674.1],[1162.8,667.5],[1160.5,659],[1158.8,650.5],[1159,641.9],[1161.5,633.5],[1161.7,625],[1158.5,617],[1153.3,610.1],[1147.2,603.8],[1140.4,598.7],[1134.9,592],[1131.2,584.2],[1128.8,575.8],[1129.3,567.2],[1131.5,558.8],[1134.5,555.5],[1134.7,546.8],[1136.9,538.3],[1139.3,529.9],[1142.7,521.9],[1147.4,514.6],[1153.7,508.6],[1159.9,502.5],[1165.9,496.1],[1171.1,489.1],[1176.8,482.6],[1183,477],[1184.9,468.5],[1185,459.8],[1187.7,451.7],[1193,444.8],[1198.9,438.4],[1205.3,432.4],[1212.5,427.5],[1217.3,420.3],[1215.4,411.9],[1211.7,404],[1204.8,399.3],[1203.9,390.6],[1203.4,381.9],[1206.6,375.2],[1212.4,368.8],[1217,361.4],[1220.4,353.4],[1226.3,347.2],[1229.8,339.2],[1230.8,330.6],[1233.6,322.3],[1237.2,314.4],[1242.6,307.5],[1250.5,305.4],[1258.4,302.2],[1264.9,296.7],[1269.2,289.1],[1273,281.2],[1276.2,273.1]]},
+ {"id":"moon-lake","n":"Mountain Lake by Moonlight","pts":[[1152,690],[1158.2,683.4],[1164.9,678.8],[1171.8,678.6],[1174.9,670.1],[1177,661.3],[1178.5,652.3],[1177,643.5],[1176.2,634.5],[1174.8,625.5],[1172.5,616.8],[1167.9,609],[1160.2,604.3],[1153.9,597.8],[1152.7,589.1],[1155,580.4],[1160.3,573],[1166.1,566.1],[1173.5,560.7],[1181.8,557.5],[1190.7,555.8],[1196.6,549.9],[1201,541.9],[1207.2,535.3],[1214.6,530.1],[1219.7,523],[1217.7,514.3],[1213,506.5],[1206.7,500.4],[1204.3,491.6],[1199.2,484.8],[1194.4,477.5],[1192.2,468.7],[1191.5,459.7],[1192.1,450.7],[1194,441.8],[1198.4,434.4],[1203.9,427.6],[1204.8,418.7],[1199.6,415.2],[1196.2,414],[1195.3,405],[1197.8,398.2],[1206.3,395.5],[1212.9,389.3],[1219.5,383.1],[1226.1,376.9],[1232.6,370.5],[1239.9,365.1],[1246.3,358.7],[1241.3,353.2],[1235.1,348],[1228.4,342],[1223.2,334.6],[1224.1,326.5],[1229.6,319.3],[1234,311.3],[1238.1,303.2],[1239.8,294.5],[1236.1,286.3],[1231.2,280.1]]},
+ {"id":"misty-forest","n":"Misty Forest","pts":[[806.4,927.5],[819.4,921],[832,913.8],[845.8,909.7],[859.9,906.1],[873.6,901.2],[887.5,896.8],[901.1,891.8],[914.9,887.4],[928.8,883],[942.6,878.3],[955.8,872.3],[968.3,864.9],[980.4,856.9],[992.5,848.8],[1005,842],[1013.1,829.9],[1021.8,818.2],[1030,806.3],[1036.8,793.5],[1037.3,779.7],[1033.9,765.6],[1033.4,751.1],[1036.5,737],[1042.3,723.6],[1048.4,710.5],[1048.9,696.6],[1039,686.2],[1029.1,675.7],[1021.3,666.1],[1032.1,656.4],[1043.2,647],[1055.3,639.1],[1063.8,627.5],[1070.9,615],[1083.4,608.6],[1092.6,597.4],[1100.6,585.3],[1110.8,574.9],[1123.2,567.7],[1136.8,562.7],[1150.4,557.6],[1161.9,549.2],[1171.9,538.7],[1186.2,536.1],[1199.8,531],[1213.3,525.5],[1223.2,515],[1226.6,501.2],[1228.1,486.7],[1232.8,474.2],[1233.7,459.7],[1242.3,452.2],[1254.8,446.2],[1260.5,432.9],[1269.7,425],[1278.1,414.2],[1278.7,399.7],[1275.1,390.4],[1267.5,381.1],[1256,372.8]]},
+ {"id":"fjord","n":"Fjord with Northern Lights","pts":[[1190.4,841.1],[1190.5,830.1],[1192.8,819.4],[1197.4,809.5],[1203.5,800.3],[1210.6,792],[1219,784.8],[1228.6,781.3],[1234.6,772.1],[1235.1,762],[1231,751.8],[1227.2,741.4],[1221.8,732.3],[1221.2,721.4],[1223.7,710.8],[1229.2,701.3],[1234.9,691.9],[1238.1,681.5],[1240.7,670.8],[1242.7,660],[1245,649.3],[1249.9,639.5],[1258.9,634.3],[1268.6,629.3],[1279,625.9],[1287.9,619.5],[1292,609.3],[1296.7,599.3],[1297.6,588.4],[1301,578.1],[1306.9,568.9],[1314.7,561.2],[1321.6,552.7],[1326.2,542.7],[1330.8,532.7],[1335.4,522.8],[1341.3,513.5],[1349.1,513.5],[1355.5,513.5],[1362.2,513.5],[1364.8,505.9],[1364.6,495.4],[1362.4,484.8],[1362.6,473.8],[1362.8,462.9],[1363.1,453.1],[1363,442.2],[1360.7,431.5],[1356.8,421.3],[1352.9,412.4],[1353.5,401.4],[1349.6,391.6],[1344.8,381.8],[1338.8,372.7],[1332.1,364.1],[1327.9,354],[1323.9,344],[1313.4,342.7],[1305.6,336.7],[1296.4,333.8],[1288.9,326.3]]},
+ {"id":"autumn","n":"Golden Autumn","pts":[[1113.6,884.7],[1113.3,872.3],[1111.9,860],[1120,852.1],[1130.1,845.3],[1139.3,837],[1143.3,826.1],[1140.5,814],[1135.1,803.1],[1137.1,791],[1141.3,779.4],[1142.8,767],[1143.7,754.7],[1145.7,742.4],[1146.8,730.1],[1144.4,718],[1141.9,705.9],[1139.1,693.9],[1134.8,682.2],[1141.6,672.7],[1152.7,667.5],[1160.4,658.9],[1165.6,647.7],[1161.3,636.5],[1153.8,626.6],[1144,619.9],[1145.9,608.8],[1152.5,598.5],[1157,586.9],[1166.6,579.5],[1171.9,569.8],[1163.8,561],[1152.9,555.1],[1141.2,551],[1133.7,542.2],[1128,531.2],[1117.3,528.6],[1116.4,519.4],[1124.4,510.3],[1134.9,503.9],[1139.1,492.8],[1135.1,481.1],[1136.1,469.1],[1142.1,458.4],[1139,446.6],[1135.1,434.8],[1139.9,426.5],[1145.2,415.3],[1151.6,405],[1152.4,392.8],[1150,380.6],[1152.3,368.8],[1160.4,359.7],[1167.4,349.5],[1173.5,338.6],[1182.1,330],[1192.5,323.6],[1204.7,322.8],[1214.8,319.1],[1222,309],[1229.2,298.9]]},
+ {"id":"white-giant","n":"White Giant","pts":[[960,906.6],[976,901.4],[990.8,893.5],[1005,884.5],[1019.2,875.5],[1034.8,869.3],[1048.6,859.8],[1062.2,849.8],[1076.5,841],[1091.7,833.9],[1106.6,826.1],[1121.2,817.9],[1136.9,811.8],[1152.3,806.2],[1168,801.8],[1182.5,794.2],[1189.9,779.7],[1201.2,767.5],[1210.9,753.8],[1215.4,738.2],[1211.7,721.9],[1203.7,707.1],[1200.9,691.1],[1208.7,676.4],[1213.3,661.5],[1202.3,652],[1192.1,642],[1183.5,627.7],[1171.2,616.5],[1157.3,607.3],[1142.4,599.9],[1129.2,591.7],[1119.3,578.2],[1115.9,563.2],[1128.7,552.8],[1142.9,548.1],[1152.3,536.2],[1144.1,524.3],[1132.9,514],[1127.9,501],[1128.4,484.8],[1121.9,469.5],[1125.6,454.2],[1134.8,440.1],[1142.3,427.9],[1154.7,416.7],[1169.4,409.1],[1185,403.7],[1196.9,391.9],[1210.7,382.4],[1225.9,376.1],[1230.6,362.2],[1219.9,350.3],[1214.5,334.4],[1210,318.4],[1198.2,311.6],[1207.1,299.2],[1222.5,292.5],[1236.2,282.8],[1247.4,270.3],[1259.6,259.7]]},
+ {"id":"alpenglow","n":"Alpenglow","pts":[[1152,819.8],[1166.5,815.3],[1181.5,814.3],[1196.4,814.3],[1211.2,811.1],[1225.6,806.3],[1240,801.6],[1255.2,801.6],[1270.1,799],[1284.2,793.3],[1297.9,786.7],[1311.3,779.4],[1325,772.9],[1339.7,769.3],[1354.4,765.6],[1368.5,760],[1377.8,749.4],[1377.6,734.4],[1374.1,719.6],[1368.8,705.3],[1365.2,690.6],[1362.5,675.7],[1358.1,661.2],[1348.5,649.7],[1336.8,640.4],[1326.2,629.8],[1312,624.5],[1299,616.5],[1287,607.6],[1278.2,595.3],[1268,584],[1257.9,572.7],[1244.9,566.8],[1249.5,553.9],[1258.3,541.8],[1267.7,531.4],[1273.3,517.3],[1281,504.2],[1289.9,492],[1302.9,484.5],[1312.7,473.1],[1307.6,459.9],[1295.3,453.2],[1282.9,447.8],[1270.9,438.6],[1261.5,429.4],[1252.2,418.9],[1241.1,408.7],[1228.2,400.8],[1215.8,393.7],[1210.9,379.3],[1202.8,366.6],[1205.5,355.1],[1218.2,346.9],[1226.9,335],[1236.3,323.3],[1246.7,319.5],[1246.2,306.2],[1242.5,291.5],[1235.1,278.3],[1225.8,266.4]]},
+ {"id":"needles","n":"Rock Needles at Sunrise","pts":[[1075.2,884.9],[1069.3,868.4],[1065.5,851.3],[1064.7,833.8],[1073,818.5],[1085.3,806.1],[1097.2,793.3],[1109.1,780.6],[1117.3,765.5],[1122,748.7],[1130.7,733.5],[1142.1,722.2],[1149.5,708.7],[1159.1,696.2],[1169.6,682.3],[1185.4,681.9],[1202.5,678],[1215.6,666.3],[1230.5,657.2],[1242.7,644.6],[1249.9,628.6],[1254,611.6],[1251.5,596.2],[1253.8,579.6],[1258.4,562.7],[1261.2,545.5],[1261.4,527.9],[1263.2,510.5],[1266.3,493.3],[1269.1,484.8],[1272.7,483.7],[1269.3,466.7],[1262.9,450.4],[1257.5,433.7],[1243,424.3],[1232.7,411.7],[1221.7,402],[1213.5,393.8],[1209.6,387.1],[1215.2,370.7],[1217.8,353.4],[1223.9,337],[1230.1,320.6],[1233.1,303.3],[1236.1,286],[1239.7,276.2],[1245.2,276.2],[1247.5,276.2],[1246.2,276.2],[1243.3,276.2],[1239.7,267.6],[1234.4,250.9],[1228.3,235.9],[1225.2,218.6],[1223,201.3],[1218.2,184.7],[1212.8,184.7],[1205.8,184.7],[1203,172.6],[1196.5,160.7],[1192.3,143.7]]},
+ {"id":"needles-storm","n":"Rock Needles in Stormy Weather","pts":[[960,917.2],[975.7,907.4],[990.1,895.7],[1006.1,886.3],[1021.1,876.1],[1028.4,859.1],[1040.4,845.2],[1043.8,827.7],[1044.1,809.2],[1051.4,792.2],[1060,775.8],[1066.9,758.8],[1075,742.2],[1085.8,727.3],[1098,713.4],[1113.3,703.4],[1127,691.2],[1142.7,681.4],[1158.3,671.5],[1169.6,657],[1178.4,640.8],[1186.1,628.7],[1189.1,614.3],[1187.2,595.8],[1183.6,577.6],[1192.7,564.3],[1202,549.5],[1195.7,536.7],[1186.4,522],[1177.8,518.5],[1177.1,503.3],[1182.4,486.1],[1179.5,470.8],[1168.2,456.3],[1152.6,446.4],[1139.4,434.3],[1127.7,420.2],[1113.8,410.6],[1120.5,393.9],[1129.5,378.1],[1137.7,361.4],[1142.8,343.7],[1150.3,327.2],[1151.4,327.2],[1150.8,327.2],[1150.1,326.7],[1152.6,312.5],[1161.8,312.5],[1163.8,295.2],[1165.7,276.7],[1174,265.8],[1184.6,252],[1190.3,234.3],[1202,225.5],[1215.4,214],[1224,197.5],[1217.7,182.2],[1213.5,164.2],[1209.1,146.1],[1204.9,128.1],[1197.5,112]]},
+ {"id":"island","n":"Island Mountain in Evening Light","pts":[[1075.2,711.9],[1070.5,705.7],[1068.9,697.5],[1069.3,689.5],[1070,681.2],[1071.1,673],[1074.1,665.4],[1079.1,658.7],[1085.5,654.1],[1093,651.9],[1098.5,645.6],[1102.9,638.6],[1106.8,631.2],[1111.8,624.6],[1117.4,618.5],[1122.8,612.2],[1128,605.7],[1134,599.9],[1139.7,593.9],[1144.3,587],[1148.8,580],[1152.5,572.6],[1156.2,565.2],[1158,557.1],[1158.6,548.8],[1157.4,540.6],[1155.6,532.5],[1152.4,527],[1152,518.7],[1156.2,512.6],[1160.4,505.4],[1164.1,497.9],[1167.1,490.2],[1170.6,482.6],[1173,474.7],[1175.3,466.6],[1179.2,459.3],[1183.5,452.2],[1188.8,445.8],[1194.6,439.9],[1200.3,434],[1202.9,426.3],[1201.9,418.1],[1199.5,410.2],[1194.1,408.3],[1191,400.7],[1189.6,392.5],[1191,384.4],[1194.2,376.8],[1199.1,370.3],[1202.8,365],[1198.6,357.8],[1193,352.1],[1190,344.8],[1190,336.6],[1192.6,328.8],[1197.8,322.3],[1203.9,316.6],[1209.2,310.2],[1212.8,302.8],[1217,296]]},
+ {"id":"island-summer","n":"Island in Summer","pts":[[1075.2,690],[1072.3,682.7],[1068.4,676.2],[1062.1,671.5],[1055.9,666.8],[1049.2,662.7],[1042.8,658.9],[1039.8,651.6],[1036.9,644.3],[1034.5,636.9],[1035.6,630.1],[1042.6,627],[1048.9,622.3],[1054.8,617.1],[1060.6,611.9],[1066.5,606.7],[1072.3,601.5],[1077,595.3],[1076.2,587.5],[1074.7,579.8],[1075.8,572.5],[1080.5,566.3],[1085.7,560.4],[1091.5,555.1],[1097.3,549.9],[1104,545.9],[1111.1,542.6],[1118.5,540.5],[1126.3,539.3],[1133.5,536.4],[1140.5,532.9],[1147.1,528.7],[1153.5,524.2],[1160,519.8],[1166.6,515.6],[1173.1,511.2],[1178.8,505.9],[1184.6,500.6],[1191.7,497.3],[1199,494.6],[1206.6,492.5],[1214.3,491.7],[1222.1,491.6],[1230,491.6],[1236,487.6],[1241.2,481.8],[1247,476.6],[1253.6,472.4],[1258.3,466.2],[1262.8,459.8],[1263.8,453.5],[1263.4,445.9],[1266.2,438.6],[1271.1,432.5],[1276.2,426.6],[1281.5,420.8],[1288,417.9],[1292.6,413.4],[1289.3,412.5],[1283.8,408.4],[1280.1,401.8]]},
+ {"id":"meadow","n":"Spring Meadow","pts":[[883.2,906],[894.9,898],[906.5,890.1],[919,883.7],[932.1,878.4],[944.9,872.7],[956.5,864.7],[969.4,859.2],[983,855.6],[996.9,853.1],[1010.2,848.7],[1022.7,842.3],[1036.1,838],[1048.3,830.8],[1060.3,823.4],[1072.9,817.3],[1085.6,811.2],[1095.9,801.6],[1104.4,790.4],[1109.2,777.7],[1109.5,763.6],[1111.6,749.8],[1118.9,737.8],[1127.2,726.4],[1135.6,715.1],[1145.5,705.5],[1153.5,694.8],[1157,681.2],[1163.4,668.6],[1171.7,657.3],[1173,644.2],[1166.3,631.8],[1161.1,618.8],[1155.5,605.9],[1150.7,594.3],[1157.9,583.9],[1166.7,572.9],[1173.3,560.4],[1172.1,546.8],[1169.1,533],[1169.1,519.1],[1174.6,506.3],[1184.4,496.8],[1192.3,485.2],[1202.7,475.7],[1212.9,466],[1220.3,454.2],[1230,444.2],[1240.5,435.1],[1253.7,430.6],[1264.2,423.3],[1266,409.4],[1262.2,396],[1258.2,382.5],[1254,369.2],[1261.2,358.9],[1270,348.6],[1277.5,337.5],[1286.9,337.5],[1287.4,324.9],[1284.7,311.4]]},
+ {"id":"red-rock","n":"Red Mountain","pts":[[844.8,916.9],[859.2,908.3],[872.5,898.1],[880.4,883.9],[880.3,867.1],[882,850.4],[882.2,833.7],[880.5,817],[882.3,800.3],[883.8,783.6],[880.2,767.3],[874.2,751.6],[879.5,737],[894.2,729.1],[909.7,722.6],[922.3,712],[936.9,705.2],[952.6,699.3],[968.2,693.1],[983.4,686],[997.7,678],[1007.4,664.3],[1019.7,652.9],[1032.4,642],[1046.1,632.3],[1061.8,626.4],[1075.5,617.2],[1088,606],[1102.4,597.6],[1111.8,584],[1117,568.1],[1119.9,551.6],[1124.7,535.9],[1135.1,522.7],[1139.8,506.8],[1140.3,490.2],[1129.9,481],[1121.8,481],[1116,481],[1105,475.4],[1092.3,465.8],[1086.8,450.2],[1081.8,434.1],[1075.5,418.5],[1071.6,402.2],[1076.6,387.5],[1084.9,377],[1095.9,367.2],[1105.2,355.2],[1117,347.3],[1121.7,331.1],[1129.1,316.3],[1137.3,302.5],[1144.1,287.4],[1153.9,273.9],[1167.7,266.4],[1182,259.3],[1197.8,254.2],[1213.9,249.5],[1227.4,240.3],[1239.8,229]]},
+ {"id":"volcano","n":"Quiet Volcano","pts":[[1094.4,711.5],[1087.2,703.8],[1078.1,703.6],[1072.3,696.6],[1067.6,687.3],[1059.1,687.3],[1056.3,679],[1062.5,671],[1066.9,661.4],[1072.6,661.4],[1076.2,659.8],[1077.1,649.3],[1078.9,639],[1081.4,628.8],[1083.2,618.6],[1080.1,609],[1072.4,602.4],[1067.5,593.1],[1061.3,584.7],[1055.6,576.1],[1054.6,566.1],[1060.1,557.3],[1068.5,551.1],[1075.3,543.4],[1077.5,533.3],[1073.6,524.6],[1075,514.3],[1078.2,504.3],[1077.5,494],[1073.9,484.1],[1067.1,476.6],[1061.3,467.8],[1055.6,459],[1051,449.6],[1055.4,440.9],[1063.9,434.9],[1073.8,431.5],[1083.4,427.2],[1091.7,420.8],[1100,414.4],[1108.7,408.5],[1118.6,405.5],[1128.8,403.2],[1139,400.5],[1145.6,392.4],[1152.3,384.3],[1162.5,382.5],[1172.2,378.9],[1181.2,373.6],[1189.8,367.7],[1199,363.2],[1203.4,353.8],[1206.8,343.9],[1207.1,333.5],[1204.6,323.3],[1197.8,315.6],[1188.3,311.7],[1188.6,302.7],[1194.4,294],[1199.8,286.1],[1203.5,277.8]]},
+ {"id":"snowy-night","n":"Snowy Night","pts":[[921.6,906.4],[912.7,895.7],[904.1,884.5],[897.4,875.4],[911.2,873.3],[924.8,869.5],[937.2,862.7],[949.9,856.5],[963.3,852.2],[976.2,847.3],[987.5,838.9],[1000,832.3],[1011.9,825],[1022.4,815.5],[1033.6,806.9],[1042.9,796.3],[1050.9,784.6],[1060.7,774.4],[1070.2,763.9],[1081.6,758.3],[1086.6,745.3],[1091.5,732.1],[1093.2,718.1],[1092.4,703.9],[1092.4,689.8],[1098.1,676.9],[1099.3,663],[1098,648.9],[1102,635.9],[1112.1,626.2],[1122.5,616.8],[1131.8,606.3],[1143.2,598.1],[1152.9,588.2],[1161.8,577.8],[1159.8,564.4],[1152.6,552.2],[1152.7,538.7],[1157.6,525.4],[1165,513.5],[1176.8,505.9],[1187.2,496.5],[1194.9,484.7],[1200.7,471.9],[1196.4,459.6],[1187.2,451.1],[1191.5,439.4],[1200.3,428.4],[1205.4,415.6],[1205.8,401.7],[1213.9,390.2],[1222.3,379.8],[1233.9,371.9],[1242.6,360.8],[1255.4,354.7],[1266.8,346.7],[1276.1,339.5],[1285.9,339.5],[1293.3,334.4],[1291.7,326.3],[1280.7,318.1]]},
+ {"id":"lavender","n":"Lavender Valley","pts":[[883.2,917.2],[891.6,906.7],[900.1,896.7],[911.6,889.8],[922.1,881.4],[932.1,872.5],[941.8,863.3],[951.7,854.3],[961.6,845.4],[970.3,835.3],[978.3,824.9],[984.1,813],[991,801.5],[1000.9,792.7],[1009.5,782.7],[1013.3,770.5],[1019.8,758.9],[1027.5,748],[1031.2,735.7],[1029.6,722.4],[1030.8,709.5],[1037.9,698.3],[1044.3,686.7],[1053.5,677],[1060.1,665.4],[1065.4,653.1],[1074.7,643.5],[1084.9,634.8],[1093.6,624.7],[1104.4,621],[1111.9,609.8],[1118.5,598.2],[1125.5,586.8],[1132.3,575.3],[1137.4,562.9],[1139.6,549.8],[1136.2,536.9],[1130.7,525.1],[1134.8,513],[1142.7,502.2],[1145,489.5],[1148.5,477.2],[1157.1,467],[1163.7,455.3],[1171.1,448.8],[1169,435.6],[1167.1,424.7],[1161.6,418.4],[1155.8,406.3],[1150.4,394.8],[1150.9,381.5],[1157.1,370.1],[1164.1,359],[1168.7,346.5],[1175.9,335.2],[1184.7,325.3],[1193.7,315.6],[1200.4,304],[1205.2,291.5],[1208.9,278.7],[1212.7,266]]},
+ {"id":"mossland","n":"Green Mossland","pts":[[1152,820],[1158.7,808.9],[1168,800.1],[1176.3,790.1],[1183.5,779.4],[1190.4,768.4],[1196.2,756.8],[1203.9,747],[1208.8,735],[1204.5,730.8],[1196.7,720.5],[1188,710.9],[1178.3,702.4],[1168.6,694.2],[1165.6,681.7],[1165.4,668.7],[1161.1,656.7],[1153.6,646.2],[1145.3,636.1],[1136.3,626.9],[1127.4,617.7],[1118.3,608.6],[1107.3,601.6],[1096.5,594.6],[1085.9,587.1],[1075,580.1],[1064.8,572.2],[1055.5,563.2],[1048,552.7],[1051.1,541],[1059.2,530.9],[1066.4,520.4],[1064.3,507.9],[1057.5,497.1],[1049.2,487.2],[1042,476.5],[1039.8,464.1],[1043.9,452.2],[1053.8,443.9],[1062.7,434.5],[1071.5,425],[1082.9,419],[1092.9,410.7],[1103.3,403.1],[1115.2,399.1],[1124.3,389.8],[1135,382.6],[1146.7,377],[1158.9,372.6],[1170.9,367.7],[1182.4,361.8],[1194.2,356.9],[1206.3,352.3],[1212.2,342],[1204.1,332.6],[1196.5,322.2],[1189.5,311.3],[1190.2,299.4],[1197.7,288.8],[1207.7,281],[1213,269.7]]}];
+const T=()=>docs().timer?.id?docs().timer:null;
+const plan=t=>{const s={...TMD,...(t?{f:t.f,p:t.p,n:t.n}:cfg().tm)};for(const k in TMD)s[k]??=TMD[k];s.PH=Array.from({length:s.n*2-1},(_,i)=>(i&1?s.p:s.f)*MIN);s.tot=sum(s.PH);return s};
+const elap=t=>Math.min(plan(t).tot,t.el+(t.run?Math.max(0,Date.now()-t.run):0));
+const setT=o=>{docs().timer=o;save('timer')};
+const curCat=()=>{const c=T()?.c||S.cat;return cats().includes(c)?c:cats()[0]};
+const land=()=>LAND.find(x=>x.id===cfg().scene)||LAND[0];
+function phase(e,s){let a=0;for(let i=0;i<s.PH.length;i++){if(e<a+s.PH[i])return{i,n:i>>1,focus:!(i&1),fr:(e-a)/s.PH[i],left:a+s.PH[i]-e};a+=s.PH[i]}return{i:s.PH.length,n:s.n-1,end:1,focus:1,fr:1,left:0}}
+/* Log study time on the day; same ID per round, so never twice */
+function credit(part){const t=T();if(!t)return 0;const s=plan(t),e=elap(t),cred={...t.cred},len=s.f*MIN;let ch=0;
+ for(let k=0;k<s.n;k++){const st=k*(s.f+s.p)*MIN,ms=Math.min(len,e-st),full=ms>=len;if(ms<=0||!full&&!part)continue;const m=Math.floor(ms/MIN);if(m<1||cred[k]?.[1]===m)continue;
+  const d=cred[k]?.[0]||iso(new Date(full&&t.run?t.run+st+len-t.el:Date.now())),key='d-'+d,o=JSON.parse(JSON.stringify(docs()[key]||{d})),id=t.id+'-'+k;
+  o.learn=[...(o.learn||[]).filter(x=>x.id!==id),{id,c:t.c,min:m}];docs()[key]=o;save(key);cred[k]=[d,m];ch=1}
+ if(ch)setT({...T(),cred});return ch}
+let TW=null,topen=false,flying=false,shown='';
+function buildTimer(){TW=document.createElement('div');TW.className='tw';const st=(k,n,u)=>`<div class="st"><span>${n}</span><button class="ic" data-a="tstep" data-v="${k}-" aria-label="Decrease ${n.toLowerCase()}">−</button><input id="t${k}" data-c="tset" data-v="${k}" inputmode="numeric" autocomplete="off" aria-label="${n}${u?' in minutes':''}"><button class="ic" data-a="tstep" data-v="${k}+" aria-label="Increase ${n.toLowerCase()}">+</button></div>`;
+ TW.innerHTML=`<div class="bg"></div><svg class="sc" viewBox="0 0 1920 1080" aria-hidden="true"><defs><radialGradient id="tg"><stop offset="0" stop-color="#fff0a8"/><stop offset=".18" stop-color="#ffd94f" stop-opacity=".8"/><stop offset=".5" stop-color="#ffc62e" stop-opacity=".25"/><stop offset="1" stop-color="#ffc62e" stop-opacity="0"/></radialGradient></defs><image width="1920" height="1080"/><g class="cp"></g><g class="lb"></g><g class="dot"><circle class="gw" r="46" fill="url(#tg)"/><circle r="9" fill="#ffe466"/><circle r="4.500" fill="#fffbe0"/></g></svg>
+ <button class="hit" id="topen" data-a="topen" aria-label="Open timer"></button>
+ <button class="pill" id="tpill" data-a="tpan"><b class="t"></b><span class="s"></span></button>
+ <section class="pan" aria-label="Timer settings"><div class="p1"><div class="row sp" style="flex-wrap:nowrap"><span class="s"></span><button class="ic" id="thide" data-a="tpan" aria-label="Hide panel" title="Hide panel">${ic('hide')}</button></div><div class="t big" role="timer"></div><div class="sb"></div><p class="all"></p>
+ <div class="set">${st('f','Study time',1)}${st('p','Break',1)}${st('n','Rounds')}</div>
+ <label>Subject<select id="tcat" data-c="tcat"></select></label>
+ <button class="pic" id="tland" data-a="tmenu"><img alt=""><span></span>${ic('r')}</button>
+ <div class="row" style="flex-wrap:nowrap"><button class="pri" id="tgo" data-a="tgo" style="flex:1"></button><button class="gl" id="tend" data-a="tend">End</button></div></div>
+ <div class="p2"><button class="row" id="tback" data-a="tmenu" style="gap:6px;padding:0 12px 0 4px;justify-self:start">${ic('l')}Choose picture</button><div class="lands">${LAND.map(x=>`<button data-a="scene" data-v="${x.id}"><img src="landscapes/${x.id}-small.webp" alt="" loading="lazy"><span>${x.n}</span></button>`).join('')}</div></div></section>
+ <button class="gl ic" id="tx" data-a="tclose" aria-label="Minimise timer" title="Minimise">${ic('x')}</button>`;
+ new ResizeObserver(()=>{if(!flying)paint()}).observe(TW)}
+const Q=s=>TW.querySelector(s), QA=s=>TW.querySelectorAll(s);
+function drawScene(){const L=land();if(shown===L.id)return;shown=L.id;Q('image').setAttribute('href',`landscapes/${L.id}.webp`);Q('.bg').style.backgroundImage=`url(landscapes/${L.id}-small.webp)`;Q('.pic img').src=`landscapes/${L.id}-small.webp`;Q('.pic span').textContent=L.n;
+ QA('.lands button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.id))}
+function paint(){if(!TW)return;drawScene();const t=T(),s=plan(t),e=t?elap(t):0,p=phase(e,s),L=land(),N=L.pts.length-1;
+ const u=Math.min(N,(p.n+(p.focus?p.fr:1))/s.n*N),i=Math.floor(u),A0=L.pts[i],B0=L.pts[Math.min(i+1,N)],x=A0[0]+(B0[0]-A0[0])*(u-i),y=A0[1]+(B0[1]-A0[1])*(u-i);
+ const sc=Math.min(TW.clientWidth/1920,TW.clientHeight/1080)||.6,k=Math.max(1,.6/sc);Q('.dot').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})`);
+ const at=j=>L.pts[Math.round(j/s.n*N)],key=[L.id,s.n,!!s.p,k.toFixed(2),topen,sc.toFixed(2)].join();if(Q('.cp').dataset.k!==key){Q('.cp').dataset.k=key;const all=Array.from({length:s.n+1},(_,j)=>j);
+  Q('.cp').innerHTML=all.map(j=>`<circle cx="${at(j)[0]}" cy="${at(j)[1]}" r="${5*k}"/>`).join('');const fs=Math.max(20,16/sc);
+  Q('.lb').innerHTML=topen&&TW.clientWidth>700?all.filter(j=>s.n<8||!j||j===s.n).map(j=>`<text x="${at(j)[0]+20}" y="${at(j)[1]+fs*.32}" font-size="${fs}">${j===0?'Start':j===s.n?'Summit':(s.p?'Break ':'Round ')+j}</text>`).join(''):''}
+ const sec=Math.ceil(p.left/1000),set=(q,v)=>QA(q).forEach(el=>{if(el.textContent!==v)el.textContent=v}),hh=Math.floor(sec/3600);
+ set('.t',p.end?'Done':(hh?hh+':'+pad(Math.floor(sec/60)%60):pad(Math.floor(sec/60)))+':'+pad(sec%60));
+ set('.s',p.end?'Summit reached':!t?'Ready':(p.focus?`Study time ${p.n+1} of ${s.n}`:'Break')+(t.run?'':', paused'));
+ set('.all',t?p.end?dur(s.n*s.f)+' studied':dur(Math.ceil((s.tot-e)/MIN))+' left in total':'Total duration '+dur(s.tot/MIN));
+ const sb=Q('.sb');if(sb.dataset.k!==s.PH.join()){sb.dataset.k=s.PH.join();sb.innerHTML=s.PH.map(q=>`<span style="flex:${q/MIN}"><i></i></span>`).join('')}QA('.sb i').forEach((q,j)=>q.style.width=(j<p.i?100:j===p.i?p.fr*100:0)+'%');
+ TW.classList.toggle('on',!!t);for(const q of['f','p','n']){const el=Q('#t'+q);if(document.activeElement!==el)el.value=s[q]+(q==='n'?'':' min')}
+ set('#tgo',p.end?'New session':!t?'Start':t.run?'Pause':'Resume');Q('#tend').style.display=t&&!p.end?'':'none';
+ const cs=cats(),sel=Q('#tcat'),ck=cs.join('|');if(sel.dataset.k!==ck){sel.dataset.k=ck;sel.innerHTML=cs.map(c=>`<option>${h(c)}</option>`).join('')}if(document.activeElement!==sel)sel.value=curCat()}
+function setPlan(k,v){const [a,b]=LIM[k],n=Math.max(a,Math.min(b,Math.round(v)));if(T())return;editCfg(c=>{c.tm={...TMD,...c.tm,[k]:n}});paint()}
+function mountTimer(){if(!TW)buildTimer();const s=$('#tw-slot');if(!topen&&!flying&&s)s.append(TW);if(topen||s)paint()}
+/* Opening: the same picture grows from the widget to the full window */
+function fly(a,b,end){const go=r=>Object.assign(TW.style,{left:r[0]+'px',top:r[1]+'px',width:r[2]+'px',height:r[3]+'px'});flying=true;let ok=false;const fin=()=>{if(ok)return;ok=true;TW.removeAttribute('style');flying=false;end()};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();go(a);const t0=performance.now();setTimeout(fin,900);
+ requestAnimationFrame(function k(n){if(ok)return;const x=Math.min(1,Math.max(0,(n-t0)/560)),q=x<.5?4*x*x*x:1-(-2*x+2)**3/2;go(a.map((v,i)=>v+(b[i]-v)*q));x<1?requestAnimationFrame(k):fin()})}
+const box=e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]};
+const lock=v=>{for(const e of[$('main'),$('#side'),$('#open')])e.inert=v};
+function openTimer(){if(topen||flying)return;const a=box(TW);topen=true;hideTip();$('#tm').classList.add('on');$('#tm').append(TW);TW.classList.add('open');TW.classList.remove('calm','pics');lock(true);Q('#topen').setAttribute('aria-label','Show or hide panel');fly(a,[0,0,innerWidth,innerHeight],()=>{TW.classList.add('full');paint();Q('#tgo').focus({preventScroll:true})})}
+function closeTimer(){if(!topen||flying)return;const s=$('#tw-slot');TW.classList.remove('full');TW.classList.add('calm');const end=()=>{TW.classList.remove('open','pics','calm');$('#tm').classList.remove('on');topen=false;lock(false);Q('#topen').setAttribute('aria-label','Open timer');const z=$('#tw-slot');if(z)z.append(TW);paint();Q('#topen').focus({preventScroll:true})};if(!s)return end();fly([0,0,innerWidth,innerHeight],box(s),end)}
+setInterval(()=>{const t=T();if(!t?.run)return;let c=credit(false);if(elap(t)>=plan(t).tot){setT({...T(),run:0,el:plan(t).tot});c=1}if(c&&S.view==='study')render();else if(TW?.isConnected&&!flying)paint()},500);
+
+/* ---------- Rendering ---------- */
+function sidebar(){const b=m=>`<button data-a="go" data-v="${m.id}"${S.view===m.id?' aria-current="page"':''}>${ic(m.i)}<span>${m.n}</span></button>`;
+ $('#side').innerHTML=`<div class="top"><span>My Tracker</span><button class="ic" data-a="side" aria-label="Close sidebar">${ic('side')}</button></div><button class="go" data-a="new">${ic('plus')}<span>Log a meal</span></button><nav aria-label="Sections">${MODULES.map(b).join('')}</nav><div class="foot"><nav>${b({id:'profile',n:'Profile and goals',i:'user'})}</nav></div>`}
+function render(top){
+ const a=document.activeElement,id=a?.id,ss=a?.selectionStart;plots=[];hideTip();sidebar();
+ $('#main').innerHTML=(S.demo&&S.view!=='profile'?`<div class="note"><span>You are viewing sample data. Try anything you like, nothing is saved here.</span><button class="sec" data-a="${own.cfg?'demo':'go'}" data-v="profile">${own.cfg?'Back to my data':'Start with your own data'}</button></div>`:'')+(warn?`<p class="mut">${warn}</p>`:'')+VIEWS[S.view]();
+ mountTimer();drawAll();if(top)$('main').scrollTop=0;
+ if(id){const e=document.getElementById(id);if(e&&e!==document.activeElement){e.focus({preventScroll:true});try{e.setSelectionRange(ss,ss)}catch(_){}}}
+}
+let warn='';
+const narrow=()=>innerWidth<=820;
+const setDate=d=>{S.date=d>today()?today():d;S.month=S.date.slice(0,7);for(const k of['bw'])delete S.f[k]};
+const need=(m,id)=>{toast(m);document.getElementById(id)?.focus()};
+const A={
+ side(){document.body.classList.toggle('shut');drawAll()},
+ go(v){S.view=v;if(narrow())document.body.classList.add('shut');try{location.hash=v}catch(e){}render(1)},
+ new(){setDate(today());A.mealadd(dmeal())},
+ mealadd(v){const was=S.view;S.view='nutrition';S.sub='log';S.meal=+v;S.pick=null;if(narrow())document.body.classList.add('shut');try{location.hash='nutrition'}catch(e){}render(was!=='nutrition');if(!narrow())$('#q').focus({preventScroll:true})},
+ sub(v){S.sub=v;S.pick=null;render()},
+ pick(v){setDate(v);if(narrow())document.body.classList.add('shut');if(S.view==='profile')S.view='dashboard';render()},
+ day(v){setDate(add(S.date,+v));render()},today(){setDate(today());render()},
+ month(v){const [y,m]=S.month.split('-').map(Number);S.month=iso(new Date(y,m-1+ +v,1)).slice(0,7);render()},
+ range(v){S.range=+v;render()},menu(){S.menu=!S.menu;render()},tab(v){S.tab[v]=!S.tab[v];render()},
+ hide(v){const on=!cfg().hide?.includes(v);editCfg(c=>{c.hide=on?[...(c.hide||[]),v]:c.hide.filter(x=>x!==v)});if(on&&!S.menu)toast(`${CH.find(c=>c.id===v).n} hidden.`,()=>A.hide(v))},
+ water(v){edit(S.date,o=>{o.water=Math.max(0,(o.water||0)+ +v)})},
+ habit(v){edit(S.date,o=>{o.h={...o.h};if(o.h[v])delete o.h[v];else o.h[v]=1})},
+ hcell(v){const [i,d]=v.split('|');edit(d,o=>{o.h={...o.h};if(o.h[i])delete o.h[i];else o.h[i]=1})},
+ addhabit(){const n=(S.f.hn||'').trim().slice(0,60);if(!n)return need('Give the habit a name.','hn');delete S.f.hn;editCfg(c=>c.habits.push({id:uid(),n,from:S.date}))},
+ delhabit(v){const old=cfg().habits;editCfg(c=>{c.habits=c.habits.filter(x=>x.id!==v)});toast('Habit deleted.',()=>editCfg(c=>{c.habits=old}))},
+ meal(v){S.meal=+v;render()},
+ food(v){if(S.pick?.n===v){S.pick=null;return render()}S.pick=allFoods().find(x=>x.n===v);S.f.gr=String(S.pick.p);render();$('#gr').focus();$('#gr').select()},
+ addfood(){const g=num(S.f.gr??S.pick?.p);if(!S.pick)return;if(!g)return need('Enter an amount in grams.','gr');const m=S.meal??dmeal(),x=S.pick;S.pick=null;delete S.f.q;delete S.f.gr;edit(S.date,o=>{o.foods=[...(o.foods||[]),{id:uid(),n:x.n,g,m,v:x.v}]});toast(`${x.n} added to ${MEALS[m].toLowerCase()}.`);$('#q')?.focus()},
+ custom(){const n=(S.f.cn||'').trim().slice(0,60);if(!n)return need('Give the food a name.','cn');if(!num(S.f.c0))return need('Enter the calories per 100 g.','c0');const x={n,p:100,v:N.map((_,i)=>num(S.f['c'+i]))};delete S.f.cn;N.forEach((_,i)=>delete S.f['c'+i]);S.pick=x;S.f.q=n;S.f.gr='100';editCfg(c=>{c.foods=[x,...(c.foods||[]).filter(y=>y.n!==n)]});toast('Saved. Now enter the amount.')},
+ delfood(v){withUndo(S.date,o=>{o.foods=o.foods.filter(x=>x.id!==v)},'Entry deleted.')},
+ copyday(){const p=day(add(S.date,-1)).foods||[];if(!p.length)return toast('Nothing was logged on the previous day.');withUndo(S.date,o=>{o.foods=[...(o.foods||[]),...p.map(x=>({...x,id:uid()}))]},`${pl(p.length,'entry','entries')} copied.`)},
+ plan(v){S.plan=v;delete S.f.ex;delete S.f.kg;delete S.f.rp;if(day(S.date).sets?.length)edit(S.date,o=>{o.plan=v});else{if(docs()['d-'+S.date]?.plan)edit(S.date,o=>{delete o.plan});else render()}},
+ ex(v){S.f.ex=v;delete S.f.kg;delete S.f.rp;render()},
+ addset(){const e=($('#ex').value||'').trim().slice(0,60),kg=num($('#kg').value),r=Math.round(num($('#rp').value));if(!e)return need('Choose an exercise.','ex');if(!r)return need('Enter the reps.','rp');const m=EX[e]||$('#mu')?.value||'Chest',pl=day(S.date).plan||S.plan;S.f.ex=e;S.f.kg=$('#kg').value;S.f.rp=$('#rp').value;edit(S.date,o=>{o.plan=pl;o.sets=[...(o.sets||[]),{id:uid(),e,m,kg,r}]})},
+ delset(v){withUndo(S.date,o=>{o.sets=o.sets.filter(x=>x.id!==v)},'Set deleted.')},
+ addsport(){const n=$('#sn').value.trim().slice(0,60),min=num($('#sm').value),km=num($('#sk').value);if(!n)return need('Enter a sport.','sn');if(!min)return need('Enter the duration in minutes.','sm');delete S.f.sm;delete S.f.sk;edit(S.date,o=>{o.sport=[...(o.sport||[]),{id:uid(),n,min,...(km?{km}:{})}]})},
+ delsport(v){withUndo(S.date,o=>{o.sport=o.sport.filter(x=>x.id!==v)},'Session deleted.')},
+ weight(){const k=num($('#bw').value);if(k<25||k>350)return need('Enter your weight in kg.','bw');delete S.f.bw;edit(S.date,o=>{o.kg=k});toast('Weight saved.')},
+ addlearn(){const m=Math.round(num($('#lm').value)),c=$('#lc').value;if(!m||m>1440)return need('Enter the study time in minutes.','lm');delete S.f.lm;edit(S.date,o=>{o.learn=[...(o.learn||[]),{id:uid(),c,min:m}]})},
+ dellearn(v){withUndo(S.date,o=>{o.learn=o.learn.filter(x=>x.id!==v)},'Study time deleted.')},
+ addcat(){const n=(S.f.cat||'').trim().slice(0,40);if(!n)return need('Give the category a name.','cat');if(cats().includes(n))return need('This category already exists.','cat');delete S.f.cat;const a=[...cats(),n];editCfg(c=>{c.cats=a});keepOpen()},
+ delcat(v){const old=cats();if(old.length<2)return toast('At least one category must remain.');if(S.cat===v)S.cat=null;if(S.f.lc===v)delete S.f.lc;editCfg(c=>{c.cats=old.filter(x=>x!==v)});keepOpen();toast('Category removed. Logged study time is kept.',()=>editCfg(c=>{c.cats=old}))},
+ topen(){if(topen)A.tpan();else openTimer()},tclose(){closeTimer()},
+ tpan(){if(!topen)return openTimer();TW.classList.toggle('calm');TW.classList.remove('pics')},
+ tmenu(){TW.classList.toggle('pics');Q('.pan').scrollTop=0;Q(TW.classList.contains('pics')?'#tback':'#tland').focus({preventScroll:true})},
+ tstep(v){const k=v[0],n=plan().f&&plan()[k],d=k==='n'?1:5;setPlan(k,v[1]==='+'?Math.floor(n/d)*d+d:Math.ceil(n/d)*d-d)},
+ scene(v){editCfg(c=>{c.scene=v})},
+ tgo(){const t=T(),e=t&&elap(t);if(t&&e>=plan(t).tot)setT({id:''});else if(!t){const {f,p,n}=plan();setT({id:uid(),c:curCat(),f,p,n,run:Date.now(),el:0,cred:{}})}else if(t.run){setT({...t,run:0,el:e});credit(true)}else setT({...t,run:Date.now()});render()},
+ tend(){const t=T();if(!t)return;const e=elap(t),p={...t,run:0,el:e};setT(p);credit(true);const n=sum(Object.values(T().cred).map(x=>x[1])),keep=T(),set=docs();setT({id:''});render();toast(n?`Session ended, ${dur(n)} of study time logged.`:'Session ended. Less than a minute is not logged.',()=>{if(set===docs()){setT(keep);render()}})},
+ demo(){S.demo=!S.demo;S.f={};S.ex=null;S.pick=null;S.view='dashboard';render(1)},
+ saveprofile(){const v=i=>$('#'+i).value,p={s:v('ps'),age:num(v('page')),cm:num(v('pcm')),kg:num(v('pkg')),act:+v('pact'),z:v('pz')};
+  if(!p.s)return need('Choose the reference values.','ps');if(p.age<18||p.age>100)return need('The formula applies to adults aged 18 to 100.','page');if(p.cm<120||p.cm>230)return need('Enter your height in cm.','pcm');if(p.kg<35||p.kg>300)return need('Enter your weight in kg.','pkg');
+  const start=S.demo&&!own.cfg;if(start&&!ready)return toast('Your data is still loading. Please try again in a moment.');
+  let g=start?[]:N.map((_,i)=>num($('#z'+i)?.value)),w=start?0:num($('#zw')?.value);
+  if(start){const hide=demo.cfg.hide||[];S.demo=false;own.cfg={habits:HAB().map(x=>({...x,from:today()})),hide,foods:[]}}
+  S.f={};S.view='dashboard';setDate(today());editCfg(c=>{c.p=p;c.g=g;c.water=w});if(start)edit(today(),o=>{o.kg=p.kg});$('main').scrollTop=0;toast(start?'Your diary is ready.':'Goals saved.')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('input',e=>{const i=e.target;if(!i.id||i.dataset.c)return;S.f[i.id]=i.value;if(i.id==='q')$('#res').innerHTML=results()});
+document.addEventListener('change',e=>{const i=e.target;if(i.dataset.c==='gram'){const g=num(i.value);if(g)edit(S.date,o=>{o.foods.find(x=>x.id===i.dataset.v).g=g});else render()}else if(i.dataset.c==='exsel'){S.ex=i.value;render()}else if(i.dataset.c==='tset'){const n=parseFloat(i.value.replace(',','.'));i.blur();if(n>=0)setPlan(i.dataset.v,n);else paint()}else if(i.dataset.c==='tcat'){S.cat=i.value;const t=T();if(t){t.c=i.value;const p=phase(elap(t),plan(t));if(p.focus&&t.cred?.[p.n])t.cred[p.n][1]=-1;setT(t);if(credit(true)&&S.view==='study')render()}}else if(i.id==='ex'){delete S.f.kg;delete S.f.rp;setTimeout(()=>{if(document.activeElement?.closest?.('[data-a]')==null)render()},150)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){const m={gr:'addfood',q:null,kg:'addset',rp:'addset',hn:'addhabit',bw:'weight',sm:'addsport',sk:'addsport',lm:'addlearn',cat:'addcat'}[e.target.id];if(m)A[m]();else if(e.target.id==='q')$('#res button')?.click()}if(e.key==='Escape'&&topen)return TW.classList.contains('pics')?A.tmenu():A.tclose();if(e.key==='Escape'&&narrow())document.body.classList.add('shut')});
+document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[data-tip]');if(t){const r=t.getBoundingClientRect();showTip(t.dataset.tip,r.left+r.width/2,r.top)}else if(!e.target.closest?.('.plot'))hideTip()});
+$('main').addEventListener('scroll',hideTip,{passive:true});
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('#main').clientWidth;if(w!==lw){lw=w;drawAll()}});ro.observe($('#main'));
+const route=()=>{const v=location.hash.slice(1);if((VIEWS[v]||0)&&v!==S.view){S.view=v;if(ready||S.up)render(1)}};
+addEventListener('hashchange',route);
+
+/* ---------- Start ---------- */
+let pend=false;
+const quiet=()=>{const a=document.activeElement;if(a?.matches('input,select')&&a.closest('#main')){if(!pend){pend=true;a.addEventListener('blur',()=>setTimeout(()=>{pend=false;quiet()},200),{once:true})}}else render()};
+function local(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
+async function boot(st){
+ Object.assign(S,st?.S||{});demo=st?.demo||makeDemo();route();if(narrow())document.body.classList.add('shut');
+ const goLocal=m=>{own=local();ready=true;S.up=1;if(!st?.S)S.demo=!own.cfg;warn=m;render()};
+ if(!window.claude?.use)return goLocal('');
+ const slow=setTimeout(()=>{if(!ready){warn='Your saved data cannot be reached yet.';S.up=1;render()}},10000);
+ let db=null,me=null;try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;me=u&&await u.id()}catch(e){}
+ if(!db||!me){clearTimeout(slow);return goLocal('Entries are saved in this browser only.')}
+ col=db.collection('data/users/'+me);
+ col.onSnapshot(q=>{
+  if(q.metadata.fromCache&&!ready)return;
+  const n={};q.docs.forEach(d=>{n[d.id]=d.data()});for(const k in own)if(busy[k])n[k]=own[k];
+  const was=ready;own=n;
+  if(!was){clearTimeout(slow);ready=true;S.up=1;warn='';if(!own.cfg){const l=local();if(l.cfg){own=l;Object.keys(l).forEach(save0)}}if(!st?.S||own.cfg&&!st.S.keep)S.demo=!own.cfg;render()}
+  else if(!q.metadata.hasPendingWrites&&!S.demo)quiet();
+ },()=>{clearTimeout(slow);if(!ready){col=null;goLocal('Entries are saved in this browser only.')}else{warn='Connection to storage lost. Please reload the page.';render()}});
+}
+const save0=k=>{const d=S.demo;S.demo=false;save(k);S.demo=d};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S:{view:S.view,date:S.date,month:S.month,range:S.range,f:S.f,demo:S.demo,pick:S.pick,plan:S.plan,meal:S.meal,ex:S.ex,menu:S.menu,tab:S.tab,sub:S.sub,cat:S.cat,keep:S.demo}}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
