@@ -377,7 +377,7 @@ study(){const w=week(monday(S.date)),T0=today(),o=day(S.date),l=o.learn||[],c={}
  <div class="row" style="align-items:flex-end;border-top:1px solid var(--line);padding-top:14px"><label style="flex:2 1 180px">Category${opt('lc',cats().map(x=>[x,x]),curCat())}</label><div style="flex:1 1 110px">${inp('Minutes','lm','')}</div><button class="sec" data-a="addlearn">Log</button></div>
  <details style="margin-top:8px"><summary>Edit categories</summary><div class="chips" style="margin-bottom:12px">${cats().map(x=>`<button class="chip" data-a="delcat" data-v="${h(x)}" aria-label="Remove ${h(x)}">${h(x)}<span class="mut" aria-hidden="true">✕</span></button>`).join('')}</div><div class="row" style="align-items:flex-end"><label style="flex:1 1 180px">New category<input ${val('cat')} autocomplete="off"></label><button class="sec" data-a="addcat">Add</button></div></details></section>`},
 
-training(){const o=day(S.date),cur=o.plan||S.plan,e=S.f.ex??PLAN[cur][0],last=Object.keys(docs()).filter(k=>k[0]==='d'&&k<'d-'+S.date).sort().reverse().map(k=>[k,(docs()[k].sets||[]).filter(s=>s.e===e)]).find(q=>q[1].length),bs=last&&last[1].reduce((a,b)=>e1(b)>e1(a)?b:a);
+training(){const o=day(S.date),cur=PLAN[o.plan]?o.plan:S.plan,e=S.f.ex??PLAN[cur][0],last=Object.keys(docs()).filter(k=>k[0]==='d'&&k<'d-'+S.date).sort().reverse().map(k=>[k,(docs()[k].sets||[]).filter(s=>s.e===e)]).find(q=>q[1].length),bs=last&&last[1].reduce((a,b)=>e1(b)>e1(a)?b:a);
  const by=[...new Set((o.sets||[]).map(s=>s.e))],hist=Object.keys(docs()).filter(k=>k[0]==='d'&&trained(docs()[k])).sort().reverse().slice(0,8),ex=topEx();
  return head('Training',`This week: ${pl(week(monday(S.date)).filter(d=>trained(day(d))).length,'training day','training days')}`)+`
  <div class="hero"><section class="card" style="display:grid;gap:14px;align-content:start"><h2>Log a set</h2><div class="chips" role="group" aria-label="Plan">${Object.keys(PLAN).map(p=>`<button class="chip" data-a="plan" data-v="${p}" aria-pressed="${cur===p}">${p}</button>`).join('')}</div>
@@ -570,9 +570,11 @@ addEventListener('hashchange',route);
 /* ---------- Start ---------- */
 let pend=false;
 const quiet=()=>{const a=document.activeElement;if(a?.matches('input,select')&&a.closest('#main')){if(!pend){pend=true;a.addEventListener('blur',()=>setTimeout(()=>{pend=false;quiet()},200),{once:true})}}else render()};
-function local(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
+/* Entries saved by the earlier German version live under OLD; its goal names are converted on load */
+const OLD='mein-tracker-v1',OLDZ={auf:'gain',halt:'keep',ab:'cut'};
+function local(){try{const o=JSON.parse(localStorage.getItem(LS)||localStorage.getItem(OLD))||{},p=o.cfg?.p;if(p&&OLDZ[p.z])p.z=OLDZ[p.z];return o}catch(e){return{}}}
 async function boot(st){
- Object.assign(S,st?.S||{});demo=st?.demo||makeDemo();route();if(narrow())document.body.classList.add('shut');
+ Object.assign(S,st?.S||{});if(!VIEWS[S.view])S.view='dashboard';if(!PLAN[S.plan])S.plan='Push';demo=st?.demo||makeDemo();route();if(narrow())document.body.classList.add('shut');
  const goLocal=m=>{own=local();ready=true;S.up=1;if(!st?.S)S.demo=!own.cfg;warn=m;render()};
  if(!window.claude?.use)return goLocal('');
  const slow=setTimeout(()=>{if(!ready){warn='Your saved data cannot be reached yet.';S.up=1;render()}},10000);
