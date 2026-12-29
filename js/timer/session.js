@@ -1,0 +1,201 @@
+/*
+ * Study session: planning, elapsed time and logging of study time.
+ *
+ * The plan is `rounds` times study time with a break between two rounds. By default that is
+ * three hours of study with three breaks, one at every checkpoint of the hiking route.
+ *
+ * A running session is saved in the document "timer":
+ *   id, c (category), f / p / n (study minutes, break minutes, rounds),
+ *   el (elapsed ms), run (start time in ms, 0 while paused),
+ *   cred (what is already logged: round -> [date, minutes])
+ */
+
+const MINUTE = 60 * 1000;
+
+const DEFAULT_PLAN = { focus: 45, pause: 10, rounds: 4 };
+const PLAN_LIMITS = { focus: [1, 240], pause: [0, 120], rounds: [1, 12] };
+
+function currentSession() {
+  const session = documents().timer;
+  return session?.id ? session : null;
+}
+
+function saveSession(session) {
+  documents().timer = session;
+  saveDocument('timer');
+}
+
+const clearSession = () => saveSession({ id: '' });
+
+/* ---------- Plan ---------- */
+
+function sessionPlan(session = currentSession()) {
+  const plan = session
+    ? { focus: session.f, pause: session.p, rounds: session.n }
+    : { ...DEFAULT_PLAN, ...settings().timerPlan };
+  const phaseCount = plan.rounds * 2 - 1;
+  const phases = Array.from({ length: phaseCount }, (_, index) => {
+    const isFocus = index % 2 === 0;
+    return (isFocus ? plan.focus : plan.pause) * MINUTE;
+  });
+  return { ...plan, phases, duration: sum(phases) };
+}
+
+function changePlan(field, value) {
+  if (currentSession()) return;
+  const [min, max] = PLAN_LIMITS[field];
+  updateSettings((draft) => {
+    draft.timerPlan = { ...draft.timerPlan, [field]: clamp(Math.round(value), min, max) };
+  });
+}
+
+/** One step up or down, snapping to multiples of five minutes. */
+function stepPlan(field, direction) {
+  const step = field === 'rounds' ? 1 : 5;
+  const value = sessionPlan()[field] / step;
+  const next = direction > 0 ? Math.floor(value) + 1 : Math.ceil(value) - 1;
+  changePlan(field, next * step);
+}
+
+/* ---------- Progress ---------- */
+
+function elapsedTime(session) {
+  if (!session) return 0;
+  const sinceStart = session.run ? Math.max(0, Date.now() - session.run) : 0;
+  return Math.min(sessionPlan(session).duration, session.el + sinceStart);
+}
+
+/** Where a session stands after `elapsed` ms. */
+function currentPhase(elapsed, plan) {
+  let start = 0;
+  for (let index = 0; index < plan.phases.length; index += 1) {
+    const length = plan.phases[index];
+    if (elapsed < start + length) {
+      return {
+        index,
+        round: Math.floor(index / 2),
+        isFocus: index % 2 === 0,
+        isFinished: false,
+        fraction: (elapsed - start) / length,
+        remaining: start + length - elapsed,
+      };
+    }
+    start += length;
+  }
+  return {
+    index: plan.phases.length,
+    round: plan.rounds - 1,
+    isFocus: true,
+    isFinished: true,
+    fraction: 1,
+    remaining: 0,
+  };
+}
+
+/* ---------- Actions ---------- */
+
+function startSession() {
+  const { focus, pause, rounds } = sessionPlan();
+  saveSession({
+    id: createId(),
+    c: selectedCategory(),
+    f: focus,
+    p: pause,
+    n: rounds,
+    run: Date.now(),
+    el: 0,
+    cred: {},
+  });
+}
+
+function pauseSession() {
+  const session = currentSession();
+  saveSession({ ...session, el: elapsedTime(session), run: 0 });
+  logStudyTime({ includeCurrentRound: true });
+}
+
+function resumeSession() {
+  saveSession({ ...currentSession(), run: Date.now() });
+}
+
+/** Ends the session and returns the logged minutes and a function that brings it back. */
+function endSession() {
+  pauseSession();
+  const session = currentSession();
+  const data = documents();
+  const loggedMinutes = sum(Object.values(session.cred).map(([, minutes]) => minutes));
+  clearSession();
+  const undo = () => {
+    if (data !== documents()) return;
+    saveSession(session);
+    render();
+  };
+  return { loggedMinutes, undo };
+}
+
+/* ---------- Category ---------- */
+
+function selectedCategory() {
+  const category = currentSession()?.c || state.studyCategory;
+  return studyCategories().includes(category) ? category : studyCategories()[0];
+}
+
+function changeCategory(category) {
+  state.studyCategory = category;
+  const session = currentSession();
+  if (!session) return;
+
+  // Time already logged for the current round moves to the new category
+  const phase = currentPhase(elapsedTime(session), sessionPlan(session));
+  const credits = { ...session.cred };
+  if (phase.isFocus && credits[phase.round]) credits[phase.round] = [credits[phase.round][0], -1];
+  saveSession({ ...session, c: category, cred: credits });
+  if (logStudyTime({ includeCurrentRound: true }) && state.view === 'study') render();
+}
+
+/* ---------- Logging ---------- */
+
+/**
+ * Adds finished rounds to the study diary, and on request the current one too. Every round has a
+ * fixed entry id, so it is never logged twice. Returns whether anything changed.
+ */
+function logStudyTime({ includeCurrentRound }) {
+  const session = currentSession();
+  if (!session) return false;
+
+  const plan = sessionPlan(session);
+  const elapsed = elapsedTime(session);
+  const focusLength = plan.focus * MINUTE;
+  const credits = { ...session.cred };
+  let hasChanged = false;
+
+  for (let round = 0; round < plan.rounds; round += 1) {
+    const roundStart = round * (plan.focus + plan.pause) * MINUTE;
+    const studied = Math.min(focusLength, elapsed - roundStart);
+    const isComplete = studied >= focusLength;
+    const minutes = Math.floor(studied / MINUTE);
+    const [loggedDate, loggedMinutes] = credits[round] || [];
+    const isDue = isComplete || includeCurrentRound;
+    if (!isDue || minutes < 1 || minutes === loggedMinutes) continue;
+
+    const endedAt =
+      isComplete && session.run
+        ? session.run + roundStart + focusLength - session.el
+        : Date.now();
+    const date = loggedDate || toDateString(new Date(endedAt));
+    writeStudyEntry(date, { id: `${session.id}-${round}`, c: session.c, min: minutes });
+    credits[round] = [date, minutes];
+    hasChanged = true;
+  }
+
+  if (hasChanged) saveSession({ ...session, cred: credits });
+  return hasChanged;
+}
+
+function writeStudyEntry(date, entry) {
+  const day = clone(dayEntry(date));
+  const otherEntries = (day.learn || []).filter((existing) => existing.id !== entry.id);
+  day.learn = [...otherEntries, entry];
+  documents()[dayKey(date)] = day;
+  saveDocument(dayKey(date));
+}

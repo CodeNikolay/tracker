@@ -1,0 +1,220 @@
+/* Sidebar, page and arrangement of cards */
+
+/* ---------- Sidebar ---------- */
+
+#sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 232px;
+  padding: 12px 10px;
+  overflow-y: auto;
+  background: var(--sidebar);
+  font-family: var(--serif);
+  font-size: 15px;
+}
+
+.sidebar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 8px 10px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+#sidebar nav {
+  display: grid;
+  gap: 2px;
+}
+
+#sidebar nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 10px;
+  text-align: left;
+}
+
+#sidebar nav .icon {
+  color: var(--text-muted);
+}
+
+#sidebar [aria-current='page'] {
+  background: var(--raised);
+}
+
+#sidebar [aria-current='page'] .icon {
+  color: var(--accent);
+}
+
+#sidebar .log-meal .icon {
+  width: 24px;
+  height: 24px;
+  margin-left: -2px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+#sidebar .sidebar-bottom {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+#sidebar-open {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  display: none;
+  background: var(--raised);
+}
+
+.sidebar-closed #sidebar {
+  display: none;
+}
+
+.sidebar-closed #sidebar-open {
+  display: grid;
+}
+
+/* ---------- Page ---------- */
+
+main {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+#content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  max-width: 1180px;
+  margin: auto;
+  padding: 26px clamp(16px, 3.2vw, 44px) 70px;
+}
+
+.sidebar-closed #content {
+  padding-top: 64px;
+}
+
+/* ---------- Arrangement ---------- */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.row.spread {
+  justify-content: space-between;
+}
+
+.row.nowrap {
+  flex-wrap: nowrap;
+}
+
+.row.tight {
+  gap: 0;
+}
+
+.row.align-end {
+  align-items: flex-end;
+}
+
+.grow {
+  flex: 1;
+}
+
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* A single card in the last row takes the full width */
+.columns > .chart-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.wide-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card .wide-columns {
+  gap: 20px 36px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.field-grid .full-row {
+  grid-column: 1 / -1;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.form-row label {
+  flex: 1 1 110px;
+}
+
+.form-row label.wide {
+  flex: 2 1 180px;
+}
+
+.group-title {
+  margin-bottom: -10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.scroll-x {
+  overflow-x: auto;
+}
+
+/* ---------- Smaller windows ---------- */
+
+@media (max-width: 980px) {
+  .columns,
+  .wide-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  #sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 6;
+    width: min(300px, 86vw);
+  }
+
+  body:not(.sidebar-closed) #sidebar-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: #000a;
+  }
+}
