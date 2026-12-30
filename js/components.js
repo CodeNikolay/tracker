@@ -4,7 +4,8 @@
 
 /** `id` and `value` attributes; typed text wins over the default. */
 function fieldAttributes(id, defaultValue = '') {
-  return `id="${id}" value="${escapeHtml(state.fields[id] ?? defaultValue)}"`;
+  const value = typeof defaultValue === 'number' ? editableNumber(defaultValue) : defaultValue;
+  return `id="${id}" value="${escapeHtml(state.fields[id] ?? value)}"`;
 }
 
 /** `enterAction` is the action that runs when Enter is pressed in the field. */
@@ -33,7 +34,7 @@ function selectField(id, options, defaultValue) {
 function deleteButton(action, value, name) {
   return `
     <button class="icon-button" data-action="${action}" data-value="${escapeHtml(value)}"
-      aria-label="Delete ${escapeHtml(name)}">${icon('close')}</button>`;
+      aria-label="${escapeHtml(t('Delete {name}', { name }))}">${icon('close')}</button>`;
 }
 
 /* ---------- Page header ---------- */
@@ -41,15 +42,15 @@ function deleteButton(action, value, name) {
 function dateNavigation() {
   const isToday = state.date >= today();
   const label = isToday
-    ? 'Today'
+    ? t('Today')
     : formatDate(state.date, { weekday: 'short', day: 'numeric', month: 'short' });
   return `
     <div class="date-navigation">
-      <button class="icon-button" data-action="moveDay" data-value="-1" aria-label="Previous day">
+      <button class="icon-button" data-action="moveDay" data-value="-1" aria-label="${t('Previous day')}">
         ${icon('left')}
       </button>
       <button data-action="goToToday">${label}</button>
-      <button class="icon-button" data-action="moveDay" data-value="1" aria-label="Next day"
+      <button class="icon-button" data-action="moveDay" data-value="1" aria-label="${t('Next day')}"
         ${isToday ? 'disabled' : ''}>${icon('right')}</button>
     </div>`;
 }
@@ -69,10 +70,10 @@ function rangePicker() {
   const buttons = [7, 30, 90].map(
     (days) => `
       <button data-action="setRange" data-value="${days}" aria-pressed="${state.range === days}">
-        ${days} days
+        ${plural(days, 'day', 'days')}
       </button>`,
   );
-  return `<div class="segmented" role="group" aria-label="Period">${buttons.join('')}</div>`;
+  return `<div class="segmented" role="group" aria-label="${t('Period')}">${buttons.join('')}</div>`;
 }
 
 /* ---------- Progress ---------- */
@@ -90,17 +91,17 @@ function meter(name, value, goal, unit) {
 }
 
 const nutrientMeter = (index, totals, goals) =>
-  meter(NUTRIENTS[index].name, totals[index], goals.nutrients[index], NUTRIENTS[index].unit);
+  meter(t(NUTRIENTS[index].name), totals[index], goals.nutrients[index], NUTRIENTS[index].unit);
 
 function waterControl(day, goals) {
   const drunk = formatNumber((day.water || 0) / 1000, 2);
   const goal = formatNumber(goals.water / 1000, 2);
   return `
     <div class="row spread">
-      <span>Water <span class="muted">${drunk} / ${goal} l</span></span>
+      <span>${t('Water')} <span class="muted">${drunk} / ${goal} l</span></span>
       <span class="row">
         <button class="secondary icon-button" data-action="changeWater" data-value="-250"
-          aria-label="Remove 250 ml">−</button>
+          aria-label="${t('Remove 250 ml')}">−</button>
         <button class="secondary" data-action="changeWater" data-value="250">+250 ml</button>
       </span>
     </div>`;
@@ -109,11 +110,11 @@ function waterControl(day, goals) {
 function habitChips(day, goals) {
   const chips = habitsOn(state.date).map((habit) => {
     const isDone = isHabitDone(day, habit, goals);
-    const content = `${isDone ? icon('check') : ''}${escapeHtml(habit.n)}`;
+    const content = `${isDone ? icon('check') : ''}${escapeHtml(t(habit.n))}`;
     if (habit.auto) {
       return `
         <span class="chip automatic${isDone ? '' : ' muted'}"
-          title="Calculated automatically from your entries">${content}</span>`;
+          title="${t('Calculated automatically from your entries')}">${content}</span>`;
     }
     return `
       <button class="chip" data-action="toggleHabit" data-value="${escapeHtml(habit.id)}"
@@ -146,7 +147,7 @@ function showToast(message, undo) {
   toast.textContent = message;
   if (undo) {
     const button = document.createElement('button');
-    button.textContent = 'Undo';
+    button.textContent = t('Undo');
     button.onclick = () => {
       undo();
       hide();

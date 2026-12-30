@@ -5,6 +5,7 @@
  *   panel-hidden    only the picture is shown
  *   choosing-scene  the panel shows the list of pictures
  *   has-session     a session has been started
+ *   shows-model     a turnable 3D scene is shown instead of the picture
  */
 
 #timer-slot {
@@ -23,15 +24,14 @@
 }
 
 .timer {
-  --text-on-picture: #ddd8ce;
-
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
   border-radius: 18px;
-  background: #14161f;
-  color: #fff;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--text-font);
   isolation: isolate;
 }
 
@@ -59,14 +59,113 @@
   opacity: 0.8;
 }
 
-.labels text {
-  fill: #fffaf0;
-  stroke: #1c1722d9;
-  stroke-linejoin: round;
-  stroke-width: 0.26em;
-  font-family: var(--serif);
-  paint-order: stroke;
+/* ---------- 3D scene ---------- */
+
+.model-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
 }
+
+.shows-model .model-scene {
+  opacity: 1;
+}
+
+.model-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The sky is a strip around the whole scene, twice in a row, see js/scene3d/backdrop.js */
+.backdrop > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: 100%;
+  aspect-ratio: 8;
+}
+
+.backdrop svg {
+  flex: none;
+  width: 50%;
+  height: 100%;
+}
+
+.shows-model .timer-surface {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.shows-model.open .timer-surface {
+  touch-action: none;
+}
+
+.shows-model .timer-surface:active {
+  cursor: grabbing;
+}
+
+.turn-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #0000009c;
+  font-size: 13px;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: fade-away 0.6s 5s forwards;
+}
+
+.shows-model.fullscreen .turn-hint {
+  display: flex;
+}
+
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Names of the places ---------- */
+
+.place-names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.place-names span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 11px;
+  border-radius: 14px;
+  background: #14151fb8;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  white-space: nowrap;
+  backdrop-filter: blur(5px);
+}
+
+/* ---------- Dot ---------- */
 
 .dot .glow {
   animation: glow 3.6s ease-in-out infinite;
@@ -98,20 +197,27 @@
 
 .timer-pill,
 .timer-panel,
-#timer-close {
+.timer-buttons {
   position: absolute;
   background: #0000009c;
   backdrop-filter: blur(10px);
 }
 
-#timer-close {
+.timer-buttons {
   top: 18px;
   right: 18px;
   display: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 13px;
 }
 
-.timer.open #timer-close {
-  display: grid;
+.timer.open .timer-buttons {
+  display: flex;
+}
+
+.timer-buttons button:hover {
+  background: #ffffff1f;
 }
 
 .timer-pill {
@@ -129,7 +235,7 @@
 }
 
 .timer-pill .clock {
-  font: 400 21px/1.2 var(--serif);
+  font: 500 21px/1.2 var(--heading-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -140,7 +246,7 @@
 .timer .status,
 .timer .summary,
 .timer label {
-  color: var(--text-on-picture);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -184,12 +290,13 @@
 .timer-panel .clock {
   margin-top: -10px;
   font-size: 46px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 #timer-hide-panel {
   margin-right: -10px;
-  color: var(--text-on-picture);
+  color: var(--text-muted);
 }
 
 .session-progress {
@@ -220,6 +327,15 @@
   display: none;
 }
 
+.sound-controls {
+  display: grid;
+  gap: 4px;
+}
+
+.sound-controls input {
+  margin: 0;
+}
+
 .stepper {
   display: grid;
   grid-template-columns: 1fr 44px 74px 44px;
@@ -230,7 +346,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-family: var(--serif);
+  font-family: var(--heading-font);
   font-size: 16px;
   text-align: center;
 }
@@ -296,7 +412,7 @@
 .scene-list h4 {
   grid-column: 1 / -1;
   margin: 6px 4px 0;
-  color: var(--text-on-picture);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
 }
@@ -305,6 +421,7 @@
   display: grid;
   align-content: start;
   gap: 5px;
+  position: relative;
   padding: 4px;
   line-height: 1.25;
   text-align: left;
@@ -317,22 +434,56 @@
   border-radius: 7px;
 }
 
+.scene-list b {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 5px;
+  border-radius: 9px;
+  background: #000000a6;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scene-list b .icon {
+  width: 13px;
+  height: 13px;
+}
+
 .scene-list [aria-pressed='true'] {
   background: #ffffff24;
-  box-shadow: inset 0 0 0 1px var(--orange);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 /* ---------- Upright windows, phones and reduced motion ---------- */
 
 @media (max-aspect-ratio: 1 / 1) {
+  .turn-hint {
+    top: 80px;
+    bottom: auto;
+  }
+
   .timer.fullscreen .timer-panel {
     top: auto;
     right: 12px;
     bottom: 12px;
     left: 12px;
     width: auto;
-    max-height: 68%;
+    max-height: 72%;
     transform: none;
+  }
+
+  .session-page {
+    gap: 8px;
+  }
+
+  .sound-controls {
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+    gap: 14px;
   }
 }
 
@@ -348,5 +499,9 @@
 @media (prefers-reduced-motion: reduce) {
   .dot .glow {
     animation: none;
+  }
+
+  .model-scene {
+    transition: none;
   }
 }

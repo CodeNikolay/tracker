@@ -7,6 +7,10 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('input', ({ target }) => {
+  if (target.dataset.live) {
+    CHANGES[target.dataset.live](target);
+    return;
+  }
   const keepsText = target.id && (!target.dataset.change || target.id === 'set-exercise');
   if (!keepsText) return;
   state.fields[target.id] = target.value;
@@ -40,13 +44,18 @@ document.addEventListener('pointerover', ({ target }) => {
 
 find('main').addEventListener('scroll', hideTooltip, { passive: true });
 
-/* Plots have a fixed pixel width, so they are drawn again when the page gets wider or narrower. */
+/*
+ * Plots have a fixed pixel width, so they are drawn again when the page gets wider or narrower.
+ * While the sidebar moves they are only stretched and drawn once at the end.
+ */
 let contentWidth = 0;
+let plotTimeout;
 new ResizeObserver(() => {
   const { clientWidth } = find('#content');
   if (clientWidth === contentWidth) return;
   contentWidth = clientWidth;
-  drawPendingPlots();
+  clearTimeout(plotTimeout);
+  plotTimeout = setTimeout(drawPendingPlots, 60);
 }).observe(find('#content'));
 
 /** Shows the view named in the address, for example "#study". Returns whether it changed. */
@@ -61,6 +70,7 @@ window.addEventListener('hashchange', () => {
   if (readViewFromAddress() && isStorageReady) render({ scrollToTop: true });
 });
 
+translatePage();
 readViewFromAddress();
 closeSidebarOnPhone();
 loadData();

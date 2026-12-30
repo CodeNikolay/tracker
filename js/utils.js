@@ -19,19 +19,29 @@ function escapeHtml(text) {
 }
 
 function formatNumber(value, decimals = 0) {
-  return (Number(value) || 0).toLocaleString('en-GB', { maximumFractionDigits: decimals });
+  return (Number(value) || 0).toLocaleString(locale(), { maximumFractionDigits: decimals });
 }
 
-/** Reads "1,250.5", "1250.5" and "2,5". Anything unusable becomes 0. */
+/** A number as the value of an input field, without separators for thousands. */
+function editableNumber(value) {
+  return usesDecimalComma() ? String(value).replace('.', ',') : String(value);
+}
+
+/**
+ * Reads numbers the way they are written in the chosen language, "1,250.5" or "1.250,5", and
+ * accepts both decimal signs. Anything unusable becomes 0.
+ */
 function parseNumber(input) {
   const text = String(input ?? '').trim();
-  const hasThousands = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text);
-  const number = parseFloat(hasThousands ? text.replace(/,/g, '') : text.replace(',', '.'));
+  const [thousands, decimal] = usesDecimalComma() ? ['.', ','] : [',', '.'];
+  const groups = new RegExp(`^[1-9]\\d{0,2}(\\${thousands}\\d{3})+(\\${decimal}\\d+)?$`);
+  const plainText = groups.test(text) ? text.replaceAll(thousands, '') : text;
+  const number = parseFloat(plainText.replace(',', '.'));
   return number >= 0 && number < 100000 ? number : 0;
 }
 
 function plural(count, singular, pluralForm) {
-  return `${formatNumber(count)} ${count === 1 ? singular : pluralForm}`;
+  return `${formatNumber(count)} ${t(count === 1 ? singular : pluralForm)}`;
 }
 
 function formatDuration(totalMinutes) {
@@ -82,5 +92,5 @@ const SHORT_DATE = { day: 'numeric', month: 'numeric' };
 const LONG_DATE = { weekday: 'long', day: 'numeric', month: 'long' };
 
 function formatDate(dateString, options = SHORT_DATE) {
-  return parseDate(dateString).toLocaleDateString('en-GB', options);
+  return parseDate(dateString).toLocaleDateString(locale(), options);
 }

@@ -29,7 +29,7 @@ function clearFields(...ids) {
 
 /** Tells the user which input is missing and puts the cursor there. */
 function askFor(message, fieldId) {
-  showToast(message);
+  showToast(t(message));
   document.getElementById(fieldId)?.focus();
 }
 
@@ -56,7 +56,6 @@ const withoutId = (entries, id) => entries.filter((entry) => entry.id !== id);
 const navigationActions = {
   toggleSidebar() {
     document.body.classList.toggle('sidebar-closed');
-    drawPendingPlots();
   },
 
   openView(view) {
@@ -125,7 +124,7 @@ const chartActions = {
     });
     if (wasVisible && !state.isChartMenuOpen) {
       const { name } = CHARTS.find((chart) => chart.id === id);
-      showToast(`${name} hidden.`, () => chartActions.toggleChart(id));
+      showToast(t('{name} hidden.', { name: t(name) }), () => chartActions.toggleChart(id));
     }
   },
 };
@@ -187,7 +186,9 @@ const nutritionActions = {
       const entry = { id: createId(), n: food.n, g: grams, m: meal, v: food.v };
       day.foods = [...(day.foods || []), entry];
     });
-    showToast(`${food.n} added to ${MEALS[meal].toLowerCase()}.`);
+    showToast(
+      t('{food} added to {meal}.', { food: t(food.n), meal: inSentence(MEALS[meal]) }),
+    );
     find('#food-search')?.focus({ preventScroll: true });
   },
 
@@ -212,27 +213,29 @@ const nutritionActions = {
       const otherFoods = (draft.foods || []).filter((existing) => existing.n !== name);
       draft.foods = [food, ...otherFoods];
     });
-    showToast('Saved. Now enter the amount.');
+    showToast(t('Saved. Now enter the amount.'));
   },
 
   deleteFood(id) {
     const remove = (day) => {
       day.foods = withoutId(day.foods, id);
     };
-    updateDayWithUndo(state.date, remove, 'Entry deleted.');
+    updateDayWithUndo(state.date, remove, t('Entry deleted.'));
   },
 
   copyPreviousDay() {
     const foods = dayEntry(addDays(state.date, -1)).foods || [];
     if (!foods.length) {
-      showToast('Nothing was logged on the previous day.');
+      showToast(t('Nothing was logged on the previous day.'));
       return;
     }
     const addCopies = (day) => {
       const copies = foods.map((food) => ({ ...food, id: createId() }));
       day.foods = [...(day.foods || []), ...copies];
     };
-    const message = `${plural(foods.length, 'entry', 'entries')} copied.`;
+    const message = t('{entries} copied.', {
+      entries: plural(foods.length, 'entry', 'entries'),
+    });
     updateDayWithUndo(state.date, addCopies, message);
   },
 };
@@ -268,7 +271,7 @@ const habitActions = {
         draft.habits = habits;
       });
     saveHabits(withoutId(previousHabits, id));
-    showToast('Habit deleted.', () => saveHabits(previousHabits));
+    showToast(t('Habit deleted.'), () => saveHabits(previousHabits));
   },
 };
 
@@ -296,7 +299,8 @@ const trainingActions = {
   },
 
   addSet() {
-    const exercise = readField('set-exercise').slice(0, 60);
+    const typedExercise = readField('set-exercise').slice(0, 60);
+    const exercise = originalName(typedExercise, Object.keys(EXERCISES));
     const weight = parseNumber(readField('set-weight'));
     const reps = Math.round(parseNumber(readField('set-reps')));
     if (!exercise) {
@@ -324,11 +328,11 @@ const trainingActions = {
     const remove = (day) => {
       day.sets = withoutId(day.sets, id);
     };
-    updateDayWithUndo(state.date, remove, 'Set deleted.');
+    updateDayWithUndo(state.date, remove, t('Set deleted.'));
   },
 
   addSport() {
-    const name = readField('sport-name').slice(0, 60);
+    const name = originalName(readField('sport-name').slice(0, 60), SPORTS);
     const minutes = parseNumber(readField('sport-minutes'));
     const kilometres = parseNumber(readField('sport-kilometres'));
     if (!name) {
@@ -351,7 +355,7 @@ const trainingActions = {
     const remove = (day) => {
       day.sport = withoutId(day.sport, id);
     };
-    updateDayWithUndo(state.date, remove, 'Session deleted.');
+    updateDayWithUndo(state.date, remove, t('Session deleted.'));
   },
 
   saveWeight() {
@@ -364,7 +368,7 @@ const trainingActions = {
     updateDay(state.date, (day) => {
       day.kg = weight;
     });
-    showToast('Weight saved.');
+    showToast(t('Weight saved.'));
   },
 };
 
@@ -388,11 +392,12 @@ const studyActions = {
     const remove = (day) => {
       day.learn = withoutId(day.learn, id);
     };
-    updateDayWithUndo(state.date, remove, 'Study time deleted.');
+    updateDayWithUndo(state.date, remove, t('Study time deleted.'));
   },
 
   addCategory() {
-    const name = readField('new-category').slice(0, 40);
+    const typedName = readField('new-category').slice(0, 40);
+    const name = originalName(typedName, [...DEFAULT_CATEGORIES, ...studyCategories()]);
     if (!name) {
       askFor('Give the category a name.', 'new-category');
       return;
@@ -408,13 +413,13 @@ const studyActions = {
   deleteCategory(name) {
     const previousCategories = studyCategories();
     if (previousCategories.length < 2) {
-      showToast('At least one category must remain.');
+      showToast(t('At least one category must remain.'));
       return;
     }
     if (state.studyCategory === name) state.studyCategory = null;
     if (state.fields['study-entry-category'] === name) clearFields('study-entry-category');
     changeCategories(previousCategories.filter((category) => category !== name));
-    showToast('Category removed. Logged study time is kept.', () =>
+    showToast(t('Category removed. Logged study time is kept.'), () =>
       changeCategories(previousCategories),
     );
   },
@@ -444,6 +449,7 @@ const timerActions = {
     updateSettings((draft) => {
       draft.scene = id;
     });
+    updateSound();
   },
 
   stepPlan(value) {
@@ -457,17 +463,25 @@ const timerActions = {
     else if (elapsedTime(session) >= sessionPlan(session).duration) clearSession();
     else if (session.run) pauseSession();
     else resumeSession();
+    if (currentSession()?.run) announceStart();
+    updateSound();
     render();
   },
 
   endSession() {
     if (!currentSession()) return;
     const { loggedMinutes, undo } = endSession();
+    updateSound();
     render();
-    const result = loggedMinutes
-      ? `${formatDuration(loggedMinutes)} of study time logged`
-      : 'less than a minute is not logged';
-    showToast(`Session ended, ${result}.`, undo);
+    const message = loggedMinutes
+      ? t('Session ended, {time} of study time logged.', { time: formatDuration(loggedMinutes) })
+      : t('Session ended, less than a minute is not logged.');
+    showToast(message, undo);
+  },
+
+  toggleAmbience() {
+    toggleAmbience();
+    updateTimer();
   },
 };
 
@@ -511,7 +525,7 @@ const profileActions = {
     }
     const isStart = isNewUser();
     if (isStart && !isStorageReady) {
-      showToast('Your data is still loading. Please try again in a moment.');
+      showToast(t('Your data is still loading. Please try again in a moment.'));
       return;
     }
 
@@ -532,8 +546,48 @@ const profileActions = {
       });
     }
     find('main').scrollTop = 0;
-    showToast(isStart ? 'Your diary is ready.' : 'Goals saved.');
+    showToast(t(isStart ? 'Your diary is ready.' : 'Goals saved.'));
   },
+};
+
+/* ---------- Settings ---------- */
+
+const settingsActions = {
+  setMode(mode) {
+    setPreference('mode', mode);
+    render();
+  },
+
+  setTheme(theme) {
+    setPreference('theme', theme);
+    render();
+  },
+
+  setAccent(colour) {
+    setPreference('accent', colour);
+    render();
+  },
+
+  setFont(font) {
+    setPreference('font', font);
+    render();
+  },
+
+  setLanguage(language) {
+    setPreference('language', language);
+    // Typed names and numbers would otherwise stay in the previous language
+    state.fields = {};
+    resetTimer();
+    translatePage();
+    render();
+  },
+
+  toggleSignals() {
+    toggleSignals();
+    render();
+  },
+
+  listen: previewAmbience,
 };
 
 const ACTIONS = {
@@ -545,9 +599,12 @@ const ACTIONS = {
   ...studyActions,
   ...timerActions,
   ...profileActions,
+  ...settingsActions,
 };
 
 /* ---------- Changed inputs ---------- */
+
+/* Some inputs run these functions with every movement: data-live="name" */
 
 const CHANGES = {
   foodAmount(input) {
@@ -563,6 +620,24 @@ const CHANGES = {
 
   strengthExercise(input) {
     state.strengthExercise = input.value;
+    render();
+  },
+
+  ambience(input) {
+    setPreference('ambience', input.value);
+    if (state.view === 'settings') previewAmbience();
+    updateSound();
+  },
+
+  volume(input) {
+    changeVolume(Number(input.value));
+  },
+
+  accent(input) {
+    setPreference('accent', input.value);
+  },
+
+  accentChosen() {
     render();
   },
 

@@ -67,7 +67,7 @@ function saveDocument(id) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(ownData));
   } catch (error) {
-    showToast('Saving is not possible in this browser.');
+    showToast(t('Saving is not possible in this browser.'));
   }
 }
 
@@ -195,7 +195,7 @@ function createRemoteStorage(collection) {
           changedIds.add(id);
           await wait(900 + Math.random() * 900);
         } else {
-          showToast('Not saved. Please check your connection and enter it again.');
+          showToast(t('Not saved. Please check your connection and enter it again.'));
         }
       }
     }

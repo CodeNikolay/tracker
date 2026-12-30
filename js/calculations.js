@@ -73,10 +73,13 @@ function micronutrientCoverage(totals, goals) {
     const percent = (totals[index] / goal) * 100;
     return {
       nutrient: index,
-      label: name,
+      label: t(name),
       value: percent,
       text: `${formatNumber(percent)}%`,
-      tooltip: `${name}\n${formatNumber(totals[index], 1)} of ${formatNumber(goal, 1)} ${unit}`,
+      tooltip: `${t(name)}\n${t('{amount} of {total}', {
+        amount: formatNumber(totals[index], 1),
+        total: `${formatNumber(goal, 1)} ${unit}`,
+      })}`,
     };
   }).sort((a, b) => a.value - b.value);
 }

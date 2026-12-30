@@ -1,10 +1,8 @@
-/* The study timer: a picture with a hiking route, small on the study page or filling the window. */
+/*
+ * The study timer: a picture with a hiking route, small on the study page or filling the window.
+ * Pictures are drawn in picture.js, turnable 3D scenes in model-scene.js, place names in labels.js.
+ */
 
-/* Every picture covers 2560 x 1500 units around a core of 1920 x 1080 that is always visible. */
-const CORE = { width: 1920, height: 1080 };
-const PICTURE = { left: -320, top: -210, width: 2560, height: 1500 };
-
-const LABEL_GAP = 22;
 const FLY_DURATION = 560;
 
 const timer = {
@@ -20,16 +18,16 @@ const allInTimer = (selector) => timer.element.querySelectorAll(selector);
 /* ---------- Building ---------- */
 
 function planStepper(field, label, unit = '') {
-  const name = label.toLowerCase();
+  const name = inSentence(label);
   return `
     <div class="stepper">
-      <span>${label}</span>
+      <span>${t(label)}</span>
       <button class="icon-button" data-action="stepPlan" data-value="${field}:-1"
-        aria-label="Decrease ${name}">−</button>
+        aria-label="${t('Decrease {name}', { name })}">−</button>
       <input id="plan-${field}" data-change="planValue" data-value="${field}" inputmode="numeric"
-        autocomplete="off" aria-label="${label}${unit}" />
+        autocomplete="off" aria-label="${t(label)}${unit && ` ${t(unit)}`}" />
       <button class="icon-button" data-action="stepPlan" data-value="${field}:1"
-        aria-label="Increase ${name}">+</button>
+        aria-label="${t('Increase {name}', { name })}">+</button>
     </div>`;
 }
 
@@ -41,71 +39,61 @@ function sceneButtons() {
         (scene) => `
           <button data-action="chooseScene" data-value="${scene.id}">
             <img src="${previewPath(scene)}" alt="" loading="lazy" />
-            <span>${escapeHtml(scene.title)}</span>
+            ${scene.model ? `<b>${icon('turn')}3D</b>` : ''}
+            <span>${escapeHtml(t(scene.title))}</span>
           </button>`,
       );
-      return `<h4>${group}</h4>${buttons.join('')}`;
+      return `<h4>${t(group)}</h4>${buttons.join('')}`;
     })
     .join('');
 }
 
-const picturePath = (scene) => `images/${scene.id}.webp`;
-const previewPath = (scene) => `images/${scene.id}-small.webp`;
-
-function timerScene() {
+function soundControls() {
   return `
-    <svg class="scene" viewBox="0 0 ${CORE.width} ${CORE.height}" aria-hidden="true">
-      <defs>
-        <radialGradient id="dot-glow">
-          <stop offset="0" stop-color="#fff0a8" />
-          <stop offset="0.18" stop-color="#ffd94f" stop-opacity="0.85" />
-          <stop offset="0.5" stop-color="#ffc62e" stop-opacity="0.3" />
-          <stop offset="1" stop-color="#ffc62e" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <image class="preview" width="${CORE.width}" height="${CORE.height}" />
-      <image class="picture" x="${PICTURE.left}" y="${PICTURE.top}"
-        width="${PICTURE.width}" height="${PICTURE.height}" />
-      <g class="marks"></g>
-      <g class="labels"></g>
-      <g class="dot">
-        <circle class="glow" r="46" fill="url(#dot-glow)" />
-        <circle r="11" fill="#4a2a12" opacity="0.55" />
-        <circle r="9" fill="#ffe466" />
-        <circle r="4.5" fill="#fffbe0" />
-      </g>
-    </svg>`;
+    <div class="sound-controls">
+      <label>
+        ${t('Background sound')}
+        <select id="timer-ambience" data-change="ambience">${ambienceOptions()}</select>
+      </label>
+      <input type="range" id="timer-volume" min="0" max="100" data-live="volume"
+        aria-label="${t('Volume')}" />
+    </div>`;
 }
 
 function timerPanel() {
   return `
-    <section class="timer-panel" aria-label="Timer settings">
+    <section class="timer-panel" aria-label="${t('Timer settings')}">
       <div class="session-page">
         <div class="row spread nowrap">
           <span class="status"></span>
           <button class="icon-button" id="timer-hide-panel" data-action="toggleTimerPanel"
-            aria-label="Hide panel" title="Hide panel">${icon('hide')}</button>
+            aria-label="${t('Hide panel')}" title="${t('Hide panel')}">${icon('hide')}</button>
         </div>
         <div class="clock big-number" role="timer"></div>
         <div class="session-progress"></div>
         <p class="summary"></p>
         <div class="plan">
-          ${planStepper('focus', 'Study time', ' in minutes')}
-          ${planStepper('pause', 'Break', ' in minutes')}
+          ${planStepper('focus', 'Study time', 'in minutes')}
+          ${planStepper('pause', 'Break', 'in minutes')}
           ${planStepper('rounds', 'Rounds')}
         </div>
-        <label>Subject<select id="timer-category" data-change="category"></select></label>
+        <label>
+          ${t('Subject')}<select id="timer-category" data-change="category"></select>
+        </label>
         <button class="scene-button" id="timer-scene-button" data-action="toggleSceneList">
           <img alt="" /><span></span>${icon('right')}
         </button>
+        ${soundControls()}
         <div class="row nowrap">
           <button class="primary grow" id="timer-start" data-action="toggleSession"></button>
-          <button class="glass" id="timer-end" data-action="endSession">End</button>
+          <button class="glass" id="timer-end" data-action="endSession">
+            ${t('End')}
+          </button>
         </div>
       </div>
       <div class="scenes-page">
         <button class="back" id="timer-back" data-action="toggleSceneList">
-          ${icon('left')}Choose picture
+          ${icon('left')}${t('Choose picture')}
         </button>
         <div class="scene-list">${sceneButtons()}</div>
       </div>
@@ -114,18 +102,33 @@ function timerPanel() {
 
 function createTimer() {
   timer.element = document.createElement('div');
-  timer.element.className = 'timer';
+  timer.element.className = 'timer on-picture';
   timer.element.innerHTML = `
-    ${timerScene()}
+    ${timerPicture()}
+    ${modelScene()}
+    <div class="place-names" aria-hidden="true"></div>
     <button class="timer-surface" id="timer-surface" data-action="toggleTimerPanel"
-      aria-label="Open timer"></button>
+      aria-label="${t('Open timer')}"></button>
+    <p class="turn-hint" aria-hidden="true">${icon('turn')}${t('Drag to turn')}</p>
     <button class="timer-pill" data-action="toggleTimerPanel">
       <b class="clock"></b><span class="status"></span>
     </button>
     ${timerPanel()}
-    <button class="glass icon-button" id="timer-close" data-action="closeTimer"
-      aria-label="Minimise timer" title="Minimise">${icon('close')}</button>`;
+    <div class="timer-buttons">
+      <button class="icon-button" id="timer-mute" data-action="toggleAmbience"></button>
+      <button class="icon-button" id="timer-close" data-action="closeTimer"
+        aria-label="${t('Minimise timer')}" title="${t('Minimise')}">${icon('close')}</button>
+    </div>`;
+  addModelControls(inTimer('#timer-surface'));
   new ResizeObserver(() => updateTimer()).observe(timer.element);
+}
+
+/** Builds the timer again, which is necessary after a change of the language. */
+function resetTimer() {
+  timer.element?.remove();
+  timer.element = null;
+  timer.shownSceneId = '';
+  removeModelScene();
 }
 
 /** Puts the timer into the study page after a new render. */
@@ -147,10 +150,9 @@ function updateTimer() {
   const phase = currentPhase(elapsed, plan);
 
   showScene(scene);
-  const position = pointOnRoute(scene, routePosition(scene, phase, plan.rounds));
-  const pixelsPerUnit = fitPicture(scene, position);
-  if (!pixelsPerUnit) return;
-  drawRoute(scene, plan.rounds, position, pixelsPerUnit);
+  const position = routePosition(scene, phase, plan.rounds);
+  updatePicture(scene, plan.rounds, position);
+  updateModelScene(scene, plan.rounds, position);
   updateTexts({ scene, session, plan, phase, elapsed });
   updateControls({ session, plan, phase });
 }
@@ -158,82 +160,13 @@ function updateTimer() {
 function showScene(scene) {
   if (timer.shownSceneId === scene.id) return;
   timer.shownSceneId = scene.id;
-  inTimer('.preview').setAttribute('href', previewPath(scene));
-  inTimer('.picture').setAttribute('href', picturePath(scene));
+  showPicture(scene);
+  showModel(scene);
   inTimer('.scene-button img').src = previewPath(scene);
-  inTimer('.scene-button span').textContent = scene.title;
+  inTimer('.scene-button span').textContent = t(scene.title);
   allInTimer('.scene-list button').forEach((button) => {
     button.setAttribute('aria-pressed', button.dataset.value === scene.id);
   });
-}
-
-/**
- * Chooses the visible part of the picture so that it fills the window without bars. Normally the
- * whole core is visible. Only extreme shapes such as an upright phone show less; the view then
- * follows the dot. Returns the number of pixels per unit.
- */
-function fitPicture(scene, position) {
-  const { clientWidth, clientHeight } = timer.element;
-  if (!clientWidth || !clientHeight) return 0;
-
-  const showWholeCore = Math.min(clientWidth / CORE.width, clientHeight / CORE.height);
-  const fillWindow = Math.max(clientWidth / PICTURE.width, clientHeight / PICTURE.height);
-  const pixelsPerUnit = Math.max(showWholeCore, fillWindow);
-
-  function visibleStart(visibleSize, coreSize, coordinates, current, pictureStart, pictureSize) {
-    const [first, last] = [Math.min(...coordinates), Math.max(...coordinates)];
-    let centre = coreSize / 2;
-    if (visibleSize < coreSize * 0.97) {
-      const routeFits = last - first + 160 < visibleSize;
-      centre = routeFits ? (first + last) / 2 : current;
-    }
-    const end = pictureStart + pictureSize - visibleSize;
-    return clamp(centre - visibleSize / 2, pictureStart, end);
-  }
-
-  const width = clientWidth / pixelsPerUnit;
-  const height = clientHeight / pixelsPerUnit;
-  const xs = scene.route.map(([x]) => x);
-  const ys = scene.route.map(([, y]) => y);
-  const left = visibleStart(width, CORE.width, xs, position.x, PICTURE.left, PICTURE.width);
-  const top = visibleStart(height, CORE.height, ys, position.y, PICTURE.top, PICTURE.height);
-  const viewBox = [left, top, width, height].map((value) => value.toFixed(2)).join(' ');
-  inTimer('.scene').setAttribute('viewBox', viewBox);
-  return pixelsPerUnit;
-}
-
-function drawRoute(scene, rounds, position, pixelsPerUnit) {
-  const dotScale = Math.max(1, 0.6 / pixelsPerUnit);
-  const { x, y } = position;
-  inTimer('.dot').setAttribute(
-    'transform',
-    `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${dotScale.toFixed(2)})`,
-  );
-
-  // Marks and labels change rarely, so they are only drawn again when something is different
-  const showsLabels = timer.isOpen && timer.element.clientWidth > 700;
-  const marksKey = [scene.id, rounds, showsLabels, pixelsPerUnit.toFixed(3)].join();
-  const marksGroup = inTimer('.marks');
-  if (marksGroup.dataset.key === marksKey) return;
-  marksGroup.dataset.key = marksKey;
-
-  const marks = routeMarks(scene, rounds);
-  marksGroup.innerHTML = marks
-    .map(({ x, y, name }) => `<circle cx="${x}" cy="${y}" r="${(name ? 8 : 5) * dotScale}" />`)
-    .join('');
-  inTimer('.labels').innerHTML = showsLabels
-    ? marks.filter((mark) => mark.name).map((mark) => routeLabel(mark, pixelsPerUnit)).join('')
-    : '';
-}
-
-function routeLabel({ x, y, name }, pixelsPerUnit) {
-  const fontSize = Math.max(20, 15 / pixelsPerUnit);
-  const isNearRightEdge = x > CORE.width * 0.8;
-  const labelX = isNearRightEdge ? x - LABEL_GAP : x + LABEL_GAP;
-  const anchor = isNearRightEdge ? 'end' : 'start';
-  return `
-    <text x="${labelX}" y="${y + fontSize * 0.32}" font-size="${fontSize}"
-      text-anchor="${anchor}">${escapeHtml(name)}</text>`;
 }
 
 /* ---------- Texts and controls ---------- */
@@ -253,33 +186,43 @@ function clockText(milliseconds) {
 }
 
 function statusText({ scene, session, plan, phase }) {
-  if (phase.isFinished) return `${scene.stations.at(-1).name} reached`;
-  if (!session) return 'Ready';
+  if (phase.isFinished) {
+    return t('{place} reached', { place: t(scene.stations.at(-1).name) });
+  }
+  if (!session) return t('Ready');
   const stop = stopAfterRound(scene, phase.round + 1, plan.rounds);
-  const breakText = stop.name ? `Break: ${stop.name}` : 'Break';
-  const text = phase.isFocus ? `Study time ${phase.round + 1} of ${plan.rounds}` : breakText;
-  return session.run ? text : `${text}, paused`;
+  const breakText = stop.name ? `${t('Break')}: ${t(stop.name)}` : t('Break');
+  const roundText = t('Study time {round} of {rounds}', {
+    round: phase.round + 1,
+    rounds: plan.rounds,
+  });
+  const text = phase.isFocus ? roundText : breakText;
+  return session.run ? text : `${text}, ${t('paused')}`;
 }
 
 function summaryText({ session, plan, phase, elapsed }) {
-  const studyTime = formatDuration(plan.focus * plan.rounds);
-  if (phase.isFinished) return `${studyTime} studied`;
-  if (session) return `${formatDuration(Math.ceil((plan.duration - elapsed) / MINUTE))} left in total`;
+  const time = formatDuration(plan.focus * plan.rounds);
+  if (phase.isFinished) return t('{time} studied', { time });
+  if (session) {
+    const timeLeft = formatDuration(Math.ceil((plan.duration - elapsed) / MINUTE));
+    return t('{time} left in total', { time: timeLeft });
+  }
+  const studyText = t('{time} of study', { time });
   const breakCount = plan.rounds - 1;
-  if (!breakCount || !plan.pause) return `${studyTime} of study`;
-  return `${studyTime} of study, ${plural(breakCount, 'break', 'breaks')}`;
+  if (!breakCount || !plan.pause) return studyText;
+  return `${studyText}, ${plural(breakCount, 'break', 'breaks')}`;
 }
 
 function updateTexts(view) {
-  setText('.clock', view.phase.isFinished ? 'Done' : clockText(view.phase.remaining));
+  setText('.clock', view.phase.isFinished ? t('Done') : clockText(view.phase.remaining));
   setText('.status', statusText(view));
   setText('.summary', summaryText(view));
 }
 
 function startButtonText(session, phase) {
-  if (phase.isFinished) return 'New session';
-  if (!session) return 'Start';
-  return session.run ? 'Pause' : 'Resume';
+  if (phase.isFinished) return t('New session');
+  if (!session) return t('Start');
+  return t(session.run ? 'Pause' : 'Resume');
 }
 
 function updateControls({ session, plan, phase }) {
@@ -294,6 +237,22 @@ function updateControls({ session, plan, phase }) {
     if (document.activeElement !== input) input.value = `${plan[field]}${unit}`;
   }
   updateCategorySelect();
+  updateSoundControls();
+}
+
+function updateSoundControls() {
+  const isMuted = preferences.ambience === 'off';
+  const button = inTimer('#timer-mute');
+  if (button.dataset.key !== String(isMuted)) {
+    const label = t(isMuted ? 'Turn background sound on' : 'Turn background sound off');
+    button.dataset.key = isMuted;
+    button.innerHTML = icon(isMuted ? 'mute' : 'sound');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+  inTimer('#timer-ambience').value = preferences.ambience;
+  inTimer('#timer-volume').value = preferences.volume;
+  styleSelects(timer.element);
 }
 
 function updateSessionProgress(plan, phase) {
@@ -319,10 +278,11 @@ function updateCategorySelect() {
   const key = categories.join('|');
   if (select.dataset.key !== key) {
     select.dataset.key = key;
-    select.innerHTML = categories.map((name) => `<option>${escapeHtml(name)}</option>`).join('');
+    select.innerHTML = categories
+      .map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(t(name))}</option>`)
+      .join('');
   }
   select.value = selectedCategory();
-  styleSelects(timer.element);
 }
 
 /* ---------- Opening and closing ---------- */
@@ -391,7 +351,7 @@ function openTimer() {
   find('#timer-dialog').append(timer.element);
   timer.element.classList.remove('panel-hidden', 'choosing-scene');
   timer.element.classList.add('open');
-  inTimer('#timer-surface').setAttribute('aria-label', 'Show or hide panel');
+  inTimer('#timer-surface').setAttribute('aria-label', t('Show or hide panel'));
   flyTimer(startBox, windowBox(), () => {
     timer.element.classList.add('fullscreen');
     updateTimer();
@@ -406,7 +366,7 @@ function closeTimer() {
     find('#timer-dialog').classList.remove('visible');
     timer.isOpen = false;
     lockPage(false);
-    inTimer('#timer-surface').setAttribute('aria-label', 'Open timer');
+    inTimer('#timer-surface').setAttribute('aria-label', t('Open timer'));
     find('#timer-slot')?.append(timer.element);
     updateTimer();
     inTimer('#timer-surface').focus({ preventScroll: true });
@@ -414,6 +374,7 @@ function closeTimer() {
 
   timer.element.classList.remove('fullscreen');
   timer.element.classList.add('panel-hidden');
+  updateTimer();
   const slot = find('#timer-slot');
   if (slot) flyTimer(windowBox(), elementBox(slot), finish);
   else finish();
@@ -422,6 +383,7 @@ function closeTimer() {
 /* ---------- Clock ---------- */
 
 function tick() {
+  updateSound();
   const session = currentSession();
   if (!session?.run) return;
   let hasLogged = logStudyTime({ includeCurrentRound: false });

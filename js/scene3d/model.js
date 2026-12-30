@@ -25,6 +25,9 @@ const BYTES_PER_CORNER = 24;
 /** Highest value of `glow` that a colour can have. */
 const MAX_GLOW = 4;
 
+/** How many decoded models are kept, because each one takes several megabytes. */
+const MODELS_IN_MEMORY = 3;
+
 const modelPromises = {};
 const modelReceivers = {};
 
@@ -32,13 +35,17 @@ function registerModel(id, model) {
   modelReceivers[id](model);
 }
 
-/** Returns a promise for the decoded model. Every model is only loaded once. */
+/** Returns a promise for the decoded model. The last few models stay in memory. */
 function loadModel(id) {
+  const forgottenIds = Object.keys(modelPromises).filter((other) => other !== id);
+  forgottenIds.slice(0, -MODELS_IN_MEMORY).forEach((other) => delete modelPromises[other]);
   modelPromises[id] ??= new Promise((resolve, reject) => {
     modelReceivers[id] = (model) => decodeModel(model).then(resolve, reject);
     const script = document.createElement('script');
     script.src = `models/${id}.js`;
+    script.onload = () => script.remove();
     script.onerror = () => {
+      script.remove();
       delete modelPromises[id];
       reject(new Error(`The model ${id} could not be loaded.`));
     };

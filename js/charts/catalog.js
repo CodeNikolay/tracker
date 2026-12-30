@@ -6,9 +6,12 @@
  *   html   a finished chart, together with tableHead and tableRows
  */
 
-const MACRO_NAMES = MACROS.map((macro) => NUTRIENTS[macro].name);
+const macroNames = () => MACROS.map((macro) => t(NUTRIENTS[macro].name));
 
 /* ---------- Data for charts ---------- */
+
+/** For map(), which also passes the index. */
+const translated = (text) => t(text);
 
 const dayPoint = (date) => ({ label: formatDate(date), title: formatDate(date, LONG_DATE) });
 
@@ -24,9 +27,11 @@ function nutrientPoints(index, days) {
 
 function averageSubtitle(points, goal, unit, decimals = 0) {
   const values = pointValues(points);
-  if (!values.length) return 'Per day';
-  const mean = formatNumber(average(values), decimals);
-  return `Average ${mean} ${unit} per day, goal ${formatNumber(goal, decimals)}`;
+  if (!values.length) return t('Per day');
+  return t('Average {mean} per day, goal {goal}', {
+    mean: `${formatNumber(average(values), decimals)} ${unit}`,
+    goal: formatNumber(goal, decimals),
+  });
 }
 
 /** Number of weeks shown in charts with one bar per week. */
@@ -39,7 +44,7 @@ function weeklyPoints(days, valueOfWeek) {
     const monday = addDays(thisMonday, (index - count + 1) * 7);
     return {
       label: formatDate(monday),
-      title: `Week of ${formatDate(monday)}`,
+      title: t('Week of {date}', { date: formatDate(monday) }),
       value: valueOfWeek(weekOf(monday)),
     };
   });
@@ -49,30 +54,31 @@ function weeklyPoints(days, valueOfWeek) {
 
 function macroDonut(totals, goals) {
   const calories = caloriesByMacro(totals);
+  const names = macroNames();
   return donut({
     parts: MACROS.map((macro, index) => ({
-      label: MACRO_NAMES[index],
+      label: names[index],
       value: calories[index],
       text: `${formatNumber(totals[macro])} / ${formatNumber(goals.nutrients[macro])} g`,
     })),
-    colours: SHADES.orange,
+    colours: SHADES.main,
     centreValue: formatNumber(totals[CALORIES]),
     centreUnit: 'kcal',
-    emptyText: 'Log a meal to see your macros.',
+    emptyText: t('Log a meal to see your macros.'),
   });
 }
 
 function mealDonut(calories, centreUnit) {
   return donut({
     parts: MEALS.map((name, meal) => ({
-      label: name,
+      label: t(name),
       value: calories[meal],
       text: `${formatNumber(calories[meal])} kcal`,
     })),
     colours: SHADES.meals,
     centreValue: formatNumber(sum(calories)),
     centreUnit,
-    emptyText: 'Log a meal to see how your calories are spread.',
+    emptyText: t('Log a meal to see how your calories are spread.'),
   });
 }
 
@@ -80,13 +86,13 @@ function studyDonut(categories) {
   const totalMinutes = sum(categories.map(([, minutes]) => minutes));
   return donut({
     parts: categories.map(([name, minutes]) => ({
-      label: name,
+      label: t(name),
       value: minutes,
       text: formatDuration(minutes),
     })),
-    colours: SHADES.blue,
+    colours: SHADES.second,
     centreValue: formatNumber(totalMinutes / 60, 1),
-    centreUnit: 'hours',
+    centreUnit: t('hours'),
   });
 }
 
@@ -101,8 +107,8 @@ function caloriesChart(days) {
     return { ...dayPoint(date), value: totals[CALORIES], parts: caloriesByMacro(totals) };
   });
   return {
-    subtitle: `By macro. ${averageSubtitle(points, goal, 'kcal')}`,
-    plot: { points, goal, unit: 'kcal', partNames: MACRO_NAMES, partColours: SHADES.orange },
+    subtitle: `${t('By macro.')} ${averageSubtitle(points, goal, 'kcal')}`,
+    plot: { points, goal, unit: 'kcal', partNames: macroNames(), partColours: SHADES.main },
   };
 }
 
@@ -123,11 +129,11 @@ function macroSplitChart(days) {
   const calories = caloriesByMacro(totals);
   const allCalories = sum(calories) || 1;
   return {
-    subtitle: 'Share of calories, daily average',
+    subtitle: t('Share of calories, daily average'),
     html: macroDonut(totals, dailyGoals()),
-    tableHead: ['Macro', 'Amount', 'Share'],
+    tableHead: ['Macro', 'Amount', 'Share'].map(translated),
     tableRows: MACROS.map((macro, index) => [
-      MACRO_NAMES[index],
+      macroNames()[index],
       `${formatNumber(totals[macro])} g`,
       `${formatNumber((calories[index] / allCalories) * 100)}%`,
     ]),
@@ -139,11 +145,11 @@ function mealsChart(days) {
   const calories = caloriesByMeal(dates).map((value) => value / (dates.length || 1));
   const allCalories = sum(calories) || 1;
   return {
-    subtitle: 'Share per meal, daily average',
-    html: mealDonut(calories, 'kcal per day'),
-    tableHead: ['Meal', 'Amount', 'Share'],
+    subtitle: t('Share per meal, daily average'),
+    html: mealDonut(calories, t('kcal per day')),
+    tableHead: ['Meal', 'Amount', 'Share'].map(translated),
     tableRows: MEALS.map((name, meal) => [
-      name,
+      t(name),
       `${formatNumber(calories[meal])} kcal`,
       `${formatNumber((calories[meal] / allCalories) * 100)}%`,
     ]),
@@ -158,7 +164,7 @@ function waterChart(days) {
   });
   return {
     subtitle: averageSubtitle(points, goal, 'l', 1),
-    plot: { points, goal, unit: 'l', colour: 'blue', decimals: 2 },
+    plot: { points, goal, unit: 'l', colour: 'second', decimals: 2 },
   };
 }
 
@@ -166,9 +172,9 @@ function micronutrientChart(days) {
   const hasEntries = daysWithFood(days).length > 0;
   const rows = hasEntries ? micronutrientCoverage(averageTotals(days), dailyGoals()) : [];
   return {
-    subtitle: 'Average share of daily needs covered, lowest first',
-    html: barList(rows, 'green'),
-    tableHead: ['Nutrient', 'Coverage'],
+    subtitle: t('Average share of daily needs covered, lowest first'),
+    html: barList(rows, 'third'),
+    tableHead: ['Nutrient', 'Coverage'].map(translated),
     tableRows: rows.map((row) => [row.label, row.text]),
   };
 }
@@ -182,8 +188,10 @@ function habitProgressChart(days) {
     value: habitProgress(date, goals),
   }));
   return {
-    subtitle: `Average ${formatNumber(average(pointValues(points)))}% done`,
-    plot: { points, unit: '%', isLine: true, isPercent: true, colour: 'green' },
+    subtitle: t('Average {percent}% done', {
+      percent: formatNumber(average(pointValues(points))),
+    }),
+    plot: { points, unit: '%', isLine: true, isPercent: true, colour: 'third' },
   };
 }
 
@@ -194,16 +202,19 @@ function habitRateChart(days) {
     const doneCount = dates.filter((date) => isHabitDone(dayEntry(date), habit, goals)).length;
     const value = dates.length ? (doneCount / dates.length) * 100 : 0;
     return {
-      label: habit.n,
+      label: t(habit.n),
       value,
       text: `${formatNumber(value)}%`,
-      tooltip: `${habit.n}\n${doneCount} of ${dates.length} days`,
+      tooltip: `${t(habit.n)}\n${t('{count} of {total} days', {
+        count: doneCount,
+        total: dates.length,
+      })}`,
     };
   });
   return {
-    subtitle: 'Share of days on which you did it',
-    html: barList(rows, 'blue'),
-    tableHead: ['Habit', 'Rate'],
+    subtitle: t('Share of days on which you did it'),
+    html: barList(rows, 'second'),
+    tableHead: ['Habit', 'Rate'].map(translated),
     tableRows: rows.map((row) => [row.label, row.text]),
   };
 }
@@ -213,7 +224,7 @@ function habitRateChart(days) {
 function trainingVolumeChart(days) {
   const volumeOfWeek = (dates) => sum(dates.map((date) => trainingVolume(dayEntry(date))));
   return {
-    subtitle: `Weight moved per week, last ${weekCount(days)} weeks`,
+    subtitle: t('Weight moved per week, last {count} weeks', { count: weekCount(days) }),
     plot: { points: weeklyPoints(days, volumeOfWeek), unit: 'kg' },
   };
 }
@@ -226,12 +237,13 @@ function muscleGroupChart(days) {
   const rows = MUSCLE_GROUPS.map((group) => {
     const value = sets.filter((set) => set.m === group).length / weeks;
     const text = formatNumber(value, 1);
-    return { label: group, value, text, tooltip: `${group}\n${text} sets per week` };
+    const tooltip = `${t(group)}\n${t('{count} sets per week', { count: text })}`;
+    return { label: t(group), value, text, tooltip };
   });
   return {
-    subtitle: `Weekly average. Full bar = ${FULL_BAR} sets`,
-    html: barList(rows, 'blue', FULL_BAR),
-    tableHead: ['Muscle group', 'Sets per week'],
+    subtitle: t('Weekly average. Full bar = {count} sets', { count: FULL_BAR }),
+    html: barList(rows, 'second', FULL_BAR),
+    tableHead: ['Muscle group', 'Sets per week'].map(translated),
     tableRows: rows.map((row) => [row.label, row.text]),
   };
 }
@@ -245,7 +257,7 @@ function strengthChart(days) {
     })
     .filter((point) => Number.isFinite(point.value));
   return {
-    subtitle: exercise ? `${exercise}, estimated one-rep max` : 'Estimated one-rep max',
+    subtitle: `${exercise ? `${t(exercise)}: ` : ''}${t('estimated one-rep max')}`,
     plot: { points, unit: 'kg', isLine: true, startsAtLowest: true, decimals: 1 },
   };
 }
@@ -261,8 +273,10 @@ function bodyWeightChart(days) {
   return {
     subtitle:
       change === null
-        ? 'Days weighed'
-        : `${sign}${formatNumber(Math.abs(change), 1)} kg in this period`,
+        ? t('Days weighed')
+        : t('{change} kg in this period', {
+            change: `${sign}${formatNumber(Math.abs(change), 1)}`,
+          }),
     plot: {
       points,
       unit: 'kg',
@@ -270,7 +284,7 @@ function bodyWeightChart(days) {
       connectsGaps: true,
       startsAtLowest: true,
       decimals: 1,
-      colour: 'blue',
+      colour: 'second',
     },
   };
 }
@@ -289,8 +303,16 @@ function studyTimeChart(days) {
     return { ...dayPoint(date), value: sum(parts) || null, parts };
   });
   return {
-    subtitle: `By category, ${formatDuration(sum(pointValues(points)))} in this period`,
-    plot: { points, unit: 'min', colour: 'blue', partNames: names, partColours: SHADES.blue },
+    subtitle: t('By category, {time} in this period', {
+      time: formatDuration(sum(pointValues(points))),
+    }),
+    plot: {
+      points,
+      unit: 'min',
+      colour: 'second',
+      partNames: names.map(translated),
+      partColours: SHADES.second,
+    },
   };
 }
 
@@ -298,11 +320,11 @@ function studyCategoryChart(days) {
   const categories = studyByCategory(trackedDays(days));
   const totalMinutes = sum(categories.map(([, minutes]) => minutes));
   return {
-    subtitle: 'Share of study time',
+    subtitle: t('Share of study time'),
     html: studyDonut(categories),
-    tableHead: ['Category', 'Time', 'Share'],
+    tableHead: ['Category', 'Time', 'Share'].map(translated),
     tableRows: categories.map(([name, minutes]) => [
-      name,
+      t(name),
       formatDuration(minutes),
       `${formatNumber((minutes / totalMinutes) * 100)}%`,
     ]),
@@ -318,11 +340,11 @@ const CHARTS = [
     id: 'prot',
     group: 'Nutrition',
     name: 'Protein',
-    build: nutrientChart(PROTEIN, { isLine: true, colour: 'green' }),
+    build: nutrientChart(PROTEIN, { isLine: true, colour: 'third' }),
   },
   { id: 'makro', group: 'Nutrition', name: 'Macro split', build: macroSplitChart },
   { id: 'meals', group: 'Nutrition', name: 'Calories by meal', build: mealsChart },
-  { id: 'fib', group: 'Nutrition', name: 'Fibre', build: nutrientChart(FIBRE, { colour: 'blue' }) },
+  { id: 'fib', group: 'Nutrition', name: 'Fibre', build: nutrientChart(FIBRE, { colour: 'second' }) },
   { id: 'water', group: 'Nutrition', name: 'Water', build: waterChart },
   { id: 'micro', group: 'Nutrition', name: 'Vitamins and minerals', build: micronutrientChart },
   { id: 'hday', group: 'Habits', name: 'Habit progress', build: habitProgressChart },
@@ -354,7 +376,7 @@ function drawPendingPlots() {
 
 function chartTable(chart) {
   const { plot } = chart;
-  const head = chart.tableHead || ['Date', plot.unit];
+  const head = chart.tableHead || [t('Date'), plot.unit];
   const rows =
     chart.tableRows ||
     plot.points
@@ -380,13 +402,14 @@ function chartBody(id, name, chart) {
 }
 
 function chartCard(id, { canHide = false } = {}) {
-  const { name, build } = CHARTS.find((chart) => chart.id === id);
+  const { name: chartName, build } = CHARTS.find((entry) => entry.id === id);
+  const name = t(chartName);
   const chart = build(state.range);
   const isTable = Boolean(state.tables[id]);
-  const toggleLabel = `Show ${isTable ? 'chart' : 'table'}`;
+  const toggleLabel = t(isTable ? 'Show chart' : 'Show table');
   const hideButton = `
     <button class="icon-button" data-action="toggleChart" data-value="${id}"
-      aria-label="Hide ${name}" title="Hide">${icon('hide')}</button>`;
+      aria-label="${t('Hide {name}', { name })}" title="${t('Hide')}">${icon('hide')}</button>`;
   return `
     <section class="card chart-card">
       <header>

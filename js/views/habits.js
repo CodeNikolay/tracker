@@ -4,7 +4,7 @@ function habitCell(habit, date, isDone) {
   const isLocked = Boolean(habit.auto) || date > today();
   return `
     <button class="habit-cell" data-action="toggleHabitOn" data-value="${escapeHtml(habit.id)}|${date}"
-      aria-pressed="${isDone}" aria-label="${escapeHtml(habit.n)}, ${formatDate(date)}"
+      aria-pressed="${isDone}" aria-label="${escapeHtml(t(habit.n))}, ${formatDate(date)}"
       ${isLocked ? 'disabled' : ''}>${isDone ? icon('check') : ''}</button>`;
 }
 
@@ -17,10 +17,13 @@ function habitRow(habit, dates, goals) {
     ? `${formatNumber((doneDates.length / countedDates.length) * 100)}%`
     : '–';
   return `
-    <span>${escapeHtml(habit.n)}${habit.auto ? '<br /><small>automatic</small>' : ''}</span>
+    <span>
+      ${escapeHtml(t(habit.n))}
+      ${habit.auto ? `<br /><small>${t('automatic')}</small>` : ''}
+    </span>
     ${dates.map((date) => habitCell(habit, date, doneDates.includes(date))).join('')}
     <small>${rate}</small>
-    ${deleteButton('deleteHabit', habit.id, habit.n)}`;
+    ${deleteButton('deleteHabit', habit.id, t(habit.n))}`;
 }
 
 function habitWeekCard(goals) {
@@ -36,7 +39,7 @@ function habitWeekCard(goals) {
         <div class="habit-grid">
           <span></span>
           ${dayTitles.join('')}
-          <small>Week</small>
+          <small>${t('Week')}</small>
           <span></span>
           ${settings().habits.map((habit) => habitRow(habit, dates, goals)).join('')}
         </div>
@@ -44,11 +47,11 @@ function habitWeekCard(goals) {
       <div class="form-row">
         ${textField({
           id: 'new-habit',
-          label: 'New habit',
-          placeholder: 'For example, stretch for 10 minutes',
+          label: t('New habit'),
+          placeholder: t('For example, stretch for 10 minutes'),
           enterAction: 'addHabit',
         })}
-        <button class="primary" data-action="addHabit">Add</button>
+        <button class="primary" data-action="addHabit">${t('Add')}</button>
       </div>
     </section>`;
 }
@@ -57,10 +60,10 @@ function habitsView() {
   const goals = dailyGoals();
   const percent = formatNumber(habitProgress(state.date, goals));
   return `
-    ${pageHeader('Habits', `${percent}% done on the selected day`)}
+    ${pageHeader(t('Habits'), t('{percent}% done on the selected day', { percent }))}
     ${habitWeekCard(goals)}
     <div class="row spread">
-      <h2>Progress</h2>
+      <h2>${t('Progress')}</h2>
       ${rangePicker()}
     </div>
     <div class="columns">${chartCard('hday')}${chartCard('heach')}</div>`;

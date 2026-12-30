@@ -1,15 +1,15 @@
 /*
  * Draws the charts as SVG. Every chart uses one accent colour; charts with several parts
- * use shades of it. Colours are names of CSS variables without the dashes.
+ * use shades of it. Colours are names of CSS variables without the dashes, see css/themes.css.
  */
 
 const SHADES = {
-  orange: ['orange-light', 'orange', 'orange-dark'],
-  blue: ['blue-lightest', 'blue', 'blue-dark', 'blue-light', 'blue-darkest'],
-  meals: ['blue-lightest', 'blue-light', 'blue', 'blue-dark'],
+  main: ['main-light', 'main', 'main-dark'],
+  second: ['second-lightest', 'second', 'second-dark', 'second-light', 'second-darkest'],
+  meals: ['second-lightest', 'second-light', 'second', 'second-dark'],
 };
 
-const NO_ENTRIES = '<p class="empty">No entries in this period yet.</p>';
+const noEntries = () => `<p class="empty">${t('No entries in this period yet.')}</p>`;
 
 const cssColour = (name) => `var(--${name})`;
 
@@ -17,7 +17,7 @@ const cssColour = (name) => `var(--${name})`;
 
 /** `rows` is a list of { label, value, text, tooltip }. A full bar equals `maximum`. */
 function barList(rows, colour, maximum = 100) {
-  if (!rows.length) return NO_ENTRIES;
+  if (!rows.length) return noEntries();
   const items = rows.map(
     (row) => `
       <div data-tooltip="${escapeHtml(row.tooltip)}">
@@ -67,7 +67,7 @@ function donutSegmentPath(start, end) {
 /** `parts` is a list of { label, value, text }. */
 function donut({ parts, colours, centreValue, centreUnit, emptyText }) {
   const total = sum(parts.map((part) => part.value));
-  if (!total) return emptyText ? `<p class="empty">${emptyText}</p>` : NO_ENTRIES;
+  if (!total) return emptyText ? `<p class="empty">${emptyText}</p>` : noEntries();
 
   const percent = (part) => `${formatNumber((part.value / total) * 100)}%`;
   let angle = 0;
@@ -131,7 +131,7 @@ function plotScale(element, plot) {
   const low = plot.startsAtLowest ? Math.min(...values) : 0;
   const ticks = plot.isPercent ? [0, 25, 50, 75, 100] : axisTicks(low, high === low ? low + 1 : high);
 
-  const longestTick = Math.max(3, ...ticks.map((tick) => formatNumber(tick, 1).length));
+  const longestTick = Math.max(3, ...ticks.map((tick) => formatNumber(tick, 2).length));
   const width = element.clientWidth;
   const left = 14 + CHARACTER_WIDTH * longestTick;
   const right = width - (plot.isLine ? 44 : 8);
@@ -159,7 +159,7 @@ function plotAxes(plot, scale) {
     const y = scale.y(tick);
     return `
       <line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke="var(--line)" />
-      <text x="${left - 8}" y="${y + 4}" text-anchor="end">${formatNumber(tick, 1)}</text>`;
+      <text x="${left - 8}" y="${y + 4}" text-anchor="end">${formatNumber(tick, 2)}</text>`;
   });
 
   const lastIndex = plot.points.length - 1;
@@ -241,12 +241,12 @@ function stackedBar(parts, colours, x, width, scale) {
 }
 
 function plotGoal(plot, scale) {
-  const text = `Goal ${formatNumber(plot.goal, plot.decimals)} ${plot.unit}`;
+  const text = `${t('Goal')} ${formatNumber(plot.goal, plot.decimals)} ${plot.unit}`;
   const y = scale.y(plot.goal);
   const { left, right } = scale;
   return `
     <line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke-width="1.5" stroke-dasharray="6 4"
-      stroke="color-mix(in srgb, ${cssColour(plot.colour)} 55%, #fff)" />
+      stroke="color-mix(in srgb, ${cssColour(plot.colour)} 60%, var(--text))" />
     <rect x="${left + 4}" y="${y - 11}" width="${12 + 7.6 * text.length}" height="22" rx="6"
       fill="var(--raised)" />
     <text class="goal" x="${left + 10}" y="${y + 5}">${escapeHtml(text)}</text>`;
@@ -255,14 +255,14 @@ function plotGoal(plot, scale) {
 function plotTooltip(plot, point) {
   const unit = plot.unit === '%' ? '%' : ` ${plot.unit}`;
   const lines = [point.title || point.label];
-  if (point.value == null) lines.push('no entry');
+  if (point.value == null) lines.push(t('no entry'));
   else lines.push(`${formatNumber(point.value, plot.decimals)}${unit}`);
   if (point.parts && point.value) {
     plot.partNames.forEach((name, index) => {
       if (point.parts[index]) lines.push(`${name}: ${formatNumber(point.parts[index])}${unit}`);
     });
   }
-  if (plot.goal) lines.push(`Goal ${formatNumber(plot.goal, plot.decimals)}${unit}`);
+  if (plot.goal) lines.push(`${t('Goal')} ${formatNumber(plot.goal, plot.decimals)}${unit}`);
   return lines.join('\n');
 }
 
@@ -275,20 +275,22 @@ function plotTooltip(plot, point) {
  */
 function drawPlot(element, options) {
   if (!element.clientWidth) return;
-  const plot = { colour: 'orange', decimals: 0, ...options };
+  const plot = { colour: 'main', decimals: 0, ...options };
   if (!plot.points.some((point) => point.value != null)) {
-    element.innerHTML = NO_ENTRIES;
+    element.innerHTML = noEntries();
     return;
   }
 
   const scale = plotScale(element, plot);
   const plotHeight = scale.bottom - PLOT_MARGIN.top;
+  const label = t('{name}. Use the arrow keys to read single values.', { name: plot.name });
   element.innerHTML = `
-    <svg height="${PLOT_HEIGHT}" viewBox="0 0 ${scale.width} ${PLOT_HEIGHT}" tabindex="0" role="img"
-      aria-label="${escapeHtml(plot.name)}. Use the arrow keys to read single values.">
+    <svg height="${PLOT_HEIGHT}" viewBox="0 0 ${scale.width} ${PLOT_HEIGHT}"
+      preserveAspectRatio="none" tabindex="0" role="img"
+      aria-label="${escapeHtml(label)}">
       ${plotAxes(plot, scale)}
       <rect class="highlight" y="${PLOT_MARGIN.top}" height="${plotHeight}"
-        width="${Math.max(scale.step, 2)}" fill="#fff" opacity="0" />
+        width="${Math.max(scale.step, 2)}" fill="var(--text)" opacity="0" />
       ${plot.isLine ? plotLine(plot, scale) : plotBars(plot, scale)}
       ${plot.goal ? plotGoal(plot, scale) : ''}
     </svg>`;
@@ -305,7 +307,7 @@ function addPlotInteraction(svg, plot, scale) {
     const box = svg.getBoundingClientRect();
     const y = point.value == null ? PLOT_MARGIN.top + 40 : scale.y(point.value);
     highlight.setAttribute('x', scale.x(currentIndex) - scale.step / 2);
-    highlight.setAttribute('opacity', 0.08);
+    highlight.setAttribute('opacity', 0.09);
     showTooltip(plotTooltip(plot, point), box.left + scale.x(currentIndex), box.top + y);
   }
 

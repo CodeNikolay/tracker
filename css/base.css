@@ -1,37 +1,4 @@
-/* Colours, typography and basic elements */
-
-:root {
-  color-scheme: dark;
-
-  --background: #131211;
-  --sidebar: #0c0b0b;
-  --card: #1c1b19;
-  --raised: #282623;
-  --track: #2b2926;
-  --line: #34312d;
-
-  --text: #f3efe8;
-  --text-muted: #aaa398;
-
-  --accent: #f08a58;
-  --accent-hover: #f79d70;
-  --on-accent: #1a0f0a;
-  --selected: #3a2a20;
-
-  /* Charts: one accent colour each, shades of it for parts */
-  --orange: #ea7b45;
-  --orange-light: #f7b891;
-  --orange-dark: #ad5426;
-  --blue: #4f8fdc;
-  --blue-lightest: #b3d2f7;
-  --blue-light: #7fb2ee;
-  --blue-dark: #2c62a8;
-  --blue-darkest: #1f467a;
-  --green: #3aa87a;
-
-  --serif: 'Source Serif 4', Georgia, serif;
-  --sans: Inter, system-ui, sans-serif;
-}
+/* Typography and basic elements. The colours and fonts are set in themes.css and preferences.js. */
 
 * {
   box-sizing: border-box;
@@ -49,7 +16,7 @@ body {
   overflow: hidden;
   background: var(--background);
   color: var(--text);
-  font: 14px/1.5 var(--sans);
+  font: 14px/1.5 var(--text-font);
 }
 
 /* ---------- Text ---------- */
@@ -62,11 +29,11 @@ p {
 }
 
 h1 {
-  font: 400 clamp(23px, 2.8vw, 29px) / 1.15 var(--serif);
+  font: 400 clamp(23px, 2.8vw, 29px) / 1.15 var(--heading-font);
 }
 
 h2 {
-  font: 400 19px/1.25 var(--serif);
+  font: 400 19px/1.25 var(--heading-font);
 }
 
 h3 {
@@ -90,7 +57,7 @@ h1 + .muted {
 }
 
 .big-number {
-  font: 400 clamp(36px, 4.6vw, 48px) / 1 var(--serif);
+  font: 400 clamp(36px, 4.6vw, 48px) / 1 var(--heading-font);
 }
 
 .empty {
@@ -182,7 +149,8 @@ select,
 }
 
 input::placeholder {
-  color: #8a8378;
+  color: var(--text-faint);
+  opacity: 1;
 }
 
 label {

@@ -1,6 +1,6 @@
 # My Tracker
 
-Dark productivity app with a dashboard, nutrition tracker, training log, habits and a study timer.
+Productivity app with a dashboard, nutrition tracker, training log, habits and a study timer. In English and German, with light and dark themes.
 
 ## Getting started
 
@@ -17,12 +17,15 @@ Then open <http://localhost:8000>. Entries belong to the address they were made 
 ```
 index.html            page frame, loads the styles and scripts
 css/
-  base.css            colours, typography, buttons, form fields
+  themes.css          colours of all themes, light and dark
+  base.css            typography, buttons, form fields
   layout.css          sidebar, page and columns
-  components.css      cards, chips, meals, calendar, dropdown
+  components.css      cards, chips, meals, calendar, dropdown, settings
   charts.css          chart cards, plots, donuts
   timer.css           study timer
 js/
+  preferences.js      appearance, language and sound settings, runs before the page is drawn
+  i18n/               translate.js and the German texts
   utils.js            text, number and date helpers
   icons.js
   data/               foods, nutrients, exercises, pictures, sample data
@@ -31,12 +34,20 @@ js/
   components.js       building blocks shared by the views
   dropdown.js, calendar.js
   charts/             drawing.js draws, catalog.js lists all history charts
-  timer/              session.js (time), route.js (position on the trail), timer.js (display)
+  timer/              study timer
+    session.js        plan, elapsed time, logging
+    route.js          position on the trail
+    sound.js          background sound and signals, ambience.js creates the sounds
+    picture.js        still pictures, labels.js draws the names of the places
+    model-scene.js    turnable 3D scenes
+    timer.js          panel, opening and closing
+  scene3d/            WebGL renderer: model loading, shaders, camera, sky
   views/              one file per page
   render.js           draws the sidebar and the current view
   actions.js          everything the user can do
   app.js              events and start
 images/               pictures of the study timer, each with a preview (`-small`)
+models/               geometry and light of the 3D scenes
 ```
 
 The scripts are plain files without modules, because browsers block modules when a page is opened directly from the disk. They share their top-level names and load in the order given in `index.html`.
@@ -45,7 +56,15 @@ How it works: a click on an element with `data-action="name"` runs the function 
 
 To add a chart, append an entry to `CHARTS` in `js/charts/catalog.js`. To add a page, create a file in `js/views/`, load it in `index.html` and register it in `js/render.js`.
 
-The fonts Inter and Source Serif 4 are loaded from Google Fonts. Without an internet connection, system fonts are used.
+The fonts are loaded from Google Fonts. Without an internet connection, system fonts are used.
+
+## Settings
+
+The settings page is at the bottom of the sidebar. The choices are kept per browser, separate from the diary.
+
+- **Appearance:** light, dark or like the browser (default), six themes, an own accent colour and six fonts. A theme is a set of colours in `css/themes.css` and an entry in `THEMES` in `js/preferences.js`.
+- **Language:** the browser decides at first. In the code, `t('Save')` returns the text in the chosen language; the English text is the key. German is in `js/i18n/german.js`, names of foods, places and so on in `german-names.js`. Entries are always saved with their English names.
+- **Sound:** background sound, volume and signals of the timer.
 
 ## Study timer
 
@@ -53,12 +72,16 @@ By default a session has three hours of study in four rounds of 45 minutes, with
 
 Every picture has a hiking trail with a start, three checkpoints and a destination, for example a camp, a hut and a summit cross. The dot walks from one place to the next while you study and rests at a checkpoint during each break.
 
+While the timer runs, a quiet background sound plays that fits the picture, for example rain, waves or a campfire. Another sound, calm music or silence can be chosen. Short signals mark the start, the beginning of a break and its end (three equal beeps). All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
+
 ## Pictures
 
-There are 29 pictures: 13 landscapes, 6 in pixel art, 4 block worlds, 3 floating islands and 3 contour maps.
+There are 59 pictures in eight groups: landscapes, cosy evenings, little worlds, block worlds, floating islands, paper cut, pixel art and contour maps.
+
+The block worlds, the floating islands, the treehouse, the reading room, the snow globe and the campervan are 3D scenes. Drag to turn and tilt them, use the mouse wheel or two fingers to zoom, or the arrow keys. Without WebGL 2 their still picture is shown.
 
 - Every picture covers 2560 × 1500 units. The timer shows the inner 1920 × 1080 whenever the window allows it, and the margin fills the rest, so there are no bars in full screen.
-- `js/data/scenes.js` holds the trail and the stations of each picture in coordinates of the inner area.
+- `js/data/scenes.js` holds the trail and the stations of each picture in coordinates of the inner area. For 3D scenes the trail in space is part of the model.
 
 The contour maps and some of the block worlds are computed from real elevation data: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS (Mapzen, with data from SRTM, USGS 3DEP, EU-DEM and [others](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)). Trails and stations are artistic and not meant for navigation.
 

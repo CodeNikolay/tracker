@@ -19,22 +19,28 @@ const isNewUser = () => state.isDemo && !hasOwnDiary();
 
 function profileFields(profile) {
   const sexOptions = [
-    ...(profile.s ? [] : [['', 'Please choose']]),
-    ['m', 'Men'],
-    ['w', 'Women'],
+    ...(profile.s ? [] : [['', t('Please choose')]]),
+    ['m', t('Men')],
+    ['w', t('Women')],
   ];
+  const translated = (options) => options.map(([value, text]) => [value, t(text)]);
   return `
     <div class="field-grid">
-      <label>Reference values for${selectField('profile-sex', sexOptions, profile.s || '')}</label>
-      ${numberField({ id: 'profile-age', label: 'Age', value: profile.age })}
-      ${numberField({ id: 'profile-height', label: 'Height (cm)', value: profile.cm })}
-      ${numberField({ id: 'profile-weight', label: 'Weight (kg)', value: profile.kg })}
+      <label>
+        ${t('Reference values for')}${selectField('profile-sex', sexOptions, profile.s || '')}
+      </label>
+      ${numberField({ id: 'profile-age', label: t('Age'), value: profile.age })}
+      ${numberField({ id: 'profile-height', label: t('Height (cm)'), value: profile.cm })}
+      ${numberField({ id: 'profile-weight', label: t('Weight (kg)'), value: profile.kg })}
     </div>
     <div class="field-grid">
       <label>
-        Daily life and exercise${selectField('profile-activity', ACTIVITY_LEVELS, profile.act)}
+        ${t('Daily life and exercise')}
+        ${selectField('profile-activity', translated(ACTIVITY_LEVELS), profile.act)}
       </label>
-      <label>Goal${selectField('profile-goal', WEIGHT_GOALS, profile.z)}</label>
+      <label>
+        ${t('Goal')}${selectField('profile-goal', translated(WEIGHT_GOALS), profile.z)}
+      </label>
     </div>`;
 }
 
@@ -44,22 +50,24 @@ function ownGoalFields() {
   const fields = NUTRIENTS.map(({ name, unit }, index) =>
     numberField({
       id: `goal-${index}`,
-      label: `${name} (${unit})`,
+      label: `${t(name)} (${unit})`,
       value: ownGoals[index] || '',
       placeholder: formatNumber(goals.nutrients[index], 1),
     }),
   );
   const waterField = numberField({
     id: 'goal-water',
-    label: 'Water (ml)',
+    label: t('Water (ml)'),
     value: water || '',
     placeholder: formatNumber(DEFAULT_WATER_GOAL),
   });
   return `
     <details>
-      <summary>Set individual goals yourself</summary>
+      <summary>${t('Set individual goals yourself')}</summary>
       <div class="stack">
-        <p class="muted">Empty fields are calculated. The grey value currently applies.</p>
+        <p class="muted">
+          ${t('Empty fields are calculated. The grey value currently applies.')}
+        </p>
         <div class="field-grid">${fields.join('')}${waterField}</div>
       </div>
     </details>`;
@@ -75,26 +83,25 @@ function profileView() {
     : 'Your daily goals are based on these details.';
   const sampleDataButton = `
     <button class="secondary" data-action="toggleSampleData">
-      ${state.isDemo ? 'Back to my data' : 'View sample data'}
+      ${t(state.isDemo ? 'Back to my data' : 'View sample data')}
     </button>`;
   return `
     <div>
-      <h1>Profile and goals</h1>
-      <p class="muted">${introduction}</p>
+      <h1>${t('Profile and goals')}</h1>
+      <p class="muted">${t(introduction)}</p>
     </div>
     <section class="card stack">
       ${profileFields(profile)}
       ${isNew ? '' : ownGoalFields()}
       <div class="row">
         <button class="primary" data-action="saveProfile">
-          ${isNew ? 'Start your own diary' : 'Save'}
+          ${t(isNew ? 'Start your own diary' : 'Save')}
         </button>
         ${hasOwnDiary() ? sampleDataButton : ''}
       </div>
       <small>
-        Basal metabolic rate after Mifflin-St Jeor. Protein 1.8 g per kg body weight (2 g when
-        losing fat). Vitamins and minerals are guide values for adults, based on DGE (German
-        Nutrition Society) and EFSA.
+        ${t('Basal metabolic rate after Mifflin-St Jeor. Protein 1.8 g per kg body weight (2 g when losing fat).')}
+        ${t('Vitamins and minerals are guide values for adults, based on DGE (German Nutrition Society) and EFSA.')}
       </small>
     </section>`;
 }

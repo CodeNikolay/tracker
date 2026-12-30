@@ -4,12 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My Tracker</title>
-    <meta name="description" content="Dashboard, nutrition tracker and study timer in one dark app." />
+    <meta name="description" content="Dashboard, nutrition tracker and study timer in one app." />
 
+    <!-- Runs first, so that the page appears in the chosen colours. The fonts load from there. -->
+    <script src="js/preferences.js"></script>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap"
     />
+    <link rel="stylesheet" href="css/themes.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
@@ -18,17 +21,17 @@
   </head>
 
   <body>
-    <aside id="sidebar" aria-label="Sidebar"></aside>
+    <aside id="sidebar" data-label="Sidebar"></aside>
     <div id="sidebar-veil" data-action="toggleSidebar"></div>
-    <button id="sidebar-open" class="icon-button" data-action="toggleSidebar" aria-label="Open sidebar">
+    <button id="sidebar-open" class="icon-button" data-action="toggleSidebar" data-label="Open sidebar">
       <svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14" /></svg>
     </button>
 
     <main>
-      <div id="content"><p class="muted">Loading your data …</p></div>
+      <div id="content"><p class="muted">…</p></div>
     </main>
 
-    <div id="timer-dialog" role="dialog" aria-modal="true" aria-label="Study timer"></div>
+    <div id="timer-dialog" role="dialog" aria-modal="true" data-label="Study timer"></div>
     <div id="tooltip" role="status"></div>
     <div id="toast" role="status"></div>
 
@@ -36,6 +39,9 @@
       Plain scripts that share their top-level names. They run in this order, so every file
       can use what the files above it define. No build step, and opening index.html is enough.
     -->
+    <script src="js/i18n/german.js"></script>
+    <script src="js/i18n/german-names.js"></script>
+    <script src="js/i18n/translate.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/icons.js"></script>
 
@@ -54,8 +60,20 @@
     <script src="js/charts/catalog.js"></script>
     <script src="js/calendar.js"></script>
 
+    <script src="js/scene3d/math.js"></script>
+    <script src="js/scene3d/model.js"></script>
+    <script src="js/scene3d/shaders.js"></script>
+    <script src="js/scene3d/renderer.js"></script>
+    <script src="js/scene3d/backdrop.js"></script>
+    <script src="js/scene3d/view.js"></script>
+
     <script src="js/timer/session.js"></script>
     <script src="js/timer/route.js"></script>
+    <script src="js/timer/ambience.js"></script>
+    <script src="js/timer/sound.js"></script>
+    <script src="js/timer/labels.js"></script>
+    <script src="js/timer/picture.js"></script>
+    <script src="js/timer/model-scene.js"></script>
     <script src="js/timer/timer.js"></script>
 
     <script src="js/views/dashboard.js"></script>
@@ -64,6 +82,7 @@
     <script src="js/views/training.js"></script>
     <script src="js/views/habits.js"></script>
     <script src="js/views/profile.js"></script>
+    <script src="js/views/settings.js"></script>
 
     <script src="js/render.js"></script>
     <script src="js/actions.js"></script>

@@ -7,6 +7,7 @@ const VIEWS = {
   training: trainingView,
   habits: habitsView,
   profile: profileView,
+  settings: settingsView,
 };
 
 const SIDEBAR_VIEWS = [
@@ -15,13 +16,16 @@ const SIDEBAR_VIEWS = [
   { id: 'study', name: 'Study', icon: 'study' },
 ];
 
-const PROFILE_VIEW = { id: 'profile', name: 'Profile and goals', icon: 'profile' };
+const BOTTOM_VIEWS = [
+  { id: 'profile', name: 'Profile and goals', icon: 'profile' },
+  { id: 'settings', name: 'Settings', icon: 'settings' },
+];
 
 function sidebarButton(view) {
   const isCurrent = state.view === view.id;
   return `
     <button data-action="openView" data-value="${view.id}" ${isCurrent ? 'aria-current="page"' : ''}>
-      ${icon(view.icon)}<span>${view.name}</span>
+      ${icon(view.icon)}<span>${t(view.name)}</span>
     </button>`;
 }
 
@@ -29,26 +33,32 @@ function renderSidebar() {
   find('#sidebar').innerHTML = `
     <div class="sidebar-title">
       <span>My Tracker</span>
-      <button class="icon-button" data-action="toggleSidebar" aria-label="Close sidebar">
+      <button class="icon-button" data-action="toggleSidebar" aria-label="${t('Close sidebar')}">
         ${icon('sidebar')}
       </button>
     </div>
-    <nav aria-label="Sections">
-      <button class="log-meal" data-action="logMeal">${icon('plus')}<span>Log a meal</span></button>
+    <nav aria-label="${t('Sections')}">
+      <button class="log-meal" data-action="logMeal">
+        ${icon('plus')}<span>${t('Log a meal')}</span>
+      </button>
       ${SIDEBAR_VIEWS.map(sidebarButton).join('')}
     </nav>
-    <nav class="sidebar-bottom" aria-label="Settings">${sidebarButton(PROFILE_VIEW)}</nav>`;
+    <nav class="sidebar-bottom" aria-label="${t('Settings')}">
+      ${BOTTOM_VIEWS.map(sidebarButton).join('')}
+    </nav>`;
 }
 
 function sampleDataNotice() {
   const button = hasOwnDiary()
-    ? '<button class="secondary" data-action="toggleSampleData">Back to my data</button>'
+    ? `<button class="secondary" data-action="toggleSampleData">${t('Back to my data')}</button>`
     : `<button class="secondary" data-action="openView" data-value="profile">
-        Start with your own data
+        ${t('Start with your own data')}
       </button>`;
   return `
     <div class="notice">
-      <span>You are viewing sample data. Try anything you like, nothing is saved here.</span>
+      <span>
+        ${t('You are viewing sample data. Try anything you like, nothing is saved here.')}
+      </span>
       ${button}
     </div>`;
 }
@@ -62,10 +72,10 @@ function render({ scrollToTop = false } = {}) {
   closeDropdown();
   renderSidebar();
 
-  const showsSampleNotice = state.isDemo && state.view !== 'profile';
+  const showsSampleNotice = state.isDemo && !['profile', 'settings'].includes(state.view);
   content.innerHTML = `
     ${showsSampleNotice ? sampleDataNotice() : ''}
-    ${state.notice ? `<p class="muted">${state.notice}</p>` : ''}
+    ${state.notice ? `<p class="muted">${t(state.notice)}</p>` : ''}
     ${VIEWS[state.view]()}`;
 
   styleSelects(content);

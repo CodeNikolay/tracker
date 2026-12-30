@@ -1,31 +1,24 @@
 /* Month calendar on the dashboard. The colour of a day shows how many habits were done. */
 
-const HABIT_COLOURS = [
-  { from: 80, background: '#ea7b45', text: '#1a0f0a' },
-  { from: 60, background: '#b35a2e', text: '#ffffff' },
-  { from: 40, background: '#7d4326', text: '#ffffff' },
-  { from: 1, background: '#4a2f21', text: '#f3efe8' },
-  { from: 0, background: '#282623', text: '#f3efe8' },
-];
+/* Lowest percentage of each colour level, see .level-0 to .level-4 in css/components.css */
+const HABIT_LEVELS = [0, 1, 40, 60, 80];
 
-const habitColour = (percent) =>
-  HABIT_COLOURS.find((colour) => percent >= colour.from) || HABIT_COLOURS.at(-1);
+const habitLevel = (percent) => HABIT_LEVELS.findLastIndex((start) => percent >= start);
 
 function calendarDay(date, number, goals) {
-  const isSelected = date === state.date ? ' class="selected"' : '';
-  if (date > today()) return `<button disabled${isSelected}>${number}</button>`;
+  const selected = date === state.date ? 'selected' : '';
+  if (date > today()) return `<button disabled class="${selected}">${number}</button>`;
 
   const percent = date >= firstDate() ? habitProgress(date, goals) : 0;
-  const colour = habitColour(percent);
   const isTrainingDay = hasTraining(dayEntry(date));
-  const summary = `${formatNumber(percent)}% Habits`;
+  const summary = `${formatNumber(percent)}% ${t('Habits')}`;
   const shortDate = formatDate(date, { weekday: 'short', day: 'numeric', month: 'long' });
   const longDate = formatDate(date, { day: 'numeric', month: 'long' });
+  const training = isTrainingDay ? t('Training') : '';
   return `
-    <button${isSelected} data-action="selectDate" data-value="${date}"
-      style="background: ${colour.background}; color: ${colour.text}"
-      data-tooltip="${shortDate}\n${summary}${isTrainingDay ? '\nTraining' : ''}"
-      aria-label="${longDate}, ${summary}${isTrainingDay ? ', Training' : ''}"
+    <button class="level-${habitLevel(percent)} ${selected}" data-action="selectDate" data-value="${date}"
+      data-tooltip="${shortDate}\n${summary}${training && `\n${training}`}"
+      aria-label="${longDate}, ${summary}${training && `, ${training}`}"
     >${number}${isTrainingDay ? '<b></b>' : ''}</button>`;
 }
 
@@ -33,17 +26,15 @@ function calendar(goals) {
   const [year, month] = state.month.split('-').map(Number);
   const dayCount = new Date(year, month, 0).getDate();
   const emptyCells = (new Date(year, month - 1, 1).getDay() + 6) % 7;
-  const title = new Date(year, month - 1).toLocaleDateString('en-GB', {
+  const title = new Date(year, month - 1).toLocaleDateString(locale(), {
     month: 'long',
     year: 'numeric',
   });
-  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const weekdays = weekOf(today()).map((date) => formatDate(date, { weekday: 'short' }));
   const days = Array.from({ length: dayCount }, (_, index) =>
     calendarDay(`${state.month}-${twoDigits(index + 1)}`, index + 1, goals),
   );
-  const scale = [...HABIT_COLOURS]
-    .reverse()
-    .map((colour) => `<i style="background: ${colour.background}"></i>`);
+  const scale = HABIT_LEVELS.map((_, level) => `<i class="level-${level}"></i>`);
 
   return `
     <section class="card stack">
@@ -51,9 +42,9 @@ function calendar(goals) {
         <h2>${title}</h2>
         <div class="row nowrap tight">
           <button class="icon-button" data-action="moveMonth" data-value="-1"
-            aria-label="Previous month">${icon('left')}</button>
+            aria-label="${t('Previous month')}">${icon('left')}</button>
           <button class="icon-button" data-action="moveMonth" data-value="1"
-            aria-label="Next month">${icon('right')}</button>
+            aria-label="${t('Next month')}">${icon('right')}</button>
         </div>
       </div>
       <div class="calendar">
@@ -62,10 +53,10 @@ function calendar(goals) {
         ${days.join('')}
       </div>
       <div class="legend">
-        <span>Habits: 0%</span>
+        <span>${t('Habits')}: 0%</span>
         <span class="calendar-scale">${scale.join('')}</span>
         <span>100%</span>
-        <span><i class="training-dot"></i>Training</span>
+        <span><i class="training-dot"></i>${t('Training')}</span>
       </div>
     </section>`;
 }

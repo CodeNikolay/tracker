@@ -43,7 +43,7 @@
 
 .plot text {
   fill: var(--text-muted);
-  font: 11.5px var(--sans);
+  font: 11.5px var(--text-font);
 }
 
 .plot .value {
@@ -123,13 +123,13 @@
 
 .donut text {
   fill: var(--text-muted);
-  font: 11.5px var(--sans);
+  font: 11.5px var(--text-font);
   text-anchor: middle;
 }
 
 .donut .value {
   fill: var(--text);
-  font: 400 25px var(--serif);
+  font: 400 25px var(--heading-font);
 }
 
 .donut ul {

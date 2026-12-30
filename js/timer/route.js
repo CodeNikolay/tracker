@@ -7,14 +7,14 @@
 
 const currentScene = () => SCENES.find((scene) => scene.id === settings().scene) || SCENES[0];
 
-function pointOnRoute(scene, position) {
-  const lastIndex = scene.route.length - 1;
+/** A point on a route of points with two or three coordinates. */
+function pointOnRoute(route, position) {
+  const lastIndex = route.length - 1;
   const exactIndex = clamp(position, 0, 1) * lastIndex;
   const index = Math.min(Math.floor(exactIndex), lastIndex - 1);
   const fraction = exactIndex - index;
-  const [x1, y1] = scene.route[index];
-  const [x2, y2] = scene.route[index + 1];
-  return { x: x1 + (x2 - x1) * fraction, y: y1 + (y2 - y1) * fraction };
+  const next = route[index + 1];
+  return route[index].map((value, axis) => value + (next[axis] - value) * fraction);
 }
 
 /**
@@ -42,13 +42,10 @@ function routePosition(scene, phase, rounds) {
   return departure + (arrival - departure) * phase.fraction;
 }
 
-/** All marks on the route: the named stations plus unnamed breaks between them. */
-function routeMarks(scene, rounds) {
+/** All stops on the route: the named stations plus unnamed breaks between them. */
+function routeStops(scene, rounds) {
   const extraStops = Array.from({ length: rounds - 1 }, (_, index) =>
     stopAfterRound(scene, index + 1, rounds),
   ).filter((stop) => !stop.name);
-  return [...scene.stations, ...extraStops].map((stop) => ({
-    name: stop.name,
-    ...pointOnRoute(scene, stop.at),
-  }));
+  return [...scene.stations, ...extraStops];
 }

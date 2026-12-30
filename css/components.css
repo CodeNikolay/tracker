@@ -86,7 +86,7 @@
   display: block;
   height: 100%;
   border-radius: 8px;
-  background: var(--bar-colour, var(--orange));
+  background: var(--bar-colour, var(--main));
 }
 
 /* ---------- Chips ---------- */
@@ -112,11 +112,11 @@
 
 .chip[aria-pressed='true'] {
   background: var(--selected);
-  box-shadow: inset 0 0 0 1px var(--orange);
+  box-shadow: inset 0 0 0 1px var(--main);
 }
 
 .chip[aria-pressed='true'] .icon {
-  color: var(--orange);
+  color: var(--main);
 }
 
 .chip.automatic {
@@ -188,7 +188,7 @@ h2 + .session-row {
 
 .meal-button[aria-pressed='true'] {
   background: var(--selected);
-  box-shadow: inset 0 0 0 1px var(--orange);
+  box-shadow: inset 0 0 0 1px var(--main);
 }
 
 #meals,
@@ -260,8 +260,42 @@ h2 + .session-row {
 
 .calendar button:disabled {
   background: none;
-  color: #6f695f;
+  color: var(--text-faint);
   opacity: 1;
+}
+
+/* Share of habits done, from none to all */
+.level-0 {
+  background: var(--raised);
+}
+
+.level-1 {
+  background: color-mix(in oklab, var(--main) 24%, var(--raised));
+}
+
+.level-2 {
+  background: color-mix(in oklab, var(--main) 48%, var(--raised));
+}
+
+.level-3 {
+  background: color-mix(in oklab, var(--main) 74%, var(--raised));
+}
+
+.level-4 {
+  background: var(--main);
+}
+
+.calendar .level-4,
+[data-mode='dark'] .calendar .level-3 {
+  color: var(--on-accent);
+}
+
+.calendar .level-0:hover,
+.calendar .level-1:hover,
+.calendar .level-2:hover,
+.calendar .level-3:hover,
+.calendar .level-4:hover {
+  filter: brightness(1.12);
 }
 
 .calendar .selected {
@@ -333,8 +367,112 @@ h2 + .session-row {
 
 .habit-cell[aria-pressed='true'] {
   background: var(--selected);
-  color: #f3a47c;
+  color: var(--accent);
   opacity: 1;
+}
+
+/* ---------- Settings ---------- */
+
+.setting {
+  display: grid;
+  gap: 10px;
+}
+
+.setting + .setting {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+}
+
+.choice {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--main);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--main);
+}
+
+.theme-sample {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: linear-gradient(105deg, var(--sample-dark) 50%, var(--sample-light) 50.5%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.theme-sample i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.theme-sample i:last-child {
+  margin-left: auto;
+}
+
+.font-sample {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.colour-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type='color'] {
+  width: 54px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.colour-dot {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.colour-dot:hover {
+  background: var(--dot);
+  filter: brightness(1.12);
+}
+
+.colour-dot[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+input[type='range'] {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  accent-color: var(--accent);
+  background: none;
+}
+
+.volume-field {
+  max-width: 340px;
 }
 
 /* ---------- Dropdown ---------- */
@@ -378,11 +516,11 @@ h2 + .session-row {
 }
 
 .dropdown-button[aria-expanded='true'] {
-  border-color: var(--orange);
+  border-color: var(--main);
 }
 
 .dropdown-button[aria-expanded='true'] .icon {
-  color: var(--orange);
+  color: var(--main);
   transform: rotate(180deg);
 }
 
@@ -394,8 +532,10 @@ h2 + .session-row {
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #211f1d;
-  box-shadow: 0 12px 34px #000a;
+  background: var(--popover);
+  box-shadow: 0 12px 34px var(--shadow);
+  color: var(--text);
+  font-family: var(--text-font);
   font-size: 13px;
   list-style: none;
   scrollbar-width: thin;
@@ -415,17 +555,17 @@ h2 + .session-row {
 .dropdown-list .icon {
   width: 16px;
   height: 16px;
-  color: var(--orange);
+  color: var(--main);
   visibility: hidden;
 }
 
 .dropdown-list .active {
-  background: #ea7b452b;
+  background: var(--hover-tint);
 }
 
 .dropdown-list [aria-selected='true'] {
   background: var(--selected);
-  box-shadow: inset 0 0 0 1px var(--orange);
+  box-shadow: inset 0 0 0 1px var(--main);
 }
 
 .dropdown-list [aria-selected='true'] .icon {
@@ -446,7 +586,8 @@ h2 + .session-row {
   max-width: 240px;
   padding: 7px 11px;
   border-radius: 9px;
-  background: #000;
+  background: #100f0e;
+  color: #f3efe8;
   opacity: 0;
   pointer-events: none;
   white-space: pre-line;
@@ -465,7 +606,7 @@ h2 + .session-row {
   padding: 4px 18px;
   border-radius: 12px;
   background: var(--text);
-  color: #17140f;
+  color: var(--background);
   transform: translateX(-50%);
 }
 
@@ -475,12 +616,14 @@ h2 + .session-row {
 
 #toast button {
   margin-right: -10px;
-  color: #8f3a1c;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   font-weight: 600;
 }
 
 #toast button:hover {
-  background: #e0d9cd;
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 /* ---------- Smaller windows ---------- */

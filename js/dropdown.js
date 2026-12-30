@@ -49,7 +49,8 @@ function showDropdown(select) {
   closeDropdown();
   const button = select.dropdownButton;
   const list = document.createElement('ul');
-  list.className = 'dropdown-list';
+  const isOnPicture = button.closest('.on-picture');
+  list.className = `dropdown-list${isOnPicture ? ' on-picture' : ''}`;
   list.id = 'dropdown-list';
   list.setAttribute('role', 'listbox');
   list.innerHTML = [...select.options]

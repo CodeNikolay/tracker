@@ -1,0 +1,212 @@
+/*
+ * Colour themes. js/preferences.js sets data-mode (light or dark) and data-theme on <html>.
+ *
+ * Every theme has a hue for its greys, an accent colour and three chart colours: main for
+ * nutrition and training, second for study and water, third for vitamins and habits. All other
+ * colours are derived below. The accent colour can be replaced in the settings.
+ */
+
+:root {
+  --hue: 70;
+  --tint: 0.006; /* how colourful the greys are */
+
+  --main: var(--accent);
+  --selected: color-mix(in oklab, var(--accent) 20%, var(--card));
+  --hover-tint: color-mix(in oklab, var(--accent) 14%, var(--card));
+}
+
+/* ---------- Dark ---------- */
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --background: oklch(0.185 var(--tint) var(--hue));
+  --sidebar: oklch(0.155 var(--tint) var(--hue));
+  --card: oklch(0.225 var(--tint) var(--hue));
+  --raised: oklch(0.275 var(--tint) var(--hue));
+  --track: oklch(0.285 var(--tint) var(--hue));
+  --line: oklch(0.325 var(--tint) var(--hue));
+  --popover: oklch(0.245 var(--tint) var(--hue));
+
+  --text: oklch(0.955 calc(var(--tint) / 2) var(--hue));
+  --text-muted: oklch(0.72 var(--tint) var(--hue));
+  --text-faint: oklch(0.53 var(--tint) var(--hue));
+
+  --on-accent: #15110e;
+  --accent-hover: color-mix(in oklab, var(--accent) 86%, #fff);
+  --shadow: #000a;
+
+  --second: #4f8fdc;
+  --third: #3aa87a;
+
+  --main-light: color-mix(in oklab, var(--main) 48%, #fff);
+  --main-dark: color-mix(in oklab, var(--main) 68%, #000);
+  --second-lightest: color-mix(in oklab, var(--second) 38%, #fff);
+  --second-light: color-mix(in oklab, var(--second) 72%, #fff);
+  --second-dark: color-mix(in oklab, var(--second) 68%, #000);
+  --second-darkest: color-mix(in oklab, var(--second) 48%, #000);
+}
+
+:root[data-mode='dark'][data-theme='claude'] {
+  --background: #131211;
+  --sidebar: #0c0b0b;
+  --card: #1c1b19;
+  --raised: #282623;
+  --track: #2b2926;
+  --line: #34312d;
+  --popover: #211f1d;
+  --text: #f3efe8;
+  --text-muted: #aaa398;
+  --text-faint: #6f695f;
+
+  --accent: #f08a58;
+  --accent-hover: #f79d70;
+  --on-accent: #1a0f0a;
+  --main: #ea7b45;
+}
+
+:root[data-mode='dark'][data-theme='ocean'] {
+  --hue: 240;
+  --tint: 0.024;
+  --accent: #58aee6;
+  --second: #9a86ea;
+  --third: #35ab99;
+}
+
+:root[data-mode='dark'][data-theme='forest'] {
+  --hue: 150;
+  --tint: 0.016;
+  --accent: #62bd86;
+  --second: #5a9ad8;
+  --third: #c79a45;
+}
+
+:root[data-mode='dark'][data-theme='lavender'] {
+  --hue: 295;
+  --tint: 0.024;
+  --accent: #ab95ee;
+  --second: #5595dc;
+  --third: #3aa88c;
+}
+
+:root[data-mode='dark'][data-theme='rose'] {
+  --hue: 0;
+  --tint: 0.016;
+  --accent: #ee85a4;
+  --second: #6b95e4;
+  --third: #42a988;
+}
+
+:root[data-mode='dark'][data-theme='graphite'] {
+  --hue: 260;
+  --tint: 0.004;
+  --accent: #a9b9d6;
+  --second: #67a3bd;
+  --third: #8fae7c;
+}
+
+/* ---------- Light ---------- */
+
+:root[data-mode='light'] {
+  color-scheme: light;
+
+  --background: oklch(0.977 calc(var(--tint) / 2) var(--hue));
+  --sidebar: oklch(0.948 calc(var(--tint) * 0.7) var(--hue));
+  --card: #fff;
+  --raised: oklch(0.942 calc(var(--tint) * 0.8) var(--hue));
+  --track: oklch(0.925 calc(var(--tint) * 0.8) var(--hue));
+  --line: oklch(0.89 calc(var(--tint) * 0.9) var(--hue));
+  --popover: #fff;
+
+  --text: oklch(0.24 var(--tint) var(--hue));
+  --text-muted: oklch(0.5 var(--tint) var(--hue));
+  --text-faint: oklch(0.67 var(--tint) var(--hue));
+
+  --on-accent: #fff;
+  --accent-hover: color-mix(in oklab, var(--accent) 88%, #000);
+  --shadow: #2a1f1838;
+
+  --second: #2f74c4;
+  --third: #22875c;
+
+  --main-light: color-mix(in oklab, var(--main) 46%, #fff);
+  --main-dark: color-mix(in oklab, var(--main) 64%, #000);
+  --second-lightest: color-mix(in oklab, var(--second) 34%, #fff);
+  --second-light: color-mix(in oklab, var(--second) 64%, #fff);
+  --second-dark: color-mix(in oklab, var(--second) 70%, #000);
+  --second-darkest: color-mix(in oklab, var(--second) 46%, #000);
+}
+
+:root[data-mode='light'][data-theme='claude'] {
+  --background: #faf9f5;
+  --sidebar: #f0eee6;
+  --raised: #f0ede4;
+  --track: #ebe7dc;
+  --line: #e0dccf;
+  --text: #23211d;
+  --text-muted: #69655b;
+  --text-faint: #9a9588;
+
+  --accent: #c0603d;
+}
+
+:root[data-mode='light'][data-theme='ocean'] {
+  --hue: 240;
+  --tint: 0.018;
+  --accent: #1f73ae;
+  --second: #6f58c4;
+  --third: #17806f;
+}
+
+:root[data-mode='light'][data-theme='forest'] {
+  --hue: 150;
+  --tint: 0.016;
+  --accent: #2c7a4b;
+  --second: #2f70b4;
+  --third: #97691a;
+}
+
+:root[data-mode='light'][data-theme='lavender'] {
+  --hue: 295;
+  --tint: 0.018;
+  --accent: #6d52bd;
+  --second: #2c6fbc;
+  --third: #1f8069;
+}
+
+:root[data-mode='light'][data-theme='rose'] {
+  --hue: 5;
+  --tint: 0.014;
+  --accent: #b53d65;
+  --second: #3f6cc0;
+  --third: #21806a;
+}
+
+:root[data-mode='light'][data-theme='graphite'] {
+  --hue: 260;
+  --tint: 0.004;
+  --accent: #46566f;
+  --second: #2f7791;
+  --third: #55773f;
+}
+
+/* ---------- Controls on a picture, dark in every theme ---------- */
+
+.on-picture {
+  color-scheme: dark;
+
+  --background: #14161f;
+  --card: #1c1d24;
+  --raised: #2a2c35;
+  --line: #ffffff2e;
+  --popover: #1c1d26;
+  --text: #fff;
+  --text-muted: #d5d3d0;
+  --text-font: Outfit, system-ui, sans-serif;
+  --heading-font: Outfit, system-ui, sans-serif;
+  --selected: color-mix(in oklab, var(--accent) 34%, #1c1d26);
+  --hover-tint: color-mix(in oklab, var(--accent) 24%, #1c1d26);
+  --shadow: #000a;
+
+  color: var(--text);
+}
