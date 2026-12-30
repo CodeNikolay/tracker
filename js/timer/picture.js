@@ -1,8 +1,19 @@
-/* Draws the still pictures of the timer with the marks of the route and the dot. */
+/*
+ * Shows the 2D pictures of the timer: the picture itself, a canvas with everything that moves in it
+ * (see js/scene2d/) and on top of it the marks of the route with the dot. Until the movements are
+ * loaded, and for people who prefer less motion, the picture stands still.
+ */
 
 /* Every picture covers 2560 x 1500 units around a core of 1920 x 1080 that is always visible. */
 const CORE = { width: 1920, height: 1080 };
 const PICTURE = { left: -320, top: -210, width: 2560, height: 1500 };
+
+/* What is needed to move the picture that is shown. */
+const pictureLife = {
+  view: null, // see js/scene2d/view.js
+};
+
+const prefersStillness = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const picturePath = (scene) => `images/${scene.id}.webp`;
 const previewPath = (scene) => `images/${scene.id}-small.webp`;
@@ -10,6 +21,12 @@ const previewPath = (scene) => `images/${scene.id}-small.webp`;
 function timerPicture() {
   return `
     <svg class="scene" viewBox="0 0 ${CORE.width} ${CORE.height}" aria-hidden="true">
+      <image class="preview" width="${CORE.width}" height="${CORE.height}" />
+      <image class="picture" x="${PICTURE.left}" y="${PICTURE.top}"
+        width="${PICTURE.width}" height="${PICTURE.height}" />
+    </svg>
+    <canvas class="picture-life" aria-hidden="true"></canvas>
+    <svg class="scene way" viewBox="0 0 ${CORE.width} ${CORE.height}" aria-hidden="true">
       <defs>
         <radialGradient id="dot-glow">
           <stop offset="0" stop-color="#fff0a8" />
@@ -18,9 +35,6 @@ function timerPicture() {
           <stop offset="1" stop-color="#ffc62e" stop-opacity="0" />
         </radialGradient>
       </defs>
-      <image class="preview" width="${CORE.width}" height="${CORE.height}" />
-      <image class="picture" x="${PICTURE.left}" y="${PICTURE.top}"
-        width="${PICTURE.width}" height="${PICTURE.height}" />
       <g class="marks"></g>
       <g class="dot">
         <circle class="glow" r="46" fill="url(#dot-glow)" />
@@ -34,6 +48,36 @@ function timerPicture() {
 function showPicture(scene) {
   inTimer('.preview').setAttribute('href', previewPath(scene));
   inTimer('.picture').setAttribute('href', picturePath(scene));
+  showPictureLife(scene);
+}
+
+/** Replaces the still picture by the moving one as soon as everything is loaded. */
+function showPictureLife(scene) {
+  pictureLife.view ??= createPictureView(inTimer('.picture-life'));
+  pictureLife.view.clearPicture();
+  if (scene.model || prefersStillness()) return;
+  loadMovingPicture(scene.id)
+    .then((picture) => {
+      // The user may have chosen another picture in the meantime
+      if (timer.shownSceneId !== scene.id) return;
+      inTimer('.picture').setAttribute('href', picture.backPath);
+      pictureLife.view.setPicture(picture);
+      updateTimer();
+    })
+    .catch(() => {
+      // The still picture stays
+    });
+}
+
+/** Something moves as long as the picture is shown, also during a pause. */
+function playPicture() {
+  const canPlay = !showsModel() && !prefersStillness();
+  pictureLife.view?.setPlaying(canPlay && pictureLife.view.hasPicture());
+}
+
+function removePictureLife() {
+  pictureLife.view?.setPlaying(false);
+  pictureLife.view = null;
 }
 
 /** `position` is the share of the route that the dot has covered, null without a route. */
@@ -49,6 +93,8 @@ function updatePicture(scene, rounds, position) {
   if (!view) return;
   const { left, top, pixelsPerUnit } = view;
 
+  const isHidden = (scene.hidden ?? []).some(([from, to]) => position > from && position < to);
+  inTimer('.dot').classList.toggle('hidden-dot', isHidden);
   const dotScale = Math.max(1, 0.6 / pixelsPerUnit);
   inTimer('.dot').setAttribute(
     'transform',
@@ -100,7 +146,12 @@ function fitPicture(scene, dot) {
   const left = visibleStart(width, CORE.width, xs, dot?.x, PICTURE.left, PICTURE.width);
   const top = visibleStart(height, CORE.height, ys, dot?.y, PICTURE.top, PICTURE.height);
   const viewBox = [left, top, width, height].map((value) => value.toFixed(2)).join(' ');
-  inTimer('.scene').setAttribute('viewBox', viewBox);
+  allInTimer('.scene').forEach((svg) => svg.setAttribute('viewBox', viewBox));
+  pictureLife.view?.setVisiblePart({
+    left: left - PICTURE.left,
+    top: top - PICTURE.top,
+    pixelsPerUnit,
+  });
   return { left, top, pixelsPerUnit };
 }
 

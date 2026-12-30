@@ -10,10 +10,6 @@ const AXIS_ACROSS = [0, 1, 0]; // moving parts look along the x axis
 const AXIS_ALONG = [1, 0, 0];
 const AXIS_UP = [0, 0, 1];
 
-const FULL_TURN = 2 * Math.PI;
-
-const wave = (time, seconds, phase = 0) => Math.sin((time / seconds) * FULL_TURN + phase);
-
 /** Restless movement between about -1 and 1, like fire. */
 const flicker = (time, phase = 0) =>
   0.5 * Math.sin(time * 8.3 + phase) +
@@ -92,6 +88,23 @@ function walkState({ path, speed, rest }, time) {
   return { distance, heading: forward - turnLeft * Math.PI, pace };
 }
 
+/* ---------- Flying ---------- */
+
+const flightAngle = ({ seconds, phase, turn = 1 }, time) =>
+  turn * (time / seconds) * FULL_TURN + phase;
+
+/** Place of a bird on its circle. `alarm` (0 to 1) lets it climb, see startleBirds(). */
+function flightPosition(part, time) {
+  const { center, radii, phase, alarm = 0 } = part;
+  const angle = flightAngle(part, time);
+  const climb = radii[0] * 0.22 * smoothStep(0, 1, alarm);
+  return [
+    center[0] + radii[0] * Math.cos(angle),
+    center[1] + radii[1] * Math.sin(angle),
+    center[2] + radii[0] * 0.05 * Math.sin(2 * angle + phase) + climb,
+  ];
+}
+
 /* ---------- All motions ---------- */
 
 const MOTIONS = {
@@ -108,7 +121,7 @@ const MOTIONS = {
   walk(part, time) {
     const { distance, heading, pace } = walkState(part, time);
     const position = pointOnPath(part.path, distance);
-    const step = wave(time, 0.95);
+    const step = oscillate(time, 0.95);
     position[2] += (part.hop ?? 0.012) * Math.abs(step) * pace;
     if (!part.leg) return placedAt(part, position, heading);
     return placedAt(part, position, heading, legSwing(part, step * pace * 0.55));
@@ -125,24 +138,22 @@ const MOTIONS = {
     ];
     const heading = Math.atan2(2 * radii[1] * Math.cos(2 * angle), radii[0] * Math.cos(angle));
     if (!part.leg) return placedAt(part, position, heading);
-    return placedAt(part, position, heading, legSwing(part, wave(time, 2.6, phase) * 0.42));
+    return placedAt(part, position, heading, legSwing(part, oscillate(time, 2.6, phase) * 0.42));
   },
 
   /** Circles like a bird. Parts with `wing` flap, with short glides in between. */
   fly(part, time) {
-    const { center, radii, seconds, phase, wing = 0, turn = 1 } = part;
-    const angle = turn * (time / seconds) * FULL_TURN + phase;
-    const position = [
-      center[0] + radii[0] * Math.cos(angle),
-      center[1] + radii[1] * Math.sin(angle),
-      center[2] + radii[0] * 0.05 * Math.sin(2 * angle + phase),
-    ];
+    const { radii, phase, wing = 0, turn = 1, alarm = 0 } = part;
+    const angle = flightAngle(part, time);
+    const position = flightPosition(part, time);
     const heading = Math.atan2(
       turn * radii[1] * Math.cos(angle),
       -turn * radii[0] * Math.sin(angle),
     );
-    const glide = smoothStep(-0.2, 0.5, wave(time, 5.5, phase * 5));
-    const flap = 0.12 + glide * 0.6 * wave(time, 0.62, phase * 9);
+    const calmFlapping = smoothStep(-0.2, 0.5, oscillate(time, 5.5, phase * 5));
+    const effort = Math.max(calmFlapping, alarm);
+    const beat = oscillate(time, 0.62, phase * 9) + alarm * 0.5 * oscillate(time, 0.31, phase * 9);
+    const flap = 0.12 + effort * 0.6 * beat;
     const roll = -0.22 * turn + wing * flap;
     return placedAt(
       part,
@@ -169,10 +180,10 @@ const MOTIONS = {
 
   /** Rises and sinks: boats, clouds and small islands. */
   float({ at, height, seconds, phase = 0, tilt = 0, drift = [0, 0] }, time) {
-    const aside = wave(time, seconds * 2.7, phase);
-    const offset = [drift[0] * aside, drift[1] * aside, height * wave(time, seconds, phase)];
+    const aside = oscillate(time, seconds * 2.7, phase);
+    const offset = [drift[0] * aside, drift[1] * aside, height * oscillate(time, seconds, phase)];
     const angle = (tilt * Math.PI) / 180;
-    const roll = rotationMatrix(AXIS_ALONG, angle * wave(time, seconds * 1.3, phase + 1));
+    const roll = rotationMatrix(AXIS_ALONG, angle * oscillate(time, seconds * 1.3, phase + 1));
     return combineMatrices(translationMatrix(offset), matrixAround(at, roll));
   },
 
@@ -184,12 +195,12 @@ const MOTIONS = {
   /** Swings to and fro: a swing, a hammock, a flag, the tail of a cat. */
   sway({ at, axis, degrees, seconds, phase = 0 }, time) {
     const angle = (degrees * Math.PI) / 180;
-    return matrixAround(at, rotationMatrix(axis, angle * wave(time, seconds, phase)));
+    return matrixAround(at, rotationMatrix(axis, angle * oscillate(time, seconds, phase)));
   },
 
   /** The body of a sleeping animal. */
   breathe({ at, amount, seconds }, time) {
-    const breath = (amount * (1 + wave(time, seconds))) / 2;
+    const breath = (amount * (1 + oscillate(time, seconds))) / 2;
     const [width, height] = [1 + breath * 0.4, 1 + breath];
     return matrixAround(at, [width, 0, 0, 0, 0, width, 0, 0, 0, 0, height, 0, 0, 0, 0, 1]);
   },
@@ -219,8 +230,8 @@ const fireBrightness = (fires, time) => fires.map((_, index) => 0.24 * flicker(t
 
 const LAMP_CHANGES = {
   fire: (time, phase) => 1 + 0.28 * flicker(time, phase),
-  twinkle: (time, phase) => 0.62 + 0.38 * wave(time, 2.8, phase),
-  beacon: (time) => 0.75 + 0.35 * wave(time, 5),
+  twinkle: (time, phase) => 0.62 + 0.38 * oscillate(time, 2.8, phase),
+  beacon: (time) => 0.75 + 0.35 * oscillate(time, 5),
 };
 
 /** Brightness of a lamp, 1 for lamps that shine evenly. */

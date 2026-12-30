@@ -1,0 +1,71 @@
+/* What moves in the picture "Castle above the Vineyards", see js/scene2d/. */
+
+registerPicture('vineyard-castle', {
+  fronts: [[0, 304, 2560, 1196], [0, 920, 2560, 580]],
+  sheet: [468, 424],
+  parts: [
+    {
+      kind: 'drift',
+      at: [1220, 330],
+      corner: [-153.6, -90.6],
+      sprite: [0, 297.6, 287.2, 123.2],
+      speed: 8.2,
+    },
+    {
+      kind: 'drift',
+      at: [420, 560],
+      corner: [-172.6, -101.6],
+      sprite: [0, 156.8, 322.4, 137.6],
+      speed: 8.6,
+    },
+    {
+      kind: 'drift',
+      at: [2280, 430],
+      corner: [-192.4, -113.4],
+      sprite: [0, 0, 358.4, 153.6],
+      speed: 9,
+    },
+    {
+      kind: 'animals',
+      animal: 'bird',
+      count: 5,
+      size: 17,
+      colours: ['#4f7f9a'],
+      area: [950, 460, 460, 120],
+      heading: 1,
+      wayOut: 900,
+    },
+    {
+      kind: 'flow',
+      layer: 1,
+      course: [
+        [-60, 1080, 130], [400, 1062, 130], [800, 1080, 130], [1200, 1140, 150], [1600, 1210, 150],
+        [2100, 1210, 120], [2620, 1165, 130],
+      ],
+      count: 60,
+      speed: 46,
+      opacity: 0.7,
+      thickness: 5,
+    },
+    {
+      kind: 'bob',
+      layer: 1,
+      at: [620, 1100],
+      corner: [-48.4, -96.4],
+      sprite: [290.4, 297.6, 96, 115.2],
+      height: 3.2,
+      speed: 7,
+      range: [260, 820],
+    },
+    {
+      kind: 'wave',
+      layer: 1,
+      at: [2067, 791.8],
+      corner: [-0.4, -6.4],
+      sprite: [389.6, 297.6, 23.2, 12.8],
+      height: 1.75,
+      length: 23,
+      seconds: 1.1,
+    },
+  ],
+});

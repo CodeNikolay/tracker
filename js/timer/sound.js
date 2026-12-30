@@ -1,6 +1,6 @@
 /*
- * Sound of the study timer: a background sound while the timer runs and short signals when it
- * starts, when a break begins and when a break ends.
+ * Sound of the study timer: a background sound during a session, also while it is paused, and
+ * short signals when it starts, when a break begins and when a break ends.
  *
  * Browsers slow down the timers of background tabs. The next signal is therefore planned on the
  * clock of the audio system as soon as its time is known.
@@ -56,7 +56,7 @@ function audioContext() {
 }
 
 function wakeSound() {
-  if (!currentSession()?.run || sound.context?.state === 'running') return;
+  if (!currentSession() || sound.context?.state === 'running') return;
   audioContext()?.resume();
 }
 
@@ -197,14 +197,15 @@ function updateSound() {
   const session = currentSession();
   const plan = sessionPlan(session);
   const phase = currentPhase(elapsedTime(session), plan);
-  const isRunning = Boolean(session?.run) && !phase.isFinished;
-  if (!isRunning) {
-    cancelSignal();
+  const hasSession = Boolean(session) && !phase.isFinished;
+  if (!hasSession || !session.run) cancelSignal();
+  if (!hasSession) {
     if (!sound.previewTimeout) stopAmbience();
     return;
   }
   if (sound.context?.state !== 'running') return;
-  planSignal(plan, phase);
+  // The background sound goes on during a pause, only the clock and the signals stop
+  if (session.run) planSignal(plan, phase);
   updateAmbience(wantedAmbience());
 }
 
@@ -220,7 +221,7 @@ function announceStart() {
 function previewAmbience() {
   const PREVIEW_LENGTH = 9000;
   const context = audioContext();
-  if (!context || currentSession()?.run) return;
+  if (!context || currentSession()) return;
   clearTimeout(sound.previewTimeout);
   sound.previewTimeout = setTimeout(() => {
     sound.previewTimeout = null;

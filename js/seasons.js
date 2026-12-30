@@ -49,10 +49,10 @@ const SEASONS = [
   {
     id: 'christmas',
     name: 'Christmas time',
-    effect: 'snow',
+    effect: 'crystals',
     isNow: (date) => isBetween(date, '12-01', '01-06'),
-    dark: ['#17231d', '#ef7466'],
-    light: ['#f5f9f5', '#b3352c'],
+    dark: ['#1e1b1a', '#ef7466'],
+    light: ['#f9f7f7', '#b3352c'],
   },
   {
     id: 'valentine',
@@ -81,7 +81,7 @@ const SEASONS = [
   {
     id: 'winter',
     name: 'Winter',
-    effect: 'frost',
+    effect: 'crystals',
     isNow: (date) => isBetween(date, '12-01', '02-29'),
     dark: ['#17202b', '#8cc8ec'],
     light: ['#f3f8fc', '#2a6f9c'],

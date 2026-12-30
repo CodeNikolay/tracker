@@ -1,0 +1,73 @@
+/* What moves in the picture "Autumn Waterfall", see js/scene2d/. */
+
+registerPicture('pixel-autumn', {
+  grid: 8,
+  fronts: [[0, 216, 2560, 1284]],
+  sheet: [425, 140],
+  parts: [
+    {
+      kind: 'glints',
+      layer: 1,
+      items: [
+        [816, 1344, 40, 8, 0.2, 0], [640, 1344, 96, 8, 0.2, 0], [696, 1392, 72, 8, 0.2, 0],
+        [688, 1232, 96, 8, 0.2, 0], [728, 1216, 40, 8, 0.2, 0],
+      ],
+      colours: ['#ffffff'],
+      shift: 8,
+    },
+    {
+      kind: 'drift',
+      at: [416, 440],
+      corner: [-200, -72],
+      sprite: [0, 0, 400, 72],
+      speed: 6.7,
+    },
+    {
+      kind: 'drift',
+      at: [2088, 328],
+      corner: [-208, -64],
+      sprite: [0, 76, 424, 64],
+      speed: 8.4,
+    },
+    {
+      kind: 'animals',
+      animal: 'bird',
+      count: 4,
+      size: 22,
+      colours: ['#5a4a4a'],
+      area: [1000, 480, 620, 150],
+      wayOut: 900,
+    },
+    {
+      kind: 'waterfall',
+      layer: 1,
+      top: [840, 920, 944],
+      bottom: [840, 928, 1092],
+      colours: ['#ffffff', '#a8d4ea', '#c8e6f4'],
+      mist: 26,
+      count: 26,
+      seconds: 1.3,
+    },
+    {
+      kind: 'smoke',
+      layer: 1,
+      at: [2072, 896],
+      size: 12,
+      colour: '#fff8ea',
+      opacity: 0.8,
+      rise: 12,
+      life: 8,
+      count: 6,
+    },
+    {
+      kind: 'pieces',
+      layer: 1,
+      shape: 'leaves',
+      colours: ['#e8903a', '#b8412f', '#ffc05a'],
+      count: 44,
+      size: [6, 9],
+      speed: 1.6,
+      opacity: 1,
+    },
+  ],
+});

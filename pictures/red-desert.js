@@ -1,0 +1,65 @@
+/* What moves in the picture "Red Desert", see js/scene2d/. */
+
+registerPicture('red-desert', {
+  fronts: [[0, 332, 2560, 1168], [0, 996, 2560, 504]],
+  sheet: [464, 108],
+  parts: [
+    {
+      kind: 'drift',
+      at: [0, 0],
+      corner: [1198.8, 429.6],
+      sprite: [0, 0, 461.6, 33.6],
+      speed: 7,
+    },
+    {
+      kind: 'drift',
+      at: [0, 0],
+      corner: [599.6, 359.6],
+      sprite: [0, 36.8, 340, 33.6],
+      speed: 5,
+    },
+    {
+      kind: 'drift',
+      at: [0, 0],
+      corner: [1899.6, 339.6],
+      sprite: [0, 73.6, 360, 33.6],
+      speed: 8,
+    },
+    {
+      kind: 'animals',
+      animal: 'bird',
+      count: 3,
+      size: 20.4,
+      colours: ['#7a4a3a'],
+      area: [874, 358, 552, 144],
+      heading: -1,
+      wayOut: 900,
+    },
+    {
+      kind: 'fire',
+      layer: 1,
+      at: [1050, 1285.9],
+      size: 36.4,
+    },
+    {
+      kind: 'wave',
+      layer: 1,
+      at: [1794.98, 803.98],
+      corner: [-0.58, -5.58],
+      sprite: [363.2, 73.6, 19.2, 11.2],
+      height: 1.47,
+      length: 19.32,
+      seconds: 1.1,
+    },
+    {
+      kind: 'pieces',
+      layer: 2,
+      shape: 'dust',
+      colours: ['#ffe2b4'],
+      count: 30,
+      size: [1.6, 3.4],
+      speed: 2.4,
+      opacity: 0.7,
+    },
+  ],
+});

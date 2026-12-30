@@ -134,6 +134,7 @@ function resetTimer() {
   timer.element = null;
   timer.shownSceneId = '';
   removeModelScene();
+  removePictureLife();
 }
 
 /** Puts the timer into the page after a new render. */
@@ -158,7 +159,8 @@ function updateTimer() {
   const position = hasRoute(scene) ? routePosition(scene, phase, plan.rounds) : null;
   updatePicture(scene, plan.rounds, position);
   updateModelScene(scene, plan.rounds, position);
-  playModelScene(Boolean(session?.run) && !phase.isFinished);
+  playPicture();
+  playModelScene();
   updateTexts({ scene, session, plan, phase, elapsed });
   updateControls({ session, plan, phase });
 }

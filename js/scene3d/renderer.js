@@ -108,9 +108,9 @@ function createRenderer(canvas) {
 
   /**
    * `spots` is a list of { at, radius (pixels) or size (units), color, opacity, softness },
-   * `time` the seconds that the scene has been playing.
+   * `time` the seconds that the scene has been playing and `air` comes from createSceneAir().
    */
-  function draw(camera, spots, time) {
+  function draw({ camera, spots, time, air }) {
     if (!model) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -141,7 +141,7 @@ function createRenderer(canvas) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    drawParticles({ gl, ...particleProgram, seeds: particleSeeds, model, camera, time });
+    drawParticles({ gl, ...particleProgram, seeds: particleSeeds, model, camera, time, air });
     drawSpots(camera, spots);
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
@@ -191,9 +191,9 @@ function sunMatrixFor(model) {
 function numberParts(model) {
   let firstFace = model.stillFaces;
   return (model.parts ?? []).map((part) => {
-    const numbered = { ...part, firstFace };
+    part.firstFace = firstFace;
     firstFace += part.faces;
-    return numbered;
+    return part;
   });
 }
 

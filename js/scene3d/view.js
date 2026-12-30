@@ -23,6 +23,7 @@ function createSceneView({ canvas, backdrop, onDraw }) {
   const renderer = createRenderer(canvas);
   if (!renderer) return null;
 
+  const air = createSceneAir(canvas);
   const view = { yaw: 0, pitch: 30, zoom: 1 };
   const speed = { yaw: 0, pitch: 0 };
   // Part of the canvas that is not covered by the panel, in CSS pixels
@@ -149,7 +150,7 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       canvas.height = height;
     }
     updateCamera();
-    renderer.draw(camera, spots(), playedSeconds);
+    renderer.draw({ camera, spots: spots(), time: playedSeconds, air });
     onDraw?.();
   }
 
@@ -170,8 +171,31 @@ function createSceneView({ canvas, backdrop, onDraw }) {
     const elapsed = now - lastFrameTime;
     if (elapsed < 1000 / FRAMES_PER_SECOND - 4) return;
     lastFrameTime = now;
-    playedSeconds += Math.min(elapsed, 100) / 1000;
-    if (!isFrameRequested && isVisible()) draw();
+    const step = Math.min(elapsed, 100) / 1000;
+    playedSeconds += step;
+    if (!model || !isVisible()) return;
+    moveAir(step);
+    if (!isFrameRequested) draw();
+  }
+
+  function moveAir(elapsed) {
+    air.step(playedSeconds, elapsed);
+    if (!camera) return;
+    startleBirds(model.parts ?? [], {
+      time: playedSeconds,
+      elapsed,
+      toCanvas: projectPoint,
+      canvas,
+    });
+  }
+
+  /** Position of a point in CSS pixels. */
+  function projectPoint(point) {
+    const [x, y, , w] = transformPoint(camera.matrix, point);
+    return {
+      x: ((x / w + 1) / 2) * canvas.clientWidth,
+      y: ((1 - y / w) / 2) * canvas.clientHeight,
+    };
   }
 
   function isVisible() {
@@ -311,13 +335,6 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       if (hasChanged) requestDraw();
     },
 
-    /** Position of a point in CSS pixels. */
-    project(point) {
-      const [x, y, , w] = transformPoint(camera.matrix, point);
-      return {
-        x: ((x / w + 1) / 2) * canvas.clientWidth,
-        y: ((1 - y / w) / 2) * canvas.clientHeight,
-      };
-    },
+    project: projectPoint,
   };
 }

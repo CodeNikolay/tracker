@@ -112,10 +112,9 @@ function updateModelScene(scene, rounds, position) {
   view.draw();
 }
 
-/** The small movements in the scene run together with the session. */
-function playModelScene(isPlaying) {
-  const { matches: prefersStillness } = matchMedia('(prefers-reduced-motion: reduce)');
-  modelDisplay.view?.setPlaying(isPlaying && showsModel() && !prefersStillness);
+/** The small movements in the scene go on as long as it is shown, also during a pause. */
+function playModelScene() {
+  modelDisplay.view?.setPlaying(showsModel() && !prefersStillness());
 }
 
 /** Margins in which the object would be covered by the panel. */
