@@ -105,6 +105,80 @@
   --third: #8fae7c;
 }
 
+/* Seasonal themes, see js/seasons.js */
+
+:root[data-mode='dark'][data-theme='new-year'] {
+  --hue: 280;
+  --tint: 0.028;
+  --accent: #e6bf5c;
+  --second: #8b93ea;
+  --third: #4bab96;
+}
+
+:root[data-mode='dark'][data-theme='christmas'] {
+  --hue: 155;
+  --tint: 0.02;
+  --accent: #ef7466;
+  --second: #d3ab4c;
+  --third: #55b285;
+}
+
+:root[data-mode='dark'][data-theme='valentine'] {
+  --hue: 10;
+  --tint: 0.02;
+  --accent: #f2798f;
+  --second: #a48be4;
+  --third: #45a98f;
+}
+
+:root[data-mode='dark'][data-theme='easter'] {
+  --hue: 125;
+  --tint: 0.016;
+  --accent: #e8c658;
+  --second: #8fa6ee;
+  --third: #5cb583;
+}
+
+:root[data-mode='dark'][data-theme='halloween'] {
+  --hue: 305;
+  --tint: 0.026;
+  --accent: #f79238;
+  --second: #a184ea;
+  --third: #6fae55;
+}
+
+:root[data-mode='dark'][data-theme='winter'] {
+  --hue: 245;
+  --tint: 0.024;
+  --accent: #8cc8ec;
+  --second: #8f94ea;
+  --third: #4cae9e;
+}
+
+:root[data-mode='dark'][data-theme='spring'] {
+  --hue: 125;
+  --tint: 0.012;
+  --accent: #f09ab6;
+  --second: #6ba0e2;
+  --third: #6fb35c;
+}
+
+:root[data-mode='dark'][data-theme='summer'] {
+  --hue: 220;
+  --tint: 0.022;
+  --accent: #f6bd4a;
+  --second: #4ea3dc;
+  --third: #43ae8c;
+}
+
+:root[data-mode='dark'][data-theme='autumn'] {
+  --hue: 55;
+  --tint: 0.022;
+  --accent: #ea8f45;
+  --second: #6f9ad0;
+  --third: #93a64a;
+}
+
 /* ---------- Light ---------- */
 
 :root[data-mode='light'] {
@@ -188,6 +262,80 @@
   --accent: #46566f;
   --second: #2f7791;
   --third: #55773f;
+}
+
+/* Seasonal themes */
+
+:root[data-mode='light'][data-theme='new-year'] {
+  --hue: 280;
+  --tint: 0.012;
+  --accent: #8a6414;
+  --second: #4f56b8;
+  --third: #1f7d6b;
+}
+
+:root[data-mode='light'][data-theme='christmas'] {
+  --hue: 150;
+  --tint: 0.014;
+  --accent: #b3352c;
+  --second: #86650f;
+  --third: #257a50;
+}
+
+:root[data-mode='light'][data-theme='valentine'] {
+  --hue: 12;
+  --tint: 0.014;
+  --accent: #b8324e;
+  --second: #6f55bf;
+  --third: #1f8069;
+}
+
+:root[data-mode='light'][data-theme='easter'] {
+  --hue: 115;
+  --tint: 0.02;
+  --accent: #7a6512;
+  --second: #4a62ba;
+  --third: #257d4d;
+}
+
+:root[data-mode='light'][data-theme='halloween'] {
+  --hue: 310;
+  --tint: 0.014;
+  --accent: #b2540a;
+  --second: #6a4bb4;
+  --third: #4c7526;
+}
+
+:root[data-mode='light'][data-theme='winter'] {
+  --hue: 240;
+  --tint: 0.018;
+  --accent: #2a6f9c;
+  --second: #5a5cc0;
+  --third: #1c7c6e;
+}
+
+:root[data-mode='light'][data-theme='spring'] {
+  --hue: 125;
+  --tint: 0.014;
+  --accent: #ad3f68;
+  --second: #2f70ba;
+  --third: #3f7a2c;
+}
+
+:root[data-mode='light'][data-theme='summer'] {
+  --hue: 85;
+  --tint: 0.016;
+  --accent: #8f5f08;
+  --second: #1f72ac;
+  --third: #1d7d62;
+}
+
+:root[data-mode='light'][data-theme='autumn'] {
+  --hue: 65;
+  --tint: 0.018;
+  --accent: #a8511a;
+  --second: #356fae;
+  --third: #5f7216;
 }
 
 /* ---------- Controls on a picture, dark in every theme ---------- */

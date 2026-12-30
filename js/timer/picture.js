@@ -36,8 +36,14 @@ function showPicture(scene) {
   inTimer('.picture').setAttribute('href', picturePath(scene));
 }
 
-/** `position` is the share of the route that the dot has covered. */
+/** `position` is the share of the route that the dot has covered, null without a route. */
 function updatePicture(scene, rounds, position) {
+  if (!hasRoute(scene)) {
+    fitPicture(scene);
+    drawMarks(scene, [], 1);
+    placeLabels(scene, []);
+    return;
+  }
   const [x, y] = pointOnRoute(scene.route, position);
   const view = fitPicture(scene, { x, y });
   if (!view) return;
@@ -66,7 +72,7 @@ function updatePicture(scene, rounds, position) {
 /**
  * Chooses the visible part of the picture so that it fills the window without bars. Normally the
  * whole core is visible. Only extreme shapes such as an upright phone show less; the view then
- * follows the dot.
+ * follows the dot, or shows the middle in scenes without a route.
  */
 function fitPicture(scene, dot) {
   const { clientWidth, clientHeight } = timer.element;
@@ -79,7 +85,7 @@ function fitPicture(scene, dot) {
   function visibleStart(visibleSize, coreSize, coordinates, current, pictureStart, pictureSize) {
     const [first, last] = [Math.min(...coordinates), Math.max(...coordinates)];
     let centre = coreSize / 2;
-    if (visibleSize < coreSize * 0.97) {
+    if (visibleSize < coreSize * 0.97 && hasRoute(scene)) {
       const routeFits = last - first + 160 < visibleSize;
       centre = routeFits ? (first + last) / 2 : current;
     }
@@ -89,10 +95,10 @@ function fitPicture(scene, dot) {
 
   const width = clientWidth / pixelsPerUnit;
   const height = clientHeight / pixelsPerUnit;
-  const xs = scene.route.map(([x]) => x);
-  const ys = scene.route.map(([, y]) => y);
-  const left = visibleStart(width, CORE.width, xs, dot.x, PICTURE.left, PICTURE.width);
-  const top = visibleStart(height, CORE.height, ys, dot.y, PICTURE.top, PICTURE.height);
+  const xs = (scene.route ?? []).map(([x]) => x);
+  const ys = (scene.route ?? []).map(([, y]) => y);
+  const left = visibleStart(width, CORE.width, xs, dot?.x, PICTURE.left, PICTURE.width);
+  const top = visibleStart(height, CORE.height, ys, dot?.y, PICTURE.top, PICTURE.height);
   const viewBox = [left, top, width, height].map((value) => value.toFixed(2)).join(' ');
   inTimer('.scene').setAttribute('viewBox', viewBox);
   return { left, top, pixelsPerUnit };

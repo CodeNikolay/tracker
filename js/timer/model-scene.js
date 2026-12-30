@@ -16,7 +16,7 @@ const MAX_CONTEXT_LOSSES = 3;
 const modelDisplay = {
   view: null, // see js/scene3d/view.js
   scene: null, // the scene whose model is shown
-  route: null, // route of the model in three dimensions
+  route: null, // route of the model in three dimensions, if it has one
   places: [], // stops as { name, point }
   sizeKey: '', // changes when the scene has to be drawn at once
   contextLosses: 0,
@@ -75,7 +75,7 @@ function showModel(scene) {
       const view = modelView();
       if (!view) return;
       modelDisplay.scene = scene;
-      modelDisplay.route = model.route;
+      modelDisplay.route = model.route ?? null;
       timer.element.classList.add('shows-model');
       view.setModel(model);
       updateTimer();
@@ -95,12 +95,13 @@ function removeModelScene() {
 function updateModelScene(scene, rounds, position) {
   if (!showsModel()) return;
   const { view, route } = modelDisplay;
-  modelDisplay.places = routeStops(scene, rounds).map((stop) => ({
+  const stops = route ? routeStops(scene, rounds) : [];
+  modelDisplay.places = stops.map((stop) => ({
     name: stop.name,
     point: pointOnRoute(route, stop.at),
   }));
   view.setMarks(modelDisplay.places.map((place) => place.point));
-  view.setDot(pointOnRoute(route, position));
+  view.setDot(route ? pointOnRoute(route, position) : null);
   view.setFreeArea(freeArea());
 
   // A new size is drawn at once, otherwise the old image would be stretched for a moment
@@ -109,6 +110,12 @@ function updateModelScene(scene, rounds, position) {
   if (modelDisplay.sizeKey === sizeKey) return;
   modelDisplay.sizeKey = sizeKey;
   view.draw();
+}
+
+/** The small movements in the scene run together with the session. */
+function playModelScene(isPlaying) {
+  const { matches: prefersStillness } = matchMedia('(prefers-reduced-motion: reduce)');
+  modelDisplay.view?.setPlaying(isPlaying && showsModel() && !prefersStillness);
 }
 
 /** Margins in which the object would be covered by the panel. */

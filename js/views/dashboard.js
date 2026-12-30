@@ -18,10 +18,13 @@ function todayCard(day, goals) {
   const totals = nutrientTotals(day);
   const calorieGoal = goals.nutrients[CALORIES];
   const remaining = calorieGoal - totals[CALORIES];
-  const goalText = t(remaining >= 0 ? 'of {goal} kcal, {rest} left' : 'of {goal} kcal, {rest} over', {
-    goal: formatNumber(calorieGoal),
-    rest: formatNumber(Math.abs(remaining)),
-  });
+  const goalText = t(
+    remaining >= 0 ? 'of {goal} kcal, {rest} left' : 'of {goal} kcal, {rest} over',
+    {
+      goal: formatNumber(calorieGoal),
+      rest: formatNumber(Math.abs(remaining)),
+    },
+  );
   const meters = [PROTEIN, CARBOHYDRATES, FAT, FIBRE].map((index) =>
     nutrientMeter(index, totals, goals),
   );
@@ -64,6 +67,15 @@ function habitsCard(day, goals) {
     </section>`;
 }
 
+/** While a session runs, its scene stands next to the habits at the top of the page. */
+function habitsAndSession(day, goals) {
+  return `
+    <div class="wide-columns dashboard-session">
+      ${habitsCard(day, goals)}
+      <div id="timer-slot"></div>
+    </div>`;
+}
+
 function chartMenu(hiddenIds) {
   const chips = CHARTS.map(
     ({ id, name }) => `
@@ -102,11 +114,12 @@ function dashboardView() {
   const hiddenIds = settings().hide || [];
   return `
     ${pageHeader(formatDate(state.date, LONG_DATE))}
+    ${currentSession() ? habitsAndSession(day, goals) : ''}
     <div class="wide-columns">
       ${todayCard(day, goals)}
       ${calendar(goals)}
     </div>
-    ${habitsCard(day, goals)}
+    ${currentSession() ? '' : habitsCard(day, goals)}
     <div class="row spread">
       <h2>${t('History')}</h2>
       <div class="row">

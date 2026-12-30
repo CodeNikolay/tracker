@@ -1,6 +1,6 @@
 /*
- * A 3D scene that can be turned: camera, dragging with inertia and drawing when something has
- * changed. Used by the study timer.
+ * A 3D scene that can be turned: camera, dragging with inertia and drawing. While the scene plays
+ * it is drawn all the time, otherwise only when something has changed. Used by the study timer.
  */
 
 const PITCH_LIMITS = [6, 64]; // degrees above the horizon
@@ -8,6 +8,7 @@ const ZOOM_LIMITS = [0.7, 2.6];
 const DEGREES_PER_PIXEL = 0.32;
 const INERTIA = 0.93; // speed that is left after one frame
 const MAX_PIXEL_RATIO = 2;
+const FRAMES_PER_SECOND = 30; // while the scene plays
 
 const LIGHT_COLOURS = {
   dot: [1, 0.86, 0.32],
@@ -32,6 +33,9 @@ function createSceneView({ canvas, backdrop, onDraw }) {
   let camera = null;
   let isDragging = false;
   let isFrameRequested = false;
+  let isPlaying = false;
+  let playedSeconds = 0;
+  let lastFrameTime = 0;
 
   /* ---------- Camera ---------- */
 
@@ -89,11 +93,11 @@ function createSceneView({ canvas, backdrop, onDraw }) {
   function spots() {
     const pixelRatio = canvas.width / canvas.clientWidth;
     const scale = pixelRatio * clamp(canvas.clientHeight / 700, 0.6, 1.25);
-    const lamps = model.glows.map(({ at, size, color }) => ({
-      at,
-      size,
-      color,
-      opacity: model.lampStrength ?? 0.4,
+    const lamps = model.glows.map((lamp) => ({
+      at: lamp.at,
+      size: lamp.size,
+      color: lamp.color,
+      opacity: (model.lampStrength ?? 0.4) * lampBrightness(lamp, playedSeconds),
       softness: 1,
       lift: 0.002,
     }));
@@ -145,8 +149,7 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       canvas.height = height;
     }
     updateCamera();
-    renderer.draw(camera, spots());
-    moveBackdrop(backdrop, view.yaw, view.pitch);
+    renderer.draw(camera, spots(), playedSeconds);
     onDraw?.();
   }
 
@@ -158,6 +161,22 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       continueTurning();
       draw();
     });
+  }
+
+  /** Draws the moving parts as long as the scene plays and can be seen. */
+  function playNextFrame(now) {
+    if (!isPlaying) return;
+    requestAnimationFrame(playNextFrame);
+    const elapsed = now - lastFrameTime;
+    if (elapsed < 1000 / FRAMES_PER_SECOND - 4) return;
+    lastFrameTime = now;
+    playedSeconds += Math.min(elapsed, 100) / 1000;
+    if (!isFrameRequested && isVisible()) draw();
+  }
+
+  function isVisible() {
+    const { top, bottom, height } = canvas.getBoundingClientRect();
+    return height > 0 && bottom > 0 && top < innerHeight;
   }
 
   function continueTurning() {
@@ -264,14 +283,24 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       model = null;
     },
 
+    /** Starts or stops the small movements in the scene. They go on where they stopped. */
+    setPlaying(shouldPlay) {
+      if (shouldPlay === isPlaying) return;
+      isPlaying = shouldPlay;
+      if (!isPlaying) return;
+      lastFrameTime = performance.now();
+      requestAnimationFrame(playNextFrame);
+    },
+
     hasModel: () => Boolean(model),
 
     setMarks(nextMarks) {
       marks = nextMarks;
     },
 
+    /** `position` is null in scenes without a route. */
     setDot(position) {
-      const hasMoved = position.join() !== dotPosition?.join();
+      const hasMoved = position?.join() !== dotPosition?.join();
       dotPosition = position;
       if (hasMoved) requestDraw();
     },

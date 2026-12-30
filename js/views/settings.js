@@ -20,17 +20,61 @@ function segmentedChoice(action, options, selected, label) {
 
 /* ---------- Appearance ---------- */
 
-function themeChoice(theme) {
+/** A button for a theme or a season with its colours in dark and light. */
+function themeChoice(theme, { action, isChosen, name = t(theme.name) }) {
   const [darkCard, darkAccent] = theme.dark;
   const [lightCard, lightAccent] = theme.light;
   return `
-    <button class="choice" data-action="setTheme" data-value="${theme.id}"
-      aria-pressed="${theme.id === currentTheme().id}">
+    <button class="choice" data-action="${action}" data-value="${theme.id}"
+      aria-pressed="${isChosen}">
       <span class="theme-sample" style="--sample-dark: ${darkCard}; --sample-light: ${lightCard}">
         <i style="background: ${darkAccent}"></i><i style="background: ${lightAccent}"></i>
       </span>
-      <span>${t(theme.name)}</span>
+      <span>${name}</span>
     </button>`;
+}
+
+function themeChoices() {
+  const isSeasonal = Boolean(currentSeason());
+  return THEMES.map((theme) =>
+    themeChoice(theme, {
+      action: 'setTheme',
+      isChosen: !isSeasonal && theme.id === chosenTheme().id,
+    }),
+  ).join('');
+}
+
+function switchButton(action, isOn, label) {
+  return `
+    <button class="switch" role="switch" data-action="${action}" aria-checked="${isOn}">
+      <i></i>${label}
+    </button>`;
+}
+
+function seasonSetting() {
+  const { season: choice, seasonEffects } = preferences;
+  const isOn = choice !== 'off';
+  const today = seasonOfDate(new Date());
+  const byDate = themeChoice(
+    { ...today, id: 'auto' },
+    {
+      action: 'setSeason',
+      isChosen: choice === 'auto',
+      name: t('By date: {season}', { season: t(today.name) }),
+    },
+  );
+  const seasons = SEASONS.map((season) =>
+    themeChoice(season, { action: 'setSeason', isChosen: season.id === choice }),
+  );
+  return `
+    <div class="setting">
+      <h3>${t('Seasonal themes')}</h3>
+      <div class="row">
+        ${switchButton('toggleSeason', isOn, t('Colours of the season'))}
+        ${isOn ? switchButton('toggleSeasonEffects', seasonEffects, t('Effects such as falling snow')) : ''}
+      </div>
+      ${isOn ? `<div class="choices">${byDate}${seasons.join('')}</div>` : ''}
+    </div>`;
 }
 
 function fontChoice(font) {
@@ -74,8 +118,9 @@ function appearanceCard() {
       </div>
       <div class="setting">
         <h3>${t('Theme')}</h3>
-        <div class="choices">${THEMES.map(themeChoice).join('')}</div>
+        <div class="choices">${themeChoices()}</div>
       </div>
+      ${seasonSetting()}
       <div class="setting">
         <h3>${t('Accent colour')}</h3>
         ${accentChoice()}

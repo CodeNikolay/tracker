@@ -1,6 +1,6 @@
 /*
- * Draws a model with WebGL 2: first the shadows of the sun into a texture, then the surfaces and
- * on top lamps, stations and the walking dot.
+ * Draws a model with WebGL 2: first the shadows of the sun into a texture, then the surfaces with
+ * all moving parts and on top particles, lamps, stations and the walking dot.
  */
 
 const FIELD_OF_VIEW = (20 * Math.PI) / 180;
@@ -41,12 +41,15 @@ function createRenderer(canvas) {
   const shadowProgram = compileProgram(gl, SHADOW_VERTEX_SHADER, SHADOW_FRAGMENT_SHADER);
   const surfaceProgram = compileProgram(gl, SURFACE_VERTEX_SHADER, SURFACE_FRAGMENT_SHADER);
   const spotProgram = compileProgram(gl, SPOT_VERTEX_SHADER, SPOT_FRAGMENT_SHADER);
+  const particleProgram = compileProgram(gl, PARTICLE_VERTEX_SHADER, PARTICLE_FRAGMENT_SHADER);
+  const particleSeeds = createParticleSeeds(gl);
   const shadowMapSize = Math.min(SHADOW_MAP_SIZE, gl.getParameter(gl.MAX_TEXTURE_SIZE));
   const shadowMap = createShadowMap(gl, shadowMapSize);
   const spotCorners = createSpotCorners(gl);
 
   let model = null;
-  let surfaces = null; // { vertexArray, buffers, indexCount }
+  let surfaces = null; // { vertexArray, buffers }
+  let parts = []; // moving parts of the model with the number of their first face
   let sunMatrix = null;
 
   function setModel(nextModel) {
@@ -56,6 +59,7 @@ function createRenderer(canvas) {
     }
     model = nextModel;
     surfaces = createSurfaces(gl, model);
+    parts = numberParts(model);
     sunMatrix = sunMatrixFor(model);
     drawShadowMap();
   }
@@ -67,17 +71,46 @@ function createRenderer(canvas) {
     gl.enable(gl.DEPTH_TEST);
     gl.useProgram(shadowProgram.program);
     gl.uniformMatrix4fv(shadowProgram.uniforms.sunMatrix, false, sunMatrix);
-    drawSurfaces();
+    gl.bindVertexArray(surfaces.vertexArray);
+    drawFaces(0, model.stillFaces);
+    for (const part of parts.filter(throwsShadow)) drawFaces(part.firstFace, part.faces);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  function drawSurfaces() {
-    gl.bindVertexArray(surfaces.vertexArray);
-    gl.drawElements(gl.TRIANGLES, surfaces.indexCount, gl.UNSIGNED_INT, 0);
+  function drawFaces(first, count) {
+    const INDICES = 6; // per face
+    const BYTES = 4; // per index
+    gl.drawElements(gl.TRIANGLES, count * INDICES, gl.UNSIGNED_INT, first * INDICES * BYTES);
   }
 
-  /** `spots` is a list of { at, radius (pixels) or size (units), color, opacity, softness }. */
-  function draw(camera, spots) {
+  /** Everything that stands still, then each moving part where it is at the moment. */
+  function drawSurfaces(uniforms, time) {
+    gl.bindVertexArray(surfaces.vertexArray);
+    gl.uniformMatrix4fv(uniforms.partMatrix, false, IDENTITY_MATRIX);
+    gl.uniform1i(uniforms.hasOwnShadow, 1);
+    drawFaces(0, model.stillFaces);
+    for (const part of parts) {
+      gl.uniformMatrix4fv(uniforms.partMatrix, false, partMatrix(part, time));
+      gl.uniform1i(uniforms.hasOwnShadow, throwsShadow(part) ? 1 : 0);
+      drawFaces(part.firstFace, part.faces);
+    }
+  }
+
+  function setFires(uniforms, time) {
+    const fires = (model.fires ?? []).slice(0, MOST_FIRES);
+    const places = new Float32Array(MOST_FIRES * 4);
+    const brightness = new Float32Array(MOST_FIRES);
+    fires.forEach(({ at, reach }, index) => places.set([...at, reach], index * 4));
+    brightness.set(fireBrightness(fires, time));
+    gl.uniform4fv(uniforms['fires[0]'], places);
+    gl.uniform1fv(uniforms['fireBrightness[0]'], brightness);
+  }
+
+  /**
+   * `spots` is a list of { at, radius (pixels) or size (units), color, opacity, softness },
+   * `time` the seconds that the scene has been playing.
+   */
+  function draw(camera, spots, time) {
     if (!model) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -101,21 +134,27 @@ function createRenderer(canvas) {
     gl.uniform3fv(uniforms.cameraPosition, camera.position);
     gl.uniform1f(uniforms.lightRange, model.lightRange);
     gl.uniform1f(uniforms.unit, model.radius / 72);
-    drawSurfaces();
+    gl.uniform1f(uniforms.time, time);
+    setFires(uniforms, time);
+    drawSurfaces(uniforms, time);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    drawParticles({ gl, ...particleProgram, seeds: particleSeeds, model, camera, time });
     drawSpots(camera, spots);
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(true);
   }
 
   function drawSpots(camera, spots) {
     const { program, uniforms } = spotProgram;
     gl.useProgram(program);
     gl.bindVertexArray(spotCorners);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
     gl.uniformMatrix4fv(uniforms.viewMatrix, false, camera.matrix);
 
     for (const spot of spots) {
-      const radius = spot.radius ?? (spot.size * camera.pixelsPerUnit);
+      const radius = spot.radius ?? spot.size * camera.pixelsPerUnit;
       gl.uniform3fv(uniforms.center, spot.at);
       gl.uniform2f(uniforms.size, (2 * radius) / canvas.width, (2 * radius) / canvas.height);
       gl.uniform1f(uniforms.towardsCamera, spot.lift ?? 0.0005);
@@ -132,8 +171,6 @@ function createRenderer(canvas) {
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     }
-    gl.depthFunc(gl.LESS);
-    gl.depthMask(true);
   }
 
   return { setModel, draw };
@@ -149,6 +186,15 @@ function sunMatrixFor(model) {
   const eye = center.map((value, axis) => value + sun.direction[axis] * distance);
   const projection = orthographicMatrix(shadowRadius(model), radius, radius * 5);
   return multiplyMatrices(projection, lookAtMatrix(eye, center));
+}
+
+function numberParts(model) {
+  let firstFace = model.stillFaces;
+  return (model.parts ?? []).map((part) => {
+    const numbered = { ...part, firstFace };
+    firstFace += part.faces;
+    return numbered;
+  });
 }
 
 function createSurfaces(gl, model) {
@@ -175,7 +221,7 @@ function createSurfaces(gl, model) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW);
   gl.bindVertexArray(null);
-  return { vertexArray, buffers: [vertexBuffer, indexBuffer], indexCount: model.indices.length };
+  return { vertexArray, buffers: [vertexBuffer, indexBuffer] };
 }
 
 function createSpotCorners(gl) {

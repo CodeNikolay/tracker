@@ -3,9 +3,13 @@
  *
  * Positions on the route are fractions of its length, from 0 (start) to 1 (summit). The stations
  * are real places in the picture, so the sections between them differ in length.
+ *
+ * Scenes in which nobody travels anywhere, such as the reading room, have no route.
  */
 
 const currentScene = () => SCENES.find((scene) => scene.id === settings().scene) || SCENES[0];
+
+const hasRoute = (scene) => Boolean(scene.route);
 
 /** A point on a route of points with two or three coordinates. */
 function pointOnRoute(route, position) {

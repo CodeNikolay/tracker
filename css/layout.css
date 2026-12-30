@@ -5,6 +5,7 @@
 :root {
   --sidebar-width: 232px;
   --sidebar-motion: 0.22s cubic-bezier(0.32, 0.72, 0.24, 1);
+  --scrollbar-space: 16px;
 }
 
 #sidebar {
@@ -18,7 +19,9 @@
   background: var(--sidebar);
   font-family: var(--heading-font);
   font-size: 15px;
-  transition: margin-left var(--sidebar-motion), transform var(--sidebar-motion),
+  transition:
+    margin-left var(--sidebar-motion),
+    transform var(--sidebar-motion),
     visibility 0s;
 }
 
@@ -85,7 +88,9 @@
 /* The sidebar slides out and is hidden afterwards, so that nothing in it can get the focus */
 .sidebar-closed #sidebar {
   margin-left: calc(-1 * var(--sidebar-width));
-  transition: margin-left var(--sidebar-motion), transform var(--sidebar-motion),
+  transition:
+    margin-left var(--sidebar-motion),
+    transform var(--sidebar-motion),
     visibility 0s 0.22s;
   visibility: hidden;
 }
@@ -105,18 +110,28 @@ main {
   scrollbar-gutter: stable;
 }
 
+/*
+ * The page is as wide as the space next to the open sidebar, also while the sidebar is closed.
+ * Nothing in it changes its size or its height that way: opening and closing the sidebar only
+ * moves the page to the right and to the left.
+ */
 #content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 22px;
-  max-width: 1180px;
+  width: min(1180px, 100vw - var(--sidebar-width) - var(--scrollbar-space));
   margin: auto;
   padding: 26px clamp(16px, 3.2vw, 44px) 70px;
-  transition: padding-top var(--sidebar-motion);
 }
 
-.sidebar-closed #content {
-  padding-top: 64px;
+/* Snow, leaves and so on of the seasonal themes. Clicks go through it. */
+.season-effect {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* ---------- Arrangement ---------- */
@@ -233,6 +248,12 @@ main {
   .sidebar-closed #sidebar {
     margin-left: 0;
     transform: translateX(-100%);
+  }
+
+  /* The sidebar lies on top of the page here, which leaves room for the button to open it */
+  #content {
+    width: auto;
+    padding-top: 64px;
   }
 
   #sidebar-veil {

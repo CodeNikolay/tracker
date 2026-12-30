@@ -186,9 +186,7 @@ const nutritionActions = {
       const entry = { id: createId(), n: food.n, g: grams, m: meal, v: food.v };
       day.foods = [...(day.foods || []), entry];
     });
-    showToast(
-      t('{food} added to {meal}.', { food: t(food.n), meal: inSentence(MEALS[meal]) }),
-    );
+    showToast(t('{food} added to {meal}.', { food: t(food.n), meal: inSentence(MEALS[meal]) }));
     find('#food-search')?.focus({ preventScroll: true });
   },
 
@@ -560,6 +558,22 @@ const settingsActions = {
 
   setTheme(theme) {
     setPreference('theme', theme);
+    setPreference('season', 'off');
+    render();
+  },
+
+  setSeason(season) {
+    setPreference('season', season);
+    render();
+  },
+
+  toggleSeason() {
+    setPreference('season', preferences.season === 'off' ? 'auto' : 'off');
+    render();
+  },
+
+  toggleSeasonEffects() {
+    setPreference('seasonEffects', !preferences.seasonEffects);
     render();
   },
 

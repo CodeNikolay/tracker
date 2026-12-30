@@ -5,6 +5,8 @@
  * The geometry consists of four-sided faces. A triangle repeats its last corner. Each corner has
  * a colour and the light that reaches it from the sky, from lamps and from surrounding surfaces.
  * This light was calculated in advance. Only the light of the sun is added while drawing.
+ *
+ * The faces of the moving parts stand at the end, in the order of `parts`, see life.js.
  */
 
 const CORNERS = 4;
@@ -17,6 +19,7 @@ const FACE_KINDS = {
   wallRight: 4,
   wallFront: 5,
   wallBack: 6,
+  waterfall: 7,
 };
 
 /** Bytes per corner: position 12, normal and corner number 4, colour and glow 4, light and kind 4. */
@@ -132,7 +135,12 @@ async function decodeModel(model) {
   }
 
   const { data, ...properties } = model;
-  return { ...properties, vertices, indices: faceIndices(faces) };
+  return {
+    ...properties,
+    vertices,
+    indices: faceIndices(faces),
+    stillFaces: faces - sum((model.parts ?? []).map((part) => part.faces)),
+  };
 }
 
 /** Two triangles per face. */

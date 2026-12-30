@@ -9,6 +9,8 @@ const PREFERENCES_KEY = 'my-tracker-preferences';
 const DEFAULT_PREFERENCES = {
   mode: 'system', // system, light or dark
   theme: 'claude',
+  season: 'auto', // seasonal theme: auto (by date), the id of a season or off
+  seasonEffects: true, // falling snow, leaves and so on
   accent: '', // own accent colour, empty for the colour of the theme
   font: 'classic',
   language: '', // en or de, empty for the language of the browser
@@ -102,7 +104,15 @@ function currentMode() {
   return systemPrefersDark.matches ? 'dark' : 'light';
 }
 
-const currentTheme = () => THEMES.find((theme) => theme.id === preferences.theme) || THEMES[0];
+const chosenTheme = () => THEMES.find((theme) => theme.id === preferences.theme) || THEMES[0];
+
+/** The season whose colours and effect are shown, undefined if seasonal themes are off. */
+function currentSeason() {
+  if (preferences.season === 'off') return undefined;
+  return SEASONS.find((season) => season.id === preferences.season) || seasonOfDate(new Date());
+}
+
+const currentTheme = () => currentSeason() || chosenTheme();
 
 const currentFont = () => FONTS.find((font) => font.id === preferences.font) || FONTS[0];
 

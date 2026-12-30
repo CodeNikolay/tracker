@@ -123,6 +123,10 @@ button:disabled {
   padding: 0;
 }
 
+.icon-button[hidden] {
+  display: none;
+}
+
 .icon {
   display: block;
   flex: none;

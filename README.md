@@ -1,6 +1,6 @@
 # My Tracker
 
-Productivity app with a dashboard, nutrition tracker, training log, habits and a study timer. In English and German, with light and dark themes.
+Productivity app with a dashboard, nutrition tracker, training log, habits and a study timer. In English and German, with light, dark and seasonal themes.
 
 ## Getting started
 
@@ -24,6 +24,8 @@ css/
   charts.css          chart cards, plots, donuts
   timer.css           study timer
 js/
+  seasons.js          seasonal themes and when they are shown
+  season-effects.js   falling snow, leaves and so on
   preferences.js      appearance, language and sound settings, runs before the page is drawn
   i18n/               translate.js and the German texts
   utils.js            text, number and date helpers
@@ -41,7 +43,8 @@ js/
     picture.js        still pictures, labels.js draws the names of the places
     model-scene.js    turnable 3D scenes
     timer.js          panel, opening and closing
-  scene3d/            WebGL renderer: model loading, shaders, camera, sky
+  scene3d/            WebGL renderer: model loading, shaders, camera, sky,
+                      life.js moves people, animals and flames, particles.js snow and smoke
   views/              one file per page
   render.js           draws the sidebar and the current view
   actions.js          everything the user can do
@@ -63,6 +66,7 @@ The fonts are loaded from Google Fonts. Without an internet connection, system f
 The settings page is at the bottom of the sidebar. The choices are kept per browser, separate from the diary.
 
 - **Appearance:** light, dark or like the browser (default), six themes, an own accent colour and six fonts. A theme is a set of colours in `css/themes.css` and an entry in `THEMES` in `js/preferences.js`.
+- **Seasonal themes:** New Year, winter, Valentine's Day, spring, Easter, summer, autumn, Halloween and Christmas time. They change by date, or one is chosen for good. Two switches turn off the colours or only the effects. The browser setting for reduced motion turns the effects off too. A season is an entry in `js/seasons.js` with colours in `css/themes.css`.
 - **Language:** the browser decides at first. In the code, `t('Save')` returns the text in the chosen language; the English text is the key. German is in `js/i18n/german.js`, names of foods, places and so on in `german-names.js`. Entries are always saved with their English names.
 - **Sound:** background sound, volume and signals of the timer.
 
@@ -70,7 +74,9 @@ The settings page is at the bottom of the sidebar. The choices are kept per brow
 
 By default a session has three hours of study in four rounds of 45 minutes, with three breaks of 10 minutes. Study time, break and rounds can be changed in the timer.
 
-Every picture has a hiking trail with a start, three checkpoints and a destination, for example a camp, a hut and a summit cross. The dot walks from one place to the next while you study and rests at a checkpoint during each break.
+Most pictures have a hiking trail with a start, three checkpoints and a destination, for example a camp, a hut and a summit cross. The dot walks from one place to the next while you study and rests at a checkpoint during each break. The reading room, the campervan and the snow globe have no trail, there the scene itself plays.
+
+While a session runs, the picture is also on the dashboard. Pause, resume and end are next to the clock, on the small picture and in full screen.
 
 While the timer runs, a quiet background sound plays that fits the picture, for example rain, waves or a campfire. Another sound, calm music or silence can be chosen. Short signals mark the start, the beginning of a break and its end (three equal beeps). All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
 
@@ -78,7 +84,7 @@ While the timer runs, a quiet background sound plays that fits the picture, for 
 
 There are 59 pictures in eight groups: landscapes, cosy evenings, little worlds, block worlds, floating islands, paper cut, pixel art and contour maps.
 
-The block worlds, the floating islands, the treehouse, the reading room, the snow globe and the campervan are 3D scenes. Drag to turn and tilt them, use the mouse wheel or two fingers to zoom, or the arrow keys. Without WebGL 2 their still picture is shown.
+The block worlds, the floating islands, the treehouse, the reading room, the snow globe and the campervan are 3D scenes. Drag to turn and tilt them, use the mouse wheel or two fingers to zoom, or the arrow keys. Only the scene turns, the sky stands still. While a session runs the scenes are alive: fires flicker, water falls, birds circle, people walk or skate. They pause together with the session. Without WebGL 2 their still picture is shown.
 
 - Every picture covers 2560 × 1500 units. The timer shows the inner 1920 × 1080 whenever the window allows it, and the margin fills the rest, so there are no bars in full screen.
 - `js/data/scenes.js` holds the trail and the stations of each picture in coordinates of the inner area. For 3D scenes the trail in space is part of the model.

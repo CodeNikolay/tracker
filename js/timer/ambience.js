@@ -59,7 +59,7 @@ function brownNoise() {
   };
 }
 
-/** Short clicks at random times that fade away quickly: drops of rain, a crackling fire. */
+/** Short clicks at random times that fade away quickly: drops of rain. */
 function crackle(perSecond, fadeSeconds) {
   return (sampleRate) => {
     const fade = Math.exp(-1 / (fadeSeconds * sampleRate));
@@ -84,13 +84,14 @@ function railBeats(sampleRate) {
 }
 
 /**
- * Plays a loop through filters.
+ * Plays a loop through filters. It is made from a `source` or comes ready from `createBuffer`.
  *
  * filters: [[type, frequency, quality]], swell: { every (seconds), depth } moves the volume
  */
-function playLoop(context, output, { source, seconds, filters = [], volume, swell, pan = 0 }) {
+function playLoop(context, output, loop) {
+  const { source, createBuffer, seconds, filters = [], volume, swell, pan = 0 } = loop;
   const player = context.createBufferSource();
-  player.buffer = createLoop(context, source, seconds);
+  player.buffer = createBuffer ? createBuffer(context) : createLoop(context, source, seconds);
   player.loop = true;
 
   let last = player;
@@ -114,7 +115,7 @@ function playLoop(context, output, { source, seconds, filters = [], volume, swel
     connect(panner);
   }
   last.connect(output);
-  player.start(0, Math.random() * (seconds || LOOP_SECONDS));
+  player.start(0, Math.random() * player.buffer.duration);
 
   const stops = [() => player.stop()];
   if (swell) {
@@ -127,6 +128,90 @@ function playLoop(context, output, { source, seconds, filters = [], volume, swel
     stops.push(() => wave.stop());
   }
   return () => stops.forEach((stop) => stop());
+}
+
+/* ---------- Fire ---------- */
+
+const FIRE_SECONDS = 26;
+
+/**
+ * One crack of burning wood, added to both channels. A fibre tears within a fraction of a
+ * millisecond, which gives a sharp but tiny edge. The log answers with a short, dull knock that
+ * has no clear pitch. Nothing rings on, otherwise it would sound like plastic.
+ */
+function addCrack(channels, sampleRate, { start, strength, pan }) {
+  const length = Math.round(sampleRate * 0.09);
+  const edgeFade = Math.exp(-1 / (sampleRate * randomBetween(0.0003, 0.0011)));
+  const grainFade = Math.exp(-1 / (sampleRate * randomBetween(0.002, 0.004 + strength * 0.008)));
+  const knockFade = Math.exp(-1 / (sampleRate * randomBetween(0.006, 0.014)));
+  // Weak cracks come from deep inside the embers and sound duller
+  const softness = Math.exp(
+    (-2 * Math.PI * randomBetween(2200, 4200 + strength * 4500)) / sampleRate,
+  );
+  const knockSoftness = Math.exp((-2 * Math.PI * randomBetween(170, 420)) / sampleRate);
+  const knockVolume = randomBetween(2.5, 6) * strength;
+
+  let [edge, grain, knock] = [1, 0.4, 1];
+  let [bright, dullFirst, dullSecond] = [0, 0, 0];
+  for (let index = 0; index < length; index += 1) {
+    const noise = Math.random() * 2 - 1;
+    const tear = noise * (edge + grain * Math.random() ** 2);
+    bright = tear + (bright - tear) * softness;
+    const push = noise * knock;
+    dullFirst = push + (dullFirst - push) * knockSoftness;
+    dullSecond = dullFirst + (dullSecond - dullFirst) * knockSoftness;
+    const sample = strength * (bright + dullSecond * knockVolume);
+
+    const position = (start + index) % channels[0].length; // the loop has no seam
+    channels[0][position] += sample * Math.sqrt(0.5 - pan / 2);
+    channels[1][position] += sample * Math.sqrt(0.5 + pan / 2);
+    edge *= edgeFade;
+    grain *= grainFade;
+    knock *= knockFade;
+  }
+}
+
+/**
+ * The crackling of a wood fire. Cracks do not come evenly: a split runs on through the wood and
+ * causes a quick series of smaller ones, then it is almost quiet for a moment. Most of them are
+ * very faint, only a few are loud.
+ */
+function createCrackling(context) {
+  const { sampleRate } = context;
+  const buffer = context.createBuffer(2, FIRE_SECONDS * sampleRate, sampleRate);
+  const channels = [buffer.getChannelData(0), buffer.getChannelData(1)];
+
+  let time = 0;
+  while (time < FIRE_SECONDS) {
+    const isSeries = Math.random() < 0.38;
+    const count = isSeries ? 3 + Math.floor(Math.random() * 12) : 1;
+    const loudest = 0.05 + 0.75 * Math.random() ** 4;
+    const pan = randomBetween(-0.55, 0.55);
+    let crackTime = time;
+    for (let index = 0; index < count; index += 1) {
+      addCrack(channels, sampleRate, {
+        start: Math.floor(crackTime * sampleRate),
+        strength: index === 0 ? loudest : loudest * randomBetween(0.08, 0.6),
+        pan: clamp(pan + randomBetween(-0.15, 0.15), -1, 1),
+      });
+      crackTime += 0.004 - Math.log(1 - Math.random()) * 0.035;
+    }
+    time += -Math.log(1 - Math.random()) * 0.15;
+  }
+  return buffer;
+}
+
+/** The draught of the flames: a deep flutter whose strength changes irregularly. */
+function flutteringFlames(sampleRate) {
+  const nextNoise = brownNoise();
+  const follow = 1 / (sampleRate * 0.09);
+  let strength = 0.6;
+  let target = 0.6;
+  return () => {
+    if (Math.random() < 5 / sampleRate) target = randomBetween(0.25, 1);
+    strength += (target - strength) * follow;
+    return nextNoise() * strength;
+  };
 }
 
 const playLoops = (loops) => (context, output) => {
@@ -284,17 +369,26 @@ function playMusic(context, output) {
 
 /* ---------- Catalog ---------- */
 
-const together = (...parts) => (context, output) => {
-  const stops = parts.map((start) => start(context, output));
-  return () => stops.forEach((stop) => stop());
-};
+const together =
+  (...parts) =>
+  (context, output) => {
+    const stops = parts.map((start) => start(context, output));
+    return () => stops.forEach((stop) => stop());
+  };
 
 const AMBIENCES = {
   music: { name: 'Calm music', start: playMusic },
   rain: {
     name: 'Rain',
     start: playLoops([
-      { source: pinkNoise, filters: [['highpass', 500], ['lowpass', 6500]], volume: 0.34 },
+      {
+        source: pinkNoise,
+        filters: [
+          ['highpass', 500],
+          ['lowpass', 6500],
+        ],
+        volume: 0.34,
+      },
       { source: crackle(70, 0.003), filters: [['bandpass', 2600, 0.6]], volume: 0.5 },
     ]),
   },
@@ -349,13 +443,33 @@ const AMBIENCES = {
     name: 'Campfire',
     start: playLoops([
       {
-        source: brownNoise,
-        filters: [['lowpass', 420]],
-        volume: 0.28,
-        swell: { every: 6.7, depth: 0.3 },
+        source: flutteringFlames,
+        seconds: 17,
+        filters: [
+          ['highpass', 45],
+          ['lowpass', 260, 0.5],
+        ],
+        volume: 0.42,
+        swell: { every: 7.9, depth: 0.25 },
       },
-      { source: crackle(7, 0.004), filters: [['highpass', 900]], volume: 0.45 },
-      { source: crackle(1.3, 0.016), filters: [['bandpass', 1300, 0.8]], volume: 0.55 },
+      // The quiet hiss of the embers
+      {
+        source: pinkNoise,
+        filters: [
+          ['highpass', 1800, 0.5],
+          ['lowpass', 6000, 0.5],
+        ],
+        volume: 0.022,
+        swell: { every: 11.3, depth: 0.5 },
+      },
+      {
+        createBuffer: createCrackling,
+        filters: [
+          ['highpass', 90],
+          ['lowpass', 7500, 0.5],
+        ],
+        volume: 1,
+      },
     ]),
   },
   wind: {

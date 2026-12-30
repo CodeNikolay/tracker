@@ -6,10 +6,16 @@
  *   choosing-scene  the panel shows the list of pictures
  *   has-session     a session has been started
  *   shows-model     a turnable 3D scene is shown instead of the picture
+ *   has-route       a dot walks along a trail
  */
 
 #timer-slot {
   aspect-ratio: 16 / 9;
+}
+
+/* On the dashboard the scene stands next to the habits while a session runs */
+.dashboard-session #timer-slot {
+  align-self: start;
 }
 
 #timer-dialog {
@@ -87,19 +93,9 @@
   overflow: hidden;
 }
 
-/* The sky is a strip around the whole scene, twice in a row, see js/scene3d/backdrop.js */
-.backdrop > div {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  height: 100%;
-  aspect-ratio: 8;
-}
-
 .backdrop svg {
-  flex: none;
-  width: 50%;
+  display: block;
+  width: 100%;
   height: 100%;
 }
 
@@ -167,6 +163,11 @@
 
 /* ---------- Dot ---------- */
 
+/* Scenes without a route */
+.timer:not(.has-route) .dot {
+  display: none;
+}
+
 .dot .glow {
   animation: glow 3.6s ease-in-out infinite;
 }
@@ -195,7 +196,7 @@
 
 /* ---------- Controls on the picture ---------- */
 
-.timer-pill,
+.timer-bar,
 .timer-panel,
 .timer-buttons {
   position: absolute;
@@ -220,18 +221,33 @@
   background: #ffffff1f;
 }
 
-.timer-pill {
+.timer-bar {
   bottom: 18px;
   left: 18px;
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 8px 16px;
-  border-radius: 14px;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 36px);
+  padding: 3px;
+  border-radius: 15px;
 }
 
-.timer-pill:hover {
-  background: #000000b0;
+.timer-bar button:hover {
+  background: #ffffff1f;
+}
+
+.timer-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+
+.timer-pill .status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .timer-pill .clock {
@@ -239,7 +255,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.timer.open:not(.panel-hidden) .timer-pill {
+.timer.open:not(.panel-hidden) .timer-bar {
   display: none;
 }
 
@@ -488,11 +504,19 @@
 }
 
 @media (max-width: 600px) {
-  .timer-pill {
+  .dashboard-session #timer-slot {
+    order: -1;
+  }
+
+  .timer-bar {
     bottom: 10px;
     left: 10px;
-    min-height: 40px;
-    padding: 4px 12px;
+    max-width: calc(100% - 20px);
+  }
+
+  .timer-pill {
+    gap: 8px;
+    padding: 4px 8px;
   }
 }
 

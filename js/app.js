@@ -70,6 +70,8 @@ window.addEventListener('hashchange', () => {
   if (readViewFromAddress() && isStorageReady) render({ scrollToTop: true });
 });
 
+systemPrefersDark.addEventListener('change', updateSeasonEffect);
+
 translatePage();
 readViewFromAddress();
 closeSidebarOnPhone();

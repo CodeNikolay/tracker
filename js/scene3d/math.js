@@ -68,3 +68,34 @@ function orthographicMatrix(halfSize, near, far) {
     0, 0, (far + near) * depth, 1,
   ];
 }
+
+/* ---------- Matrices that move an object ---------- */
+
+const translationMatrix = ([x, y, z]) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+
+const IDENTITY_MATRIX = translationMatrix([0, 0, 0]);
+
+/** Hides an object by shrinking it to a point. */
+const VANISHED_MATRIX = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+
+/** Turns by `angle` (radians) around an axis through the origin. */
+function rotationMatrix(axis, angle) {
+  const [x, y, z] = normalize(axis);
+  const [cosine, sine] = [Math.cos(angle), Math.sin(angle)];
+  const rest = 1 - cosine;
+  return [
+    x * x * rest + cosine, x * y * rest + z * sine, x * z * rest - y * sine, 0,
+    x * y * rest - z * sine, y * y * rest + cosine, y * z * rest + x * sine, 0,
+    x * z * rest + y * sine, y * z * rest - x * sine, z * z * rest + cosine, 0,
+    0, 0, 0, 1,
+  ];
+}
+
+/** Applies several matrices one after the other, the last one first. */
+const combineMatrices = (...matrices) => matrices.reduce(multiplyMatrices);
+
+/** Applies a matrix as if `point` were the origin. */
+function matrixAround(point, matrix) {
+  const back = point.map((value) => -value);
+  return combineMatrices(translationMatrix(point), matrix, translationMatrix(back));
+}

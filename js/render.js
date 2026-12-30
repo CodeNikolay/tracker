@@ -80,6 +80,7 @@ function render({ scrollToTop = false } = {}) {
 
   styleSelects(content);
   mountTimer();
+  updateSeasonEffect();
   drawPendingPlots();
   if (scrollToTop) find('main').scrollTop = 0;
   restoreFocus(focus);

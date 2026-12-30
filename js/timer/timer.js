@@ -1,5 +1,5 @@
 /*
- * The study timer: a picture with a hiking route, small on the study page or filling the window.
+ * The study timer: a picture, often with a hiking route, small in the page or filling the window.
  * Pictures are drawn in picture.js, turnable 3D scenes in model-scene.js, place names in labels.js.
  */
 
@@ -110,9 +110,14 @@ function createTimer() {
     <button class="timer-surface" id="timer-surface" data-action="toggleTimerPanel"
       aria-label="${t('Open timer')}"></button>
     <p class="turn-hint" aria-hidden="true">${icon('turn')}${t('Drag to turn')}</p>
-    <button class="timer-pill" data-action="toggleTimerPanel">
-      <b class="clock"></b><span class="status"></span>
-    </button>
+    <div class="timer-bar">
+      <button class="timer-pill" data-action="toggleTimerPanel">
+        <b class="clock"></b><span class="status"></span>
+      </button>
+      <button class="icon-button" id="timer-toggle" data-action="toggleSession"></button>
+      <button class="icon-button" id="timer-cancel" data-action="endSession"
+        aria-label="${t('End session')}" title="${t('End session')}">${icon('stop')}</button>
+    </div>
     ${timerPanel()}
     <div class="timer-buttons">
       <button class="icon-button" id="timer-mute" data-action="toggleAmbience"></button>
@@ -131,7 +136,7 @@ function resetTimer() {
   removeModelScene();
 }
 
-/** Puts the timer into the study page after a new render. */
+/** Puts the timer into the page after a new render. */
 function mountTimer() {
   if (!timer.element) createTimer();
   const slot = find('#timer-slot');
@@ -150,9 +155,10 @@ function updateTimer() {
   const phase = currentPhase(elapsed, plan);
 
   showScene(scene);
-  const position = routePosition(scene, phase, plan.rounds);
+  const position = hasRoute(scene) ? routePosition(scene, phase, plan.rounds) : null;
   updatePicture(scene, plan.rounds, position);
   updateModelScene(scene, plan.rounds, position);
+  playModelScene(Boolean(session?.run) && !phase.isFinished);
   updateTexts({ scene, session, plan, phase, elapsed });
   updateControls({ session, plan, phase });
 }
@@ -162,6 +168,7 @@ function showScene(scene) {
   timer.shownSceneId = scene.id;
   showPicture(scene);
   showModel(scene);
+  timer.element.classList.toggle('has-route', hasRoute(scene));
   inTimer('.scene-button img').src = previewPath(scene);
   inTimer('.scene-button span').textContent = t(scene.title);
   allInTimer('.scene-list button').forEach((button) => {
@@ -187,10 +194,11 @@ function clockText(milliseconds) {
 
 function statusText({ scene, session, plan, phase }) {
   if (phase.isFinished) {
+    if (!hasRoute(scene)) return t('Session complete');
     return t('{place} reached', { place: t(scene.stations.at(-1).name) });
   }
   if (!session) return t('Ready');
-  const stop = stopAfterRound(scene, phase.round + 1, plan.rounds);
+  const stop = hasRoute(scene) && stopAfterRound(scene, phase.round + 1, plan.rounds);
   const breakText = stop.name ? `${t('Break')}: ${t(stop.name)}` : t('Break');
   const roundText = t('Study time {round} of {rounds}', {
     round: phase.round + 1,
@@ -230,6 +238,8 @@ function updateControls({ session, plan, phase }) {
   timer.element.classList.toggle('has-session', Boolean(session));
   setText('#timer-start', startButtonText(session, phase));
   inTimer('#timer-end').hidden = !session || phase.isFinished;
+  inTimer('#timer-cancel').hidden = !session || phase.isFinished;
+  updateToggleButton(session, phase);
 
   for (const field of Object.keys(DEFAULT_PLAN)) {
     const input = inTimer(`#plan-${field}`);
@@ -238,6 +248,16 @@ function updateControls({ session, plan, phase }) {
   }
   updateCategorySelect();
   updateSoundControls();
+}
+
+/** The button for start, pause and resume next to the clock on the picture. */
+function updateToggleButton(session, phase) {
+  const button = inTimer('#timer-toggle');
+  const label = startButtonText(session, phase);
+  if (button.title === label) return;
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = icon(session?.run && !phase.isFinished ? 'pause' : 'play');
 }
 
 function updateSoundControls() {
@@ -392,7 +412,8 @@ function tick() {
     saveSession({ ...currentSession(), run: 0, el: duration });
     hasLogged = true;
   }
-  if (hasLogged && state.view === 'study') render();
+  const showsStudyTime = ['study', 'dashboard'].includes(state.view);
+  if (hasLogged && showsStudyTime) render();
   else if (!timer.isFlying) updateTimer();
 }
 

@@ -1,5 +1,7 @@
 /* The programs that run on the graphics card, written in GLSL. */
 
+const MOST_FIRES = 4; // in one scene
+
 const SHADOW_VERTEX_SHADER = `#version 300 es
   layout(location = 0) in vec3 position;
   uniform mat4 sunMatrix;
@@ -23,6 +25,8 @@ const SURFACE_VERTEX_SHADER = `#version 300 es
 
   uniform mat4 viewMatrix;
   uniform mat4 sunMatrix;
+  uniform mat4 partMatrix; // moves an animated part, see life.js
+  uniform bool hasOwnShadow; // the part stands in the shadow map at its original place
   uniform float shadowTexel;
 
   out vec3 worldPosition;
@@ -36,18 +40,21 @@ const SURFACE_VERTEX_SHADER = `#version 300 es
 
   void main() {
     int corner = int(normalAndCorner.w + 0.5);
-    surfaceNormal = normalize(normalAndCorner.xyz);
+    vec3 originalNormal = normalize(normalAndCorner.xyz);
+    surfaceNormal = normalize(mat3(partMatrix) * originalNormal + originalNormal * 0.0001);
     facePosition = vec2(corner == 1 || corner == 2, corner >= 2);
     surfaceColor = colorAndGlow.rgb * colorAndGlow.rgb;
     glow = colorAndGlow.a * ${MAX_GLOW}.0;
     bakedLight = lightAndKind.rgb;
     kind = int(lightAndKind.a * 255.0 + 0.5);
-    worldPosition = position;
+    worldPosition = (partMatrix * vec4(position, 1.0)).xyz;
 
     // A small step away from the surface avoids that it casts a shadow on itself
-    vec4 lifted = vec4(position + surfaceNormal * shadowTexel * 1.6, 1.0);
+    vec3 shadowPoint = hasOwnShadow ? position : worldPosition;
+    vec3 shadowNormal = hasOwnShadow ? originalNormal : surfaceNormal;
+    vec4 lifted = vec4(shadowPoint + shadowNormal * shadowTexel * 1.6, 1.0);
     shadowPosition = (sunMatrix * lifted).xyz * 0.5 + 0.5;
-    gl_Position = viewMatrix * vec4(position, 1.0);
+    gl_Position = viewMatrix * vec4(worldPosition, 1.0);
   }
 `;
 
@@ -72,14 +79,19 @@ const SURFACE_FRAGMENT_SHADER = `#version 300 es
   uniform vec3 cameraPosition;
   uniform float lightRange;
   uniform float unit;
+  uniform float time;
+  uniform vec4 fires[${MOST_FIRES}]; // place and reach
+  uniform float fireBrightness[${MOST_FIRES}];
 
   out vec4 result;
 
   const int BLOCK = ${FACE_KINDS.block};
   const int WATER = ${FACE_KINDS.water};
+  const int WATERFALL = ${FACE_KINDS.waterfall};
 
   /* Directions into the room, in the order of the wall kinds */
   const int FIRST_WALL = ${FACE_KINDS.wallLeft};
+  const int LAST_WALL = ${FACE_KINDS.wallBack};
   const vec3 INTO_ROOM[4] = vec3[](
     vec3(1.0, 0.0, 0.0), vec3(-1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, -1.0, 0.0)
   );
@@ -108,8 +120,10 @@ const SURFACE_FRAGMENT_SHADER = `#version 300 es
   vec3 waterReflection(vec3 toCamera, float visibility) {
     vec2 place = worldPosition.xy / unit;
     vec3 ripples = vec3(
-      sin(place.x * 2.1 + sin(place.y * 1.3)) + 0.5 * sin(place.x * 4.7 - place.y * 2.9),
-      sin(place.y * 2.6 + sin(place.x * 1.7)) + 0.5 * sin(place.y * 5.1 + place.x * 2.3),
+      sin(place.x * 2.1 + sin(place.y * 1.3 + time * 0.7) + time * 0.9)
+        + 0.5 * sin(place.x * 4.7 - place.y * 2.9 - time * 1.6),
+      sin(place.y * 2.6 + sin(place.x * 1.7 - time * 0.6) + time * 0.8)
+        + 0.5 * sin(place.y * 5.1 + place.x * 2.3 + time * 1.4),
       0.0
     );
     vec3 normal = normalize(surfaceNormal + ripples * 0.035);
@@ -117,6 +131,39 @@ const SURFACE_FRAGMENT_SHADER = `#version 300 es
     vec3 middle = normalize(toCamera + sunDirection);
     float sparkle = pow(max(dot(normal, middle), 0.0), 240.0) * visibility;
     return skyColor * (0.08 + 0.6 * grazing) + sunColor * sparkle * 1.6;
+  }
+
+  float randomAt(vec2 cell) {
+    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  /* Soft random pattern between 0 and 1 */
+  float noise(vec2 place) {
+    vec2 cell = floor(place);
+    vec2 share = fract(place);
+    share = share * share * (3.0 - 2.0 * share);
+    float lower = mix(randomAt(cell), randomAt(cell + vec2(1.0, 0.0)), share.x);
+    float upper = mix(randomAt(cell + vec2(0.0, 1.0)), randomAt(cell + vec2(1.0)), share.x);
+    return mix(lower, upper, share.y);
+  }
+
+  /* Amount of white foam: long streaks that run down */
+  float foam() {
+    float down = (worldPosition.z + worldPosition.y * 0.3) / unit + time * 13.0;
+    float across = worldPosition.x / unit;
+    float streaks = noise(vec2(across * 2.2, down * 0.22)) * 0.6
+      + noise(vec2(across * 5.0 + 9.0, down * 0.45)) * 0.4;
+    return smoothstep(0.42, 0.78, streaks);
+  }
+
+  /* Fires make the baked light around them brighter and darker */
+  float fireLight() {
+    float brightness = 1.0;
+    for (int index = 0; index < ${MOST_FIRES}; index += 1) {
+      vec3 offset = (worldPosition - fires[index].xyz) / max(fires[index].w, 0.001);
+      brightness += fireBrightness[index] * exp(-dot(offset, offset) * 1.4);
+    }
+    return brightness;
   }
 
   /* Keeps bright areas from turning into plain white */
@@ -128,12 +175,15 @@ const SURFACE_FRAGMENT_SHADER = `#version 300 es
   void main() {
     vec3 toCamera = normalize(cameraPosition - worldPosition);
     // Walls disappear when they are seen from outside, so that a room can be looked into
-    if (kind >= FIRST_WALL && dot(INTO_ROOM[kind - FIRST_WALL], toCamera) < 0.0) discard;
+    bool isWall = kind >= FIRST_WALL && kind <= LAST_WALL;
+    if (isWall && dot(INTO_ROOM[kind - FIRST_WALL], toCamera) < 0.0) discard;
 
     float visibility = sunVisibility() * max(dot(surfaceNormal, sunDirection), 0.0);
-    vec3 light = bakedLight * bakedLight * lightRange + sunColor * visibility;
+    vec3 light = bakedLight * bakedLight * lightRange * fireLight() + sunColor * visibility;
 
-    vec3 color = surfaceColor * light;
+    vec3 material = surfaceColor;
+    if (kind == WATERFALL) material = mix(surfaceColor * 0.82, vec3(0.94, 0.98, 1.0), foam());
+    vec3 color = material * light;
     if (kind == BLOCK) color *= blockShade();
     if (kind == WATER) color += waterReflection(toCamera, visibility);
     color += surfaceColor * glow;
@@ -198,5 +248,76 @@ const SPOT_FRAGMENT_SHADER = `#version 300 es
     float alpha = falloff * falloff * opacity;
     // Without own coverage the soft spots add their light to the picture behind them
     result = vec4(color * alpha, softness > 0.5 ? 0.0 : alpha);
+  }
+`;
+
+/* Snow, leaves, sparks and so on. Where a particle is follows from its seed and the time alone. */
+const PARTICLE_VERTEX_SHADER = `#version 300 es
+  layout(location = 0) in vec4 seed;
+  uniform mat4 viewMatrix;
+  uniform float time;
+  uniform vec3 low;
+  uniform vec3 extent;
+  uniform vec3 velocity;
+  uniform float wander;
+  uniform float life; // 0 for particles that fill a box all the time
+  uniform float growth;
+  uniform float pulse;
+  uniform float size;
+  uniform vec4 globe; // centre and radius, radius 0 for no limit
+
+  out float visibility;
+  out float spin;
+
+  void main() {
+    vec3 position;
+    float scale = 0.7 + 0.6 * seed.y;
+    vec3 swing = wander * vec3(
+      sin(time * 0.7 + seed.x * 40.0),
+      sin(time * 0.55 + seed.y * 40.0),
+      0.35 * sin(time * 0.4 + seed.z * 40.0)
+    );
+
+    if (life > 0.0) {
+      float share = fract(seed.w + time / life);
+      vec3 start = low + (seed.xyz - 0.5) * extent;
+      position = start + velocity * share * life * (0.7 + 0.6 * seed.x) + swing * share;
+      scale *= mix(1.0, growth, share);
+      visibility = smoothstep(0.0, 0.1, share) * (1.0 - share);
+    } else {
+      vec3 place = fract(seed.xyz + velocity * time * (0.75 + 0.5 * seed.w) / extent);
+      position = low + extent * place + swing;
+      visibility = smoothstep(0.0, 0.07, place.z) * smoothstep(1.0, 0.93, place.z);
+    }
+
+    visibility *= mix(1.0, 0.5 + 0.5 * sin(time * 1.4 + seed.w * 50.0), pulse);
+    if (globe.w > 0.0 && distance(position, globe.xyz) > globe.w) visibility = 0.0;
+    spin = seed.x * 6.28 + time * (seed.z - 0.5) * 3.0;
+    gl_Position = viewMatrix * vec4(position, 1.0);
+    gl_PointSize = max(1.5, size * scale);
+  }
+`;
+
+const PARTICLE_FRAGMENT_SHADER = `#version 300 es
+  precision mediump float;
+  in float visibility;
+  in float spin;
+  uniform vec3 color;
+  uniform float opacity;
+  uniform float coverage; // 0 for light that is added to the picture behind it
+  uniform bool isFlat; // leaves and petals
+
+  out vec4 result;
+
+  void main() {
+    vec2 place = gl_PointCoord * 2.0 - 1.0;
+    float edge = 0.1;
+    if (isFlat) {
+      place = mat2(cos(spin), sin(spin), -sin(spin), cos(spin)) * place;
+      place.y /= 0.3 + 0.25 * abs(sin(spin * 1.7));
+      edge = 0.75;
+    }
+    float alpha = smoothstep(1.0, edge, length(place)) * visibility * opacity;
+    result = vec4(color * alpha, alpha * coverage);
   }
 `;
