@@ -459,8 +459,10 @@ const timerActions = {
     const session = currentSession();
     if (!session) startSession();
     else if (elapsedTime(session) >= sessionPlan(session).duration) clearSession();
-    else if (session.run) pauseSession();
-    else resumeSession();
+    else if (session.run) {
+      pauseSession();
+      playSignal('pause');
+    } else resumeSession();
     if (currentSession()?.run) announceStart();
     updateSound();
     render();

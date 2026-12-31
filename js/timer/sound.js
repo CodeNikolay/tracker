@@ -1,6 +1,6 @@
 /*
  * Sound of the study timer: a background sound during a session, also while it is paused, and
- * short signals when it starts, when a break begins and when a break ends.
+ * short signals when it starts, when it is paused, when a break begins and when a break ends.
  *
  * Browsers slow down the timers of background tabs. The next signal is therefore planned on the
  * clock of the audio system as soon as its time is known.
@@ -14,6 +14,11 @@ const SIGNALS = {
   start: [
     [0, 523, 0.5],
     [0.16, 784, 0.9],
+  ],
+  // The start signal backwards, when the user presses pause
+  pause: [
+    [0, 784, 0.5],
+    [0.16, 523, 0.9],
   ],
   // A falling chime
   breakBegins: [

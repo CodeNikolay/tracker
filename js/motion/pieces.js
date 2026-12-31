@@ -14,13 +14,13 @@
  * excited      what the pointer changes besides the speed: rolls, swells, flares or hides
  */
 const PIECE_KINDS = {
-  snow: { draw: drawFlake, fall: 26, swing: 22, windShare: 34, lightness: 60 },
+  snow: { draw: drawFlake, fall: 26, swing: 22, windShare: 34, lightness: 400 },
   crystals: {
     draw: drawCrystal,
     fall: 17,
     swing: 26,
     windShare: 30,
-    lightness: 55,
+    lightness: 370,
     spins: true,
   },
   leaves: {

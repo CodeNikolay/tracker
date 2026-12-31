@@ -86,7 +86,7 @@ Most pictures have a hiking trail with a start, three checkpoints and a destinat
 
 While a session runs, the picture is also on the dashboard. Pause, resume and end are next to the clock, on the small picture and in full screen.
 
-During a session, also while it is paused, a quiet background sound plays that fits the picture, for example rain, waves or a campfire. Another sound, calm music or silence can be chosen. Short signals mark the start, the beginning of a break and its end (three equal beeps). All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
+During a session, also while it is paused, a quiet background sound plays that fits the picture, for example rain, waves or a campfire. Another sound, calm music or silence can be chosen. Short signals mark the start, a click on pause, the beginning of a break and its end (three equal beeps). All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
 
 ## Pictures
 
