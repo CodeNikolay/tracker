@@ -1,6 +1,6 @@
 /*
  * The study timer: a picture, often with a hiking route, small in the page or filling the window.
- * Pictures are drawn in picture.js, turnable 3D scenes in model-scene.js, place names in labels.js.
+ * Pictures and place names are drawn in picture.js, turnable 3D scenes in model-scene.js.
  */
 
 const FLY_DURATION = 560;

@@ -16,14 +16,13 @@ const ORIGIN = 'http://worlds.local';
 const SCRIPTS = [
   'utils',
   'data/sample-data',
-  'motion/wind',
+  'motion',
   'scene3d/math',
   'scene3d/model',
   'scene3d/life',
   'scene3d/particles',
   'scene3d/shaders',
   'scene3d/renderer',
-  'scene3d/backdrop',
   'scene3d/view',
 ];
 const GRAPHICS_WITHOUT_CARD = [
