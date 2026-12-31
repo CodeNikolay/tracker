@@ -59,6 +59,7 @@ images/               pictures of the study timer, each with a preview (`-small`
   life/               the 2D pictures cut into layers and moving parts
 pictures/             what moves in each 2D picture and how
 models/               geometry and light of the 3D scenes
+tools/worlds/         scripts that build the 3D scenes, not needed by the app
 ```
 
 The scripts are plain files without modules, because browsers block modules when a page is opened directly from the disk. They share their top-level names and load in the order given in `index.html`.
