@@ -1,6 +1,6 @@
 /*
- * Sound of the study timer: a background sound while a session runs and short signals when it
- * starts, when it is paused, when a break begins and when a break ends.
+ * Sound of the study timer: a background sound while a session runs, cosy music during its breaks
+ * and short signals when it starts, when it is paused, when a break begins and when a break ends.
  *
  * Browsers slow down the timers of background tabs. The next signal is therefore planned on the
  * clock of the audio system as soon as its time is known.
@@ -130,7 +130,9 @@ function toggleSignals() {
 
 /** Choices for a dropdown. "match" fits the sound to the picture. */
 function ambienceOptions() {
-  const names = Object.entries(AMBIENCES).map(([id, { name }]) => [id, name]);
+  const names = Object.entries(AMBIENCES)
+    .filter(([id]) => id !== BREAK_AMBIENCE)
+    .map(([id, { name }]) => [id, name]);
   return [['match', 'Matches the picture'], ...names, ['off', 'Off']]
     .map(([id, name]) => {
       const attribute = id === preferences.ambience ? ' selected' : '';
@@ -149,9 +151,10 @@ function toggleAmbience() {
 }
 
 /** Id of the background sound for the current picture and settings, or null for silence. */
-function wantedAmbience() {
+function wantedAmbience(isBreak = false) {
   const { ambience } = preferences;
   if (ambience === 'off') return null;
+  if (isBreak) return BREAK_AMBIENCE;
   return AMBIENCES[ambience] ? ambience : currentScene().sound;
 }
 
@@ -212,7 +215,7 @@ function updateSound() {
   endPreview();
   if (sound.context?.state !== 'running') return;
   planSignal(plan, phase);
-  updateAmbience(wantedAmbience());
+  updateAmbience(wantedAmbience(!phase.isFocus));
 }
 
 /** The start signal. It runs directly on the click, which allows the browser to play sound. */

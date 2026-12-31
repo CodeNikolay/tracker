@@ -9,7 +9,6 @@ const VIEWS = {
   profile: profileView,
   settings: settingsView,
   account: accountView,
-  privacy: privacyView,
 };
 
 const SIDEBAR_VIEWS = [
@@ -46,9 +45,6 @@ function renderSidebar() {
       </button>
     </div>
     <nav aria-label="${t('Sections')}">
-      <button class="log-meal" data-action="logMeal">
-        ${icon('plus')}<span>${t('Log a meal')}</span>
-      </button>
       ${SIDEBAR_VIEWS.map(sidebarButton).join('')}
     </nav>
     <nav class="sidebar-bottom" aria-label="${t('Settings')}">
@@ -56,7 +52,7 @@ function renderSidebar() {
     </nav>`;
 }
 
-const VIEWS_WITHOUT_DIARY = ['profile', 'settings', 'account', 'privacy'];
+const VIEWS_WITHOUT_DIARY = ['profile', 'settings', 'account'];
 
 function sampleDataNotice() {
   const button = hasOwnDiary()

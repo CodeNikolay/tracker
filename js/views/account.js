@@ -1,4 +1,4 @@
-/* Account: signing in, state of the exchange with the server, and the page about privacy. */
+/* Account: signing in, state of the exchange with the server, shared foods for admins. */
 
 /* ---------- Forms ---------- */
 
@@ -40,14 +40,7 @@ const ACCOUNT_FORMS = {
     title: 'Create account',
     fields: `
       ${emailField()}
-      ${passwordField(newPasswordLabel(), true)}
-      <label class="consent">
-        <input type="checkbox" required />
-        <span>
-          ${t('I agree that my entries, including health data such as weight and nutrition, are stored in my account.')}
-          <a href="#privacy">${t('About privacy')}</a>
-        </span>
-      </label>`,
+      ${passwordField(newPasswordLabel(), true)}`,
     button: 'Create account',
     links: formLink('signIn', 'I already have an account'),
   }),
@@ -129,6 +122,42 @@ function deviceDiaryCard() {
     </section>`;
 }
 
+/** Foods that users have handed in, see js/food-database.js. */
+function foodReviewCard() {
+  const { waiting, approved } = sharedFoods;
+  const facts = ({ v }) =>
+    MAIN_NUTRIENTS.map(
+      (index) =>
+        `${t(NUTRIENTS[index].name)} ${formatNumber(v[index], 1)} ${NUTRIENTS[index].unit}`,
+    ).join(' · ');
+  const reviewRow = (food) => {
+    const similar = similarFoods(food, [...approved, ...FOODS]).map(({ n }) => escapeHtml(t(n)));
+    return `
+      <div class="review-food">
+        <strong>${escapeHtml(food.n)}</strong>
+        <small>${facts(food)}</small>
+        ${similar.length ? `<small>${t('Similar: {foods}', { foods: similar.join(', ') })}</small>` : ''}
+        <div class="row">
+          <button class="primary" data-action="approveFood" data-value="${food.id}">${t('Approve')}</button>
+          <button class="secondary" data-action="rejectFood" data-value="${food.id}">${t('Reject')}</button>
+        </div>
+      </div>`;
+  };
+  const approvedRow = (food) => `
+    <div class="row spread nowrap">
+      <span>${escapeHtml(food.n)}</span>${deleteButton('rejectFood', food.id, food.n)}
+    </div>`;
+  return `
+    <section class="card stack">
+      <h2>${t('Foods to approve')}</h2>
+      ${waiting.map(reviewRow).join('') || `<p class="muted">${t('No food is waiting.')}</p>`}
+      <details>
+        <summary>${t('Approved foods')} (${approved.length})</summary>
+        ${approved.map(approvedRow).join('')}
+      </details>
+    </section>`;
+}
+
 function deleteAccountCard() {
   const question = `
     <p>${t('Your account and all its entries are deleted at once and for good. Save a backup before, if you want to keep them.')}</p>
@@ -159,6 +188,7 @@ function accountView() {
     : `
       ${needsPassword || account.form === 'newPassword' ? accountForm() : ''}
       ${isStorageReady && hasDeviceDiary() ? deviceDiaryCard() : ''}
+      ${sharedFoods.isAdmin ? foodReviewCard() : ''}
       ${accountCard()}
       ${deleteAccountCard()}`;
   return `
@@ -166,42 +196,5 @@ function accountView() {
       <h1>${t('Account')}</h1>
       <p class="muted">${t(introduction)}</p>
     </div>
-    ${canHaveAccount() ? cards : `<p>${t('Accounts only work on the web address of the app.')}</p>`}
-    <p><a href="#privacy">${t('About privacy')}</a></p>`;
-}
-
-/* ---------- Privacy ---------- */
-
-const PRIVACY_TEXTS = [
-  ['Without an account', 'Your entries stay in this browser. Nobody else receives them.'],
-  [
-    'With an account',
-    'Your e-mail address, your password in a form that cannot be read, and your entries are stored in a database at Supabase, so that they are the same on all your devices. This includes health data such as weight and nutrition. They are used for nothing else and are not passed on. Other users cannot see them. The person who runs this page can technically access them.',
-  ],
-  [
-    'Deleting',
-    'You can delete your account with all its entries on the account page at any time, and save all entries as a file in the settings.',
-  ],
-  [
-    'Other services',
-    'This page is delivered by GitHub Pages and loads its fonts from Google Fonts. Like with every page, both receive your IP address. There is no advertising and no tracking.',
-  ],
-];
-
-function privacyView() {
-  const sections = PRIVACY_TEXTS.map(
-    ([title, text]) => `
-      <div>
-        <h3>${t(title)}</h3>
-        <p>${t(text)}</p>
-      </div>`,
-  );
-  const contact = OPERATOR_CONTACT.map(escapeHtml).join('<br />');
-  return `
-    <h1>${t('Privacy')}</h1>
-    <section class="card stack">
-      ${sections.join('')}
-      ${contact ? `<div><h3>${t('Contact')}</h3><p>${contact}</p></div>` : ''}
-    </section>
-    ${canHaveAccount() ? `<p><a href="#account">${t('Back to the account')}</a></p>` : ''}`;
+    ${canHaveAccount() ? cards : `<p>${t('Accounts only work on the web address of the app.')}</p>`}`;
 }

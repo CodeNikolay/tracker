@@ -68,7 +68,6 @@ const GERMAN = {
 
   'of {goal} kcal, {rest} left': 'von {goal} kcal, noch {rest}',
   'of {goal} kcal, {rest} over': 'von {goal} kcal, {rest} darüber',
-  'No training logged yet': 'Noch kein Training eingetragen',
   '{percent}% done': '{percent}% erledigt',
   'Calculated automatically from your entries': 'Wird automatisch aus deinen Einträgen berechnet',
   'Choose charts': 'Diagramme auswählen',
@@ -142,23 +141,17 @@ const GERMAN = {
     'Trage eine Mahlzeit ein, um die Verteilung deiner Kalorien zu sehen.',
   'Sodium: {amount} mg, at most {limit} mg': 'Natrium: {amount} mg, höchstens {limit} mg',
   '(exceeded)': '(überschritten)',
-  Meals: 'Mahlzeiten',
   'Copy previous day': 'Vortag übernehmen',
-  'Log {meal}': '{meal} eintragen',
-  'Add to {meal}': '{meal}: Lebensmittel hinzufügen',
   'Nothing logged yet': 'Noch nichts eingetragen',
   'Grams of {name}': '{name} in Gramm',
+  Search: 'Suchen',
   'Search foods': 'Lebensmittel suchen',
-  'Not found. Create it below as your own food.':
-    'Nicht gefunden. Lege es unten als eigenes Lebensmittel an.',
   '{calories} kcal per 100 g': '{calories} kcal pro 100 g',
-  'Amount in grams': 'Menge in Gramm',
   grams: 'Gramm',
   'Create your own food': 'Eigenes Lebensmittel anlegen',
   Name: 'Name',
   'Values per 100 g, as on the package': 'Werte pro 100 g, wie auf der Packung',
   'Vitamins and minerals (optional)': 'Vitamine und Mineralstoffe (optional)',
-  'Save and select': 'Speichern und auswählen',
   'What still helps today': 'Was heute noch hilft',
   'Suggestions appear as soon as something is logged.':
     'Vorschläge erscheinen, sobald etwas eingetragen ist.',
@@ -168,12 +161,79 @@ const GERMAN = {
     'Für den Muskelaufbau am besten auf mehrere Mahlzeiten mit je etwa {amount} g verteilt.',
   'Nutrition values are approximations per 100 g. The body also makes vitamin D from sunlight. Not a substitute for medical advice.':
     'Nährwerte sind Näherungen pro 100 g. Vitamin D bildet der Körper auch durch Sonnenlicht. Kein Ersatz für ärztlichen Rat.',
+  'Edit meal': 'Mahlzeit bearbeiten',
+  'Add a meal': 'Mahlzeit hinzufügen',
+  Close: 'Schließen',
+  Total: 'Gesamt',
+  Photo: 'Foto',
+  Barcode: 'Barcode',
+  Describe: 'Beschreiben',
+  food: 'Lebensmittel',
+  foods: 'Lebensmittel',
+  'Add foods': 'Lebensmittel hinzufügen',
+  'Nothing here yet. Add foods in one of these ways:':
+    'Noch nichts eingetragen. So kannst du Lebensmittel hinzufügen:',
+  'Not found. You can create it yourself.': 'Nicht gefunden. Du kannst es selbst anlegen.',
+  '{meal} saved.': '{meal} gespeichert.',
+  '{food} added. Please check the amount.': '{food} hinzugefügt. Bitte prüfe die Menge.',
+  '{entries} added. Please check the amounts.': '{entries} hinzugefügt. Bitte prüfe die Mengen.',
+  'Estimates by AI need an account.': 'Für Schätzungen durch die KI brauchst du ein Konto.',
+  'The AI from Anthropic only estimates. Please check foods and amounts before you save.':
+    'Die KI von Anthropic schätzt nur. Bitte prüfe Lebensmittel und Mengen vor dem Speichern.',
+  'The photo is being examined …': 'Das Foto wird ausgewertet …',
+  'Take or choose a photo': 'Foto aufnehmen oder auswählen',
+  'What did you eat?': 'Was hast du gegessen?',
+  'For example: two slices of wholegrain bread with cheese and a glass of orange juice':
+    'Zum Beispiel: zwei Scheiben Vollkornbrot mit Käse und ein Glas Orangensaft',
+  'The meal is being estimated …': 'Die Mahlzeit wird geschätzt …',
+  Estimate: 'Schätzen',
+  'Describe what you ate.': 'Beschreibe, was du gegessen hast.',
+  'No food was recognised.': 'Es wurde kein Lebensmittel erkannt.',
+  'Please sign in again to use this.': 'Bitte melde dich dafür neu an.',
+  'Estimates by AI are not set up yet.': 'Schätzungen durch die KI sind noch nicht eingerichtet.',
+  'You have used all estimates for today. Tomorrow there are new ones.':
+    'Du hast alle Schätzungen für heute verbraucht. Morgen gibt es neue.',
+  'All estimates for today are used up. Tomorrow there are new ones.':
+    'Alle Schätzungen für heute sind verbraucht. Morgen gibt es neue.',
+  'The estimates cannot be reached. Is there a connection, and are they set up?':
+    'Die Schätzung ist nicht erreichbar. Besteht eine Verbindung, und ist sie schon eingerichtet?',
+  'The meal could not be estimated. Please try again.':
+    'Die Mahlzeit konnte nicht geschätzt werden. Bitte versuche es noch einmal.',
+  'That did not work. Please check your connection.':
+    'Das hat nicht geklappt. Bitte prüfe deine Verbindung.',
+  'Hold the barcode in front of the camera.': 'Halte den Barcode vor die Kamera.',
+  'Scan with the camera': 'Mit der Kamera scannen',
+  'Or type the number under the barcode': 'Oder tippe die Nummer unter dem Barcode ein',
+  'Find product': 'Produkt suchen',
+  'Product data from': 'Produktdaten von',
+  'This is not a valid barcode number.': 'Das ist keine gültige Barcode-Nummer.',
+  'This product is not known completely. You can add it yourself.':
+    'Dieses Produkt ist nicht vollständig bekannt. Du kannst es selbst anlegen.',
+  'This browser gives no access to the camera. Please type the number.':
+    'Dieser Browser gibt keinen Zugriff auf die Kamera. Bitte tippe die Nummer ein.',
+  'The camera is blocked. Please allow it in the browser or type the number.':
+    'Die Kamera ist gesperrt. Bitte erlaube sie im Browser oder tippe die Nummer ein.',
+  'The camera could not be started. Please type the number.':
+    'Die Kamera konnte nicht gestartet werden. Bitte tippe die Nummer ein.',
+  'You can use the food at once. Everybody can as soon as an admin has approved it.':
+    'Du kannst das Lebensmittel sofort verwenden. Alle anderen, sobald ein Admin es freigegeben hat.',
+  'Without an account only you can use the food, in this browser.':
+    'Ohne Konto kannst nur du das Lebensmittel verwenden, in diesem Browser.',
+  'There is already something similar': 'Es gibt schon etwas Ähnliches',
+  'Choose one of these foods, or add yours anyway.':
+    'Wähle eines dieser Lebensmittel oder füge deines trotzdem hinzu.',
+  'Add anyway': 'Trotzdem hinzufügen',
+  'Saved and handed in for approval.': 'Gespeichert und zur Freigabe eingereicht.',
+  'Saved as your own food.': 'Als eigenes Lebensmittel gespeichert.',
+  'Foods to approve': 'Lebensmittel freigeben',
+  'Approved foods': 'Freigegebene Lebensmittel',
+  'No food is waiting.': 'Kein Lebensmittel wartet auf Freigabe.',
+  'Similar: {foods}': 'Ähnlich: {foods}',
+  Approve: 'Freigeben',
+  Reject: 'Ablehnen',
   'Enter an amount in grams.': 'Gib eine Menge in Gramm ein.',
-  '{food} added to {meal}.': '{food} eingetragen ({meal}).',
   'Give the food a name.': 'Gib dem Lebensmittel einen Namen.',
   'Enter the calories per 100 g.': 'Gib die Kalorien pro 100 g ein.',
-  'Saved. Now enter the amount.': 'Gespeichert. Gib jetzt die Menge ein.',
-  'Entry deleted.': 'Eintrag gelöscht.',
   'Nothing was logged on the previous day.': 'Am Vortag wurde nichts eingetragen.',
   '{entries} copied.': '{entries} übernommen.',
 
@@ -409,9 +469,6 @@ const GERMAN = {
   'Choose a new password': 'Neues Passwort wählen',
   'Save password': 'Passwort speichern',
   'Change password': 'Passwort ändern',
-  'I agree that my entries, including health data such as weight and nutrition, are stored in my account.':
-    'Ich bin einverstanden, dass meine Einträge in meinem Konto gespeichert werden, auch Gesundheitsdaten wie Gewicht und Ernährung.',
-  'About privacy': 'Mehr zum Datenschutz',
   'Your entries belong to your account and are the same on every device.':
     'Deine Einträge gehören zu deinem Konto und sind auf jedem Gerät gleich.',
   'With an account your entries are the same on every device. Without one they stay in this browser.':
@@ -491,19 +548,6 @@ const GERMAN = {
   'Everything from the backup is already in your diary.':
     'Alles aus der Sicherung ist schon in deinem Tagebuch.',
 
-  Privacy: 'Datenschutz',
-  Contact: 'Kontakt',
-  'Back to the account': 'Zurück zum Konto',
   'Without an account': 'Ohne Konto',
-  'Your entries stay in this browser. Nobody else receives them.':
-    'Deine Einträge bleiben in diesem Browser. Niemand sonst bekommt sie.',
   'With an account': 'Mit Konto',
-  'Your e-mail address, your password in a form that cannot be read, and your entries are stored in a database at Supabase, so that they are the same on all your devices. This includes health data such as weight and nutrition. They are used for nothing else and are not passed on. Other users cannot see them. The person who runs this page can technically access them.':
-    'Deine E-Mail-Adresse, dein Passwort in nicht lesbarer Form und deine Einträge werden in einer Datenbank bei Supabase gespeichert, damit sie auf allen deinen Geräten gleich sind. Dazu gehören Gesundheitsdaten wie Gewicht und Ernährung. Sie werden für nichts anderes verwendet und nicht weitergegeben. Andere Nutzer können sie nicht sehen. Wer diese Seite betreibt, kann technisch darauf zugreifen.',
-  Deleting: 'Löschen',
-  'You can delete your account with all its entries on the account page at any time, and save all entries as a file in the settings.':
-    'Du kannst dein Konto mit allen Einträgen jederzeit auf der Kontoseite löschen und alle Einträge in den Einstellungen als Datei speichern.',
-  'Other services': 'Andere Dienste',
-  'This page is delivered by GitHub Pages and loads its fonts from Google Fonts. Like with every page, both receive your IP address. There is no advertising and no tracking.':
-    'Diese Seite wird von GitHub Pages ausgeliefert und lädt ihre Schriften von Google Fonts. Wie bei jeder Seite erhalten beide deine IP-Adresse. Es gibt keine Werbung und kein Tracking.',
 };

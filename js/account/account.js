@@ -77,6 +77,8 @@ function handleSession(event, session) {
   } else if (isSignedIn() && !readJson(ACCOUNT_KEY)) {
     leaveAccount(); // signed out in another tab
   }
+  loadSharedFoods();
+  if (session) submitWaitingFoods();
   const changesPage = ['PASSWORD_RECOVERY', 'SIGNED_OUT', 'INITIAL_SESSION'].includes(event);
   if (changesPage || state.notice !== previousNotice) renderWhenIdle();
 }

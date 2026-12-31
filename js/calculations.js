@@ -36,8 +36,6 @@ function dailyGoals() {
 
 /* ---------- Nutrition ---------- */
 
-const allFoods = () => [...(settings().foods || []), ...FOODS];
-
 const foodCalories = (food) => (food.v[CALORIES] * food.g) / 100;
 
 function nutrientTotals(day) {

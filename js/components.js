@@ -171,6 +171,10 @@ const ICONS = {
   profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6 8-6s8 2 8 6',
   account: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   plus: 'M12 5v14M5 12h14',
+  camera:
+    'M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',
+  barcode: 'M4 5v14M7 5v14M10.500 5v14M13 5v14M17 5v14M20 5v14',
+  text: 'M4 6h16M4 11h16M4 16h10',
   close: 'M6 6l12 12M18 6 6 18',
   left: 'M14 6l-6 6 6 6',
   right: 'M10 6l6 6-6 6',

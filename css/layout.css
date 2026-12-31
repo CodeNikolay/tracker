@@ -60,16 +60,6 @@
   color: var(--accent);
 }
 
-#sidebar .log-meal .icon {
-  width: 24px;
-  height: 24px;
-  margin-left: -2px;
-  padding: 3px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 #sidebar .sidebar-bottom {
   margin-top: auto;
   padding-top: 14px;

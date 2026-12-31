@@ -26,8 +26,6 @@ const state = {
   fields: {}, // text typed into inputs, by id, so that it survives a new render
   tables: {}, // charts currently shown as a table
   isChartMenuOpen: false,
-  meal: null,
-  pickedFood: null,
   plan: 'Push',
   strengthExercise: null,
   studyCategory: null,

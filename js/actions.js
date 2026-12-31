@@ -92,7 +92,6 @@ const navigationActions = {
     state.isDemo = !state.isDemo;
     state.fields = {};
     state.strengthExercise = null;
-    state.pickedFood = null;
     state.view = 'dashboard';
     render({ scrollToTop: true });
   },
@@ -126,115 +125,6 @@ const chartActions = {
       const { name } = CHARTS.find((chart) => chart.id === id);
       showToast(t('{name} hidden.', { name: t(name) }), () => chartActions.toggleChart(id));
     }
-  },
-};
-
-/* ---------- Nutrition ---------- */
-
-const nutritionActions = {
-  /** Opens the meal section for the meal that fits the time of day. */
-  logMeal() {
-    setDate(today());
-    state.view = 'nutrition';
-    state.meal = currentMeal();
-    state.pickedFood = null;
-    closeSidebarOnPhone();
-    location.hash = 'nutrition';
-    render();
-    find(isNarrow() ? '#food-picker' : '#meals').scrollIntoView({ block: 'start' });
-    if (!isNarrow()) find('#food-search').focus({ preventScroll: true });
-  },
-
-  selectMeal(meal) {
-    state.meal = Number(meal);
-    render();
-    if (isNarrow()) find('#food-picker').scrollIntoView({ block: 'nearest' });
-  },
-
-  changeWater(millilitres) {
-    updateDay(state.date, (day) => {
-      day.water = Math.max(0, (day.water || 0) + Number(millilitres));
-    });
-  },
-
-  pickFood(name) {
-    if (state.pickedFood?.n === name) {
-      state.pickedFood = null;
-      render();
-      return;
-    }
-    state.pickedFood = allFoods().find((food) => food.n === name);
-    state.fields['food-amount'] = String(state.pickedFood.p);
-    render();
-    find('#food-amount').focus();
-    find('#food-amount').select();
-  },
-
-  addFood() {
-    const food = state.pickedFood;
-    if (!food) return;
-    const grams = parseNumber(state.fields['food-amount'] ?? food.p);
-    if (!grams) {
-      askFor('Enter an amount in grams.', 'food-amount');
-      return;
-    }
-    const meal = selectedMeal();
-    state.meal = meal;
-    state.pickedFood = null;
-    clearFields('food-search', 'food-amount');
-    updateDay(state.date, (day) => {
-      const entry = { id: createId(), n: food.n, g: grams, m: meal, v: food.v };
-      day.foods = [...(day.foods || []), entry];
-    });
-    showToast(t('{food} added to {meal}.', { food: t(food.n), meal: inSentence(MEALS[meal]) }));
-    find('#food-search')?.focus({ preventScroll: true });
-  },
-
-  createFood() {
-    const name = readField('own-food-name').slice(0, 60);
-    const nutrientIds = NUTRIENTS.map((_, index) => `own-food-${index}`);
-    if (!name) {
-      askFor('Give the food a name.', 'own-food-name');
-      return;
-    }
-    if (!parseNumber(readField(nutrientIds[CALORIES]))) {
-      askFor('Enter the calories per 100 g.', nutrientIds[CALORIES]);
-      return;
-    }
-    const values = nutrientIds.map((id) => parseNumber(readField(id)));
-    const food = { n: name, p: 100, v: values };
-    clearFields('own-food-name', ...nutrientIds);
-    state.pickedFood = food;
-    state.fields['food-search'] = name;
-    state.fields['food-amount'] = '100';
-    updateSettings((draft) => {
-      const otherFoods = (draft.foods || []).filter((existing) => existing.n !== name);
-      draft.foods = [food, ...otherFoods];
-    });
-    showToast(t('Saved. Now enter the amount.'));
-  },
-
-  deleteFood(id) {
-    const remove = (day) => {
-      day.foods = withoutId(day.foods, id);
-    };
-    updateDayWithUndo(state.date, remove, t('Entry deleted.'));
-  },
-
-  copyPreviousDay() {
-    const foods = dayEntry(addDays(state.date, -1)).foods || [];
-    if (!foods.length) {
-      showToast(t('Nothing was logged on the previous day.'));
-      return;
-    }
-    const addCopies = (day) => {
-      const copies = foods.map((food) => ({ ...food, id: createId() }));
-      day.foods = [...(day.foods || []), ...copies];
-    };
-    const message = t('{entries} copied.', {
-      entries: plural(foods.length, 'entry', 'entries'),
-    });
-    updateDayWithUndo(state.date, addCopies, message);
   },
 };
 
@@ -616,7 +506,7 @@ const settingsActions = {
 const ACTIONS = {
   ...navigationActions,
   ...chartActions,
-  ...nutritionActions,
+  ...mealActions,
   ...habitActions,
   ...trainingActions,
   ...studyActions,
@@ -631,16 +521,7 @@ const ACTIONS = {
 /* Some inputs run these functions with every movement: data-live="name" */
 
 const CHANGES = {
-  foodAmount(input) {
-    const grams = parseNumber(input.value);
-    if (!grams) {
-      render();
-      return;
-    }
-    updateDay(state.date, (day) => {
-      day.foods.find((food) => food.id === input.dataset.value).g = grams;
-    });
-  },
+  ...mealChanges,
 
   strengthExercise(input) {
     state.strengthExercise = input.value;

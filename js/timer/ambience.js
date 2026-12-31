@@ -367,6 +367,95 @@ function playMusic(context, output) {
   });
 }
 
+/* ---------- Music for breaks ---------- */
+
+/* Warm seventh chords as MIDI numbers, each for one bar */
+const COSY_BARS = [
+  { bass: 41, chord: [57, 60, 64, 67], melody: [72, 74, 76, 79] },
+  { bass: 40, chord: [55, 59, 62, 67], melody: [71, 74, 76, 79] },
+  { bass: 38, chord: [53, 57, 60, 64], melody: [69, 72, 74, 77] },
+  { bass: 43, chord: [53, 57, 59, 64], melody: [69, 71, 74, 76] },
+  { bass: 36, chord: [55, 59, 62, 64], melody: [67, 71, 74, 76] },
+  { bass: 45, chord: [55, 60, 64, 67], melody: [72, 74, 76, 79] },
+  { bass: 38, chord: [53, 57, 60, 65], melody: [69, 72, 74, 77] },
+  { bass: 43, chord: [53, 57, 60, 62], melody: [67, 69, 72, 74] },
+];
+const COSY_BEAT = 60 / 72; // seconds
+const COSY_SWING = 0.62; // where the second half of a beat begins
+
+/** A soft note like that of an electric piano: a struck tone that rings with its octave. */
+function playPianoNote(context, output, { time, midiNumber, length, volume, pan }) {
+  const frequency = noteFrequency(midiNumber);
+  const note = { time, attack: 0.012, pan };
+  playNote(context, output, { ...note, frequency, type: 'triangle', length, volume });
+  playNote(context, output, {
+    ...note,
+    frequency: frequency * 2.002,
+    length: length * 0.45,
+    volume: volume * 0.3,
+  });
+}
+
+/** Relaxed chords with a gentle swing, a round bass and a few single notes on top. */
+function playCosyMusic(context, output) {
+  const softener = context.createBiquadFilter();
+  softener.type = 'lowpass';
+  softener.frequency.value = 1900;
+  softener.connect(output);
+  const room = context.createGain();
+  room.gain.value = 0.7;
+  softener.connect(createReverb(context, 1.6)).connect(room).connect(output);
+
+  let barIndex = 0;
+  return planAhead(context, (barTime) => {
+    const { bass, chord, melody } = COSY_BARS[barIndex % COSY_BARS.length];
+    barIndex += 1;
+    // A person never plays exactly on the beat
+    const timeOf = (beat) => barTime + beat * COSY_BEAT + randomBetween(0, 0.022);
+
+    const playChord = (beat, length, volume) =>
+      chord.forEach((midiNumber, index) => {
+        playPianoNote(context, softener, {
+          time: timeOf(beat) + index * 0.018,
+          midiNumber,
+          length,
+          volume,
+          pan: (index - 1.5) * 0.22,
+        });
+      });
+    playChord(0, 3, 0.05);
+    playChord(pickRandom([1 + COSY_SWING, 2 + COSY_SWING]), 1.9, 0.032);
+
+    const playBass = (beat, midiNumber, volume) =>
+      playNote(context, softener, {
+        time: timeOf(beat),
+        frequency: noteFrequency(midiNumber),
+        attack: 0.03,
+        length: 1.7,
+        volume,
+      });
+    playBass(0, bass, 0.16);
+    playBass(2, bass + 7, 0.1);
+
+    const phrase = pickRandom([
+      [],
+      [1, 1 + COSY_SWING, 3],
+      [2, 2 + COSY_SWING],
+      [1 + COSY_SWING, 3],
+    ]);
+    phrase.forEach((beat) => {
+      playPianoNote(context, softener, {
+        time: timeOf(beat),
+        midiNumber: pickRandom(melody),
+        length: 1.8,
+        volume: randomBetween(0.035, 0.055),
+        pan: randomBetween(-0.3, 0.3),
+      });
+    });
+    return 4 * COSY_BEAT;
+  });
+}
+
 /* ---------- Catalog ---------- */
 
 const together =
@@ -376,7 +465,19 @@ const together =
     return () => stops.forEach((stop) => stop());
   };
 
+const cosyFire = [
+  { createBuffer: createCrackling, filters: [['lowpass', 5000, 0.5]], volume: 0.16 },
+  { source: brownNoise, filters: [['lowpass', 260]], volume: 0.07 },
+];
+
+/* Heard during breaks instead of the chosen sound, as a change from the study time */
+const BREAK_AMBIENCE = 'break';
+
 const AMBIENCES = {
+  [BREAK_AMBIENCE]: {
+    name: 'Cosy break music',
+    start: together(playCosyMusic, playLoops(cosyFire)),
+  },
   music: { name: 'Calm music', start: playMusic },
   rain: {
     name: 'Rain',

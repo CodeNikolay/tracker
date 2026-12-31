@@ -75,7 +75,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   color: inherit;
   font: inherit;
 }
@@ -149,6 +150,7 @@ button:disabled {
 
 input,
 select,
+textarea,
 .dropdown-button {
   width: 100%;
   min-height: 38px;
@@ -158,7 +160,13 @@ select,
   background: var(--background);
 }
 
-input::placeholder {
+textarea {
+  padding: 9px 12px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
   color: var(--text-faint);
   opacity: 1;
 }
@@ -218,7 +226,8 @@ td:first-child {
     min-height: 44px;
   }
 
-  input {
+  input,
+  textarea {
     font-size: 16px; /* smaller text makes phones zoom in */
   }
 

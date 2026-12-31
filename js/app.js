@@ -36,7 +36,8 @@ document.addEventListener('keydown', (event) => {
   else if (key === 'Enter' && target.dataset?.enter) ACTIONS[target.dataset.enter]();
   if (key !== 'Escape') return;
 
-  if (!timer.isOpen) closeSidebarOnPhone();
+  if (isDialogOpen()) leaveDialog();
+  else if (!timer.isOpen) closeSidebarOnPhone();
   else if (timer.element.classList.contains('choosing-scene')) ACTIONS.toggleSceneList();
   else closeTimer();
 });

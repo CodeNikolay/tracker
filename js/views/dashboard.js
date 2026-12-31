@@ -11,7 +11,7 @@ function trainingSummary(day) {
       .map((sport) => `${escapeHtml(t(sport.n))}, ${formatNumber(sport.min)} min`)
       .join(' · ');
   }
-  return t('No training logged yet');
+  return '';
 }
 
 function todayCard(day, goals) {
@@ -40,7 +40,7 @@ function todayCard(day, goals) {
       <div class="meters">${meters.join('')}</div>
       <div class="card-section stack">
         ${waterControl(day, goals)}
-        <span>${trainingSummary(day)}</span>
+        ${hasTraining(day) ? `<span>${trainingSummary(day)}</span>` : ''}
       </div>
     </section>`;
 }
