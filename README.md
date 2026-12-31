@@ -82,7 +82,7 @@ The settings page is at the bottom of the sidebar. The choices are kept per brow
 
 By default a session has three hours of study in four rounds of 45 minutes, with three breaks of 10 minutes. Study time, break and rounds can be changed in the timer.
 
-Most pictures have a hiking trail with a start, three checkpoints and a destination, for example a camp, a hut and a summit cross. The dot walks from one place to the next while you study and rests at a checkpoint during each break. The reading room, the campervan and the snow globe have no trail, there the scene itself plays.
+Most pictures have a hiking trail with a start, three checkpoints and a destination, for example a camp, a hut and a summit cross. The dot walks from one place to the next while you study and rests at a checkpoint during each break. The reading room, the campervan, the snow globe and the frozen island have no trail, there the scene itself plays.
 
 While a session runs, the picture is also on the dashboard. Pause, resume and end are next to the clock, on the small picture and in full screen.
 
