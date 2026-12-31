@@ -176,5 +176,6 @@ function settingsView() {
     </div>
     ${appearanceCard()}
     ${installationCard()}
-    <div class="columns">${languageCard()}${soundCard()}</div>`;
+    <div class="columns">${languageCard()}${soundCard()}</div>
+    ${backupCard()}`;
 }

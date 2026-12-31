@@ -676,3 +676,24 @@ input[type='range'] {
     flex-direction: column;
   }
 }
+
+/* ---------- Account ---------- */
+
+.account-form {
+  max-width: 420px;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}

@@ -19,6 +19,7 @@ index.html            page frame, loads the styles and scripts
 manifest.webmanifest  name, icons and colours of the installed app
 service-worker.js     lets the installed app start without internet
 icons/                icon of the app
+supabase/             tables and rules of the database
 css/
   themes.css          colours of all themes, light and dark
   base.css            typography, buttons, form fields
@@ -35,6 +36,10 @@ js/
   icons.js
   data/               foods, nutrients, exercises, pictures, sample data
   store.js            app state, reading and saving entries
+  account/            signing in (account.js), exchange with the server (sync.js),
+                      combining changes (merge.js), Supabase project (config.js)
+  backup.js           file with all entries
+  vendor/             library of Supabase
   installation.js     installing the app and saving its pictures on the device
   calculations.js     goals and everything derived from the entries
   components.js       building blocks shared by the views
@@ -119,7 +124,25 @@ The contour maps and some of the block worlds are computed from real elevation d
 
 ## Storage
 
+- **Without an account:** in the browser's `localStorage`, so only in that browser and at that address.
+- **With an account:** in the Supabase project named in `js/account/config.js`, and as a copy on the device.
 - **As an artifact on claude.ai:** in the artifact's database.
-- **Everywhere else:** in the browser's `localStorage`, so only in that browser and at that address.
 
-The two are not synchronised.
+Entries made without an account can be added to an account after signing in. A backup file in the settings moves entries between all of these.
+
+## Accounts
+
+Anybody can create an account with an e-mail address and a password. The entries then belong to the account and are the same on every device. Accounts need the web address of the app, they are not offered when `index.html` is opened from the disk.
+
+- Changes are saved on the device at once and sent about a second later. Without internet they follow as soon as there is a connection.
+- Every document has a version number. If two devices have changed the same day, both changes are combined (`js/account/merge.js`).
+- The rules in the database decide who may read what: every account only its own documents, visitors nothing. The key in the code is public by design. The secret key of the project must never be added to this repository.
+
+Setting up a Supabase project:
+
+1. Run `supabase/schema.sql` in the SQL editor. It can be run again after changes.
+2. Under Authentication, URL Configuration, enter the address of the app as Site URL and as Redirect URL, for example `https://codenikolay.github.io/tracker/`.
+3. For other users than the own team, set up an own SMTP server under Authentication, Emails. The built-in one only sends to members of the project.
+4. Enter the project URL and the publishable key in `js/account/config.js`, and the contact of the operator for the privacy page.
+
+To update the library, replace `js/vendor/supabase.js` with `dist/umd/supabase.js` from the npm package `@supabase/supabase-js`.

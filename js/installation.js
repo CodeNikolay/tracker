@@ -156,13 +156,18 @@ function savePicturesButton() {
     </button>`;
 }
 
+const entriesNote = () =>
+  isSignedIn()
+    ? t('Sign in with the same account on every device to see the same entries.')
+    : t('Your entries stay on this device. With an account they are the same on every device.');
+
 function installationCard() {
   if (!canBeInstalled) return '';
   return `
     <section class="card stack">
       <h2>${t('App')}</h2>
       ${installationState()}
-      <small>${t('Your entries stay on this device. Other devices and browsers do not see them.')}</small>
+      <small>${entriesNote()}</small>
       <div class="setting">
         <h3>${t('Without internet')}</h3>
         <p>${t('The app also starts without internet. Pictures of the timer are available once you have seen them, or all of them after a download of about 30 MB.')}</p>

@@ -11,7 +11,9 @@ document.addEventListener('input', ({ target }) => {
     CHANGES[target.dataset.live](target);
     return;
   }
-  const keepsText = target.id && (!target.dataset.change || target.id === 'set-exercise');
+  const isSecret = target.type === 'password' || target.type === 'file';
+  const keepsText =
+    target.id && !isSecret && (!target.dataset.change || target.id === 'set-exercise');
   if (!keepsText) return;
   state.fields[target.id] = target.value;
   if (target.id === 'food-search') find('#food-results').innerHTML = foodResults();
@@ -19,6 +21,13 @@ document.addEventListener('input', ({ target }) => {
 
 document.addEventListener('change', ({ target }) => {
   CHANGES[target.dataset.change]?.(target);
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (!form.dataset.submit) return;
+  event.preventDefault();
+  FORMS[form.dataset.submit](Object.fromEntries(new FormData(form)));
 });
 
 document.addEventListener('keydown', (event) => {

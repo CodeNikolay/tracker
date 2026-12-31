@@ -8,6 +8,8 @@ const VIEWS = {
   habits: habitsView,
   profile: profileView,
   settings: settingsView,
+  account: accountView,
+  privacy: privacyView,
 };
 
 const SIDEBAR_VIEWS = [
@@ -17,17 +19,23 @@ const SIDEBAR_VIEWS = [
 ];
 
 const BOTTOM_VIEWS = [
+  { id: 'account', name: 'Account', icon: 'account' },
   { id: 'profile', name: 'Profile and goals', icon: 'profile' },
   { id: 'settings', name: 'Settings', icon: 'settings' },
 ];
+
+/** Accounts need the web address of the app. */
+const bottomViews = () => BOTTOM_VIEWS.filter(({ id }) => id !== 'account' || canHaveAccount());
 
 function sidebarButton(view) {
   const isCurrent = state.view === view.id;
   return `
     <button data-action="openView" data-value="${view.id}" ${isCurrent ? 'aria-current="page"' : ''}>
-      ${icon(view.icon)}<span>${t(view.name)}</span>
+      ${icon(view.icon)}<span>${t(viewName(view))}</span>
     </button>`;
 }
+
+const viewName = ({ id, name }) => (id === 'account' && !isSignedIn() ? 'Sign in' : name);
 
 function renderSidebar() {
   find('#sidebar').innerHTML = `
@@ -44,9 +52,11 @@ function renderSidebar() {
       ${SIDEBAR_VIEWS.map(sidebarButton).join('')}
     </nav>
     <nav class="sidebar-bottom" aria-label="${t('Settings')}">
-      ${BOTTOM_VIEWS.map(sidebarButton).join('')}
+      ${bottomViews().map(sidebarButton).join('')}
     </nav>`;
 }
+
+const VIEWS_WITHOUT_DIARY = ['profile', 'settings', 'account', 'privacy'];
 
 function sampleDataNotice() {
   const button = hasOwnDiary()
@@ -54,12 +64,16 @@ function sampleDataNotice() {
     : `<button class="secondary" data-action="openView" data-value="profile">
         ${t('Start with your own data')}
       </button>`;
+  const signIn =
+    canHaveAccount() && !isSignedIn()
+      ? `<button class="secondary" data-action="openView" data-value="account">${t('Sign in')}</button>`
+      : '';
   return `
     <div class="notice">
       <span>
         ${t('You are viewing sample data. Try anything you like, nothing is saved here.')}
       </span>
-      ${button}
+      <span class="row">${signIn}${button}</span>
     </div>`;
 }
 
@@ -72,7 +86,7 @@ function render({ scrollToTop = false } = {}) {
   closeDropdown();
   renderSidebar();
 
-  const showsSampleNotice = state.isDemo && !['profile', 'settings'].includes(state.view);
+  const showsSampleNotice = state.isDemo && !VIEWS_WITHOUT_DIARY.includes(state.view);
   content.innerHTML = `
     ${showsSampleNotice ? sampleDataNotice() : ''}
     ${state.notice ? `<p class="muted">${t(state.notice)}</p>` : ''}

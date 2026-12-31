@@ -606,6 +606,11 @@ const settingsActions = {
   listen: previewAmbience,
   installApp,
   savePictures,
+  downloadBackup,
+
+  chooseBackup() {
+    find('#backup-file').click();
+  },
 };
 
 const ACTIONS = {
@@ -618,6 +623,7 @@ const ACTIONS = {
   ...timerActions,
   ...profileActions,
   ...settingsActions,
+  ...accountActions,
 };
 
 /* ---------- Changed inputs ---------- */
@@ -645,6 +651,12 @@ const CHANGES = {
     setPreference('ambience', input.value);
     if (state.view === 'settings') previewAmbience();
     updateSound();
+  },
+
+  backupFile(input) {
+    const [file] = input.files;
+    input.value = '';
+    if (file) readBackup(file);
   },
 
   volume(input) {

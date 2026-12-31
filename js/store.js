@@ -36,7 +36,7 @@ const state = {
 let ownData = {};
 let sampleData = {};
 let isStorageReady = false;
-let remoteStorage = null; // only set when the app runs as an artifact on claude.ai
+let remoteStorage = null; // set with an account (js/account/) and as an artifact on claude.ai
 
 /* ---------- Reading ---------- */
 
@@ -125,8 +125,12 @@ function useLocalStorage(notice = '') {
 
 async function loadData() {
   sampleData = createSampleData();
-  if (window.claude?.use) await connectArtifactStorage();
-  else useLocalStorage();
+  if (window.claude?.use) {
+    await connectArtifactStorage();
+    return;
+  }
+  if (!openLastAccount()) useLocalStorage();
+  startAccount();
 }
 
 /* ---------- Storage of a claude.ai artifact ---------- */

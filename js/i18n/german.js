@@ -379,8 +379,10 @@ const GERMAN = {
     'Auf iPhone und iPad: Öffne diese Seite in Safari, tippe auf Teilen und dann auf „Zum Home-Bildschirm“.',
   'In Chrome and Edge: use the install icon in the address bar. In Safari on the Mac: File, then “Add to Dock”.':
     'In Chrome und Edge: Nutze das Installieren-Symbol in der Adressleiste. In Safari am Mac: Ablage, dann „Zum Dock hinzufügen“.',
-  'Your entries stay on this device. Other devices and browsers do not see them.':
-    'Deine Einträge bleiben auf diesem Gerät. Andere Geräte und Browser sehen sie nicht.',
+  'Your entries stay on this device. With an account they are the same on every device.':
+    'Deine Einträge bleiben auf diesem Gerät. Mit einem Konto sind sie auf jedem Gerät gleich.',
+  'Sign in with the same account on every device to see the same entries.':
+    'Melde dich auf jedem Gerät mit demselben Konto an, dann siehst du überall dieselben Einträge.',
   'Without internet': 'Ohne Internet',
   'The app also starts without internet. Pictures of the timer are available once you have seen them, or all of them after a download of about 30 MB.':
     'Die App startet auch ohne Internet. Bilder des Timers sind verfügbar, sobald du sie einmal gesehen hast, oder alle nach einem Download von etwa 30 MB.',
@@ -390,4 +392,118 @@ const GERMAN = {
   'All pictures are saved on this device.': 'Alle Bilder sind auf diesem Gerät gespeichert.',
   'The pictures could not be saved. Is there a connection to the internet?':
     'Die Bilder konnten nicht gespeichert werden. Besteht eine Verbindung zum Internet?',
+
+  Account: 'Konto',
+  'Sign in': 'Anmelden',
+  'Signed in': 'Angemeldet',
+  'Sign out': 'Abmelden',
+  'Create account': 'Konto erstellen',
+  'I already have an account': 'Ich habe schon ein Konto',
+  'Forgot password?': 'Passwort vergessen?',
+  'Send link': 'Link senden',
+  Back: 'Zurück',
+  Cancel: 'Abbrechen',
+  'E-mail address': 'E-Mail-Adresse',
+  Password: 'Passwort',
+  'New password (at least {count} characters)': 'Neues Passwort (mindestens {count} Zeichen)',
+  'Choose a new password': 'Neues Passwort wählen',
+  'Save password': 'Passwort speichern',
+  'Change password': 'Passwort ändern',
+  'I agree that my entries, including health data such as weight and nutrition, are stored in my account.':
+    'Ich bin einverstanden, dass meine Einträge in meinem Konto gespeichert werden, auch Gesundheitsdaten wie Gewicht und Ernährung.',
+  'About privacy': 'Mehr zum Datenschutz',
+  'Your entries belong to your account and are the same on every device.':
+    'Deine Einträge gehören zu deinem Konto und sind auf jedem Gerät gleich.',
+  'With an account your entries are the same on every device. Without one they stay in this browser.':
+    'Mit einem Konto sind deine Einträge auf jedem Gerät gleich. Ohne Konto bleiben sie in diesem Browser.',
+  'Accounts only work on the web address of the app.':
+    'Konten funktionieren nur an der Internetadresse der App.',
+  'Please sign in again, so that your changes reach your account.':
+    'Bitte melde dich erneut an, damit deine Änderungen in dein Konto kommen.',
+  'Everything is saved in your account.': 'Alles ist in deinem Konto gespeichert.',
+  'Saving …': 'Speichert …',
+  'No connection. Your changes are on this device and follow later.':
+    'Keine Verbindung. Deine Änderungen sind auf diesem Gerät und werden später übertragen.',
+  'The server does not accept the changes at the moment. They stay on this device.':
+    'Der Server nimmt die Änderungen gerade nicht an. Sie bleiben auf diesem Gerät.',
+  'Some changes are not in your account yet. If you sign out now, they are lost.':
+    'Einige Änderungen sind noch nicht in deinem Konto. Wenn du dich jetzt abmeldest, gehen sie verloren.',
+  'Stay signed in': 'Angemeldet bleiben',
+  'Sign out anyway': 'Trotzdem abmelden',
+  'When you sign out, your entries are removed from this device. They stay in your account.':
+    'Beim Abmelden werden deine Einträge von diesem Gerät entfernt. In deinem Konto bleiben sie.',
+  'Entries on this device': 'Einträge auf diesem Gerät',
+  'This browser still has entries that were made without an account. Do you want to add them to your account?':
+    'In diesem Browser gibt es noch Einträge, die ohne Konto entstanden sind. Möchtest du sie in dein Konto übernehmen?',
+  'Add to my account': 'In mein Konto übernehmen',
+  'The entries of this device are now in your account.':
+    'Die Einträge dieses Geräts sind jetzt in deinem Konto.',
+  'Delete account': 'Konto löschen',
+  'Keep account': 'Konto behalten',
+  'Delete for good': 'Endgültig löschen',
+  'Your account and all its entries are deleted at once and for good. Save a backup before, if you want to keep them.':
+    'Dein Konto und alle Einträge werden sofort und endgültig gelöscht. Speichere vorher eine Sicherung, wenn du sie behalten möchtest.',
+  'Your account and all its entries are deleted.': 'Dein Konto und alle Einträge sind gelöscht.',
+  'You are signed out.': 'Du bist abgemeldet.',
+  'Your new password is saved.': 'Dein neues Passwort ist gespeichert.',
+  'Your entries are loading …': 'Deine Einträge werden geladen …',
+  'Your entries could not be loaded. The app keeps trying.':
+    'Deine Einträge konnten nicht geladen werden. Die App versucht es weiter.',
+  'This device has no space left. Changes are only saved with internet.':
+    'Auf diesem Gerät ist kein Platz mehr. Änderungen werden nur mit Internet gespeichert.',
+  'The password needs at least {count} characters.':
+    'Das Passwort braucht mindestens {count} Zeichen.',
+  'Almost done: we have sent an e-mail to {email}. Open the link in it, then you can sign in. If you already have an account, sign in right away.':
+    'Fast fertig: Wir haben eine E-Mail an {email} geschickt. Öffne den Link darin, dann kannst du dich anmelden. Falls du schon ein Konto hast, melde dich direkt an.',
+  'If there is an account for {email}, an e-mail with a link for a new password is on its way.':
+    'Falls es für {email} ein Konto gibt, ist eine E-Mail mit einem Link für ein neues Passwort unterwegs.',
+  'The e-mail address or the password is wrong.':
+    'Die E-Mail-Adresse oder das Passwort ist falsch.',
+  'Please confirm your e-mail address first. The link is in your inbox.':
+    'Bitte bestätige zuerst deine E-Mail-Adresse. Der Link ist in deinem Postfach.',
+  'There is already an account with this address. Please sign in.':
+    'Mit dieser Adresse gibt es schon ein Konto. Bitte melde dich an.',
+  'This e-mail address is not accepted.': 'Diese E-Mail-Adresse wird nicht angenommen.',
+  'The app cannot send e-mails to this address yet.':
+    'Die App kann an diese Adresse noch keine E-Mails senden.',
+  'This password is too easy to guess. Please choose another one.':
+    'Dieses Passwort ist zu leicht zu erraten. Bitte wähle ein anderes.',
+  'This is already your password.': 'Das ist schon dein Passwort.',
+  'New accounts cannot be created at the moment.':
+    'Im Moment können keine neuen Konten erstellt werden.',
+  'Too many e-mails were sent. Please try again in an hour.':
+    'Es wurden zu viele E-Mails verschickt. Bitte versuche es in einer Stunde noch einmal.',
+  'Too many attempts. Please wait a few minutes.':
+    'Zu viele Versuche. Bitte warte ein paar Minuten.',
+  'This link is no longer valid. Please ask for a new one.':
+    'Dieser Link gilt nicht mehr. Bitte fordere einen neuen an.',
+  'There is no connection to the server.': 'Es gibt keine Verbindung zum Server.',
+  'That did not work. Please try again later.':
+    'Das hat nicht geklappt. Bitte versuche es später noch einmal.',
+
+  Backup: 'Sicherung',
+  'A file with all your entries. Restoring adds what is missing, entries that you already have stay as they are.':
+    'Eine Datei mit allen deinen Einträgen. Beim Einspielen wird ergänzt, was fehlt. Vorhandene Einträge bleiben, wie sie sind.',
+  'Save backup': 'Sicherung speichern',
+  'Restore backup': 'Sicherung einspielen',
+  'This file is not a backup of the tracker.': 'Diese Datei ist keine Sicherung des Trackers.',
+  'The backup is restored.': 'Die Sicherung ist eingespielt.',
+  'Everything from the backup is already in your diary.':
+    'Alles aus der Sicherung ist schon in deinem Tagebuch.',
+
+  Privacy: 'Datenschutz',
+  Contact: 'Kontakt',
+  'Back to the account': 'Zurück zum Konto',
+  'Without an account': 'Ohne Konto',
+  'Your entries stay in this browser. Nobody else receives them.':
+    'Deine Einträge bleiben in diesem Browser. Niemand sonst bekommt sie.',
+  'With an account': 'Mit Konto',
+  'Your e-mail address, your password in a form that cannot be read, and your entries are stored in a database at Supabase, so that they are the same on all your devices. This includes health data such as weight and nutrition. They are used for nothing else and are not passed on. Other users cannot see them. The person who runs this page can technically access them.':
+    'Deine E-Mail-Adresse, dein Passwort in nicht lesbarer Form und deine Einträge werden in einer Datenbank bei Supabase gespeichert, damit sie auf allen deinen Geräten gleich sind. Dazu gehören Gesundheitsdaten wie Gewicht und Ernährung. Sie werden für nichts anderes verwendet und nicht weitergegeben. Andere Nutzer können sie nicht sehen. Wer diese Seite betreibt, kann technisch darauf zugreifen.',
+  Deleting: 'Löschen',
+  'You can delete your account with all its entries on the account page at any time, and save all entries as a file in the settings.':
+    'Du kannst dein Konto mit allen Einträgen jederzeit auf der Kontoseite löschen und alle Einträge in den Einstellungen als Datei speichern.',
+  'Other services': 'Andere Dienste',
+  'This page is delivered by GitHub Pages and loads its fonts from Google Fonts. Like with every page, both receive your IP address. There is no advertising and no tracking.':
+    'Diese Seite wird von GitHub Pages ausgeliefert und lädt ihre Schriften von Google Fonts. Wie bei jeder Seite erhalten beide deine IP-Adresse. Es gibt keine Werbung und kein Tracking.',
 };
