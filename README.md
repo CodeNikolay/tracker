@@ -16,6 +16,9 @@ Then open <http://localhost:8000>. Entries belong to the address they were made 
 
 ```
 index.html            page frame, loads the styles and scripts
+manifest.webmanifest  name, icons and colours of the installed app
+service-worker.js     lets the installed app start without internet
+icons/                icon of the app
 css/
   themes.css          colours of all themes, light and dark
   base.css            typography, buttons, form fields
@@ -32,6 +35,7 @@ js/
   icons.js
   data/               foods, nutrients, exercises, pictures, sample data
   store.js            app state, reading and saving entries
+  installation.js     installing the app and saving its pictures on the device
   calculations.js     goals and everything derived from the entries
   components.js       building blocks shared by the views
   dropdown.js, calendar.js
@@ -69,6 +73,16 @@ How it works: a click on an element with `data-action="name"` runs the function 
 To add a chart, append an entry to `CHARTS` in `js/charts/catalog.js`. To add a page, create a file in `js/views/`, load it in `index.html` and register it in `js/render.js`.
 
 The fonts are loaded from Google Fonts. Without an internet connection, system fonts are used.
+
+## Installable app
+
+On a web address with `https`, or on `localhost`, the tracker can be installed on phones and computers (a progressive web app). The settings show how. Installed or not, it then also starts without internet: with a connection every file comes from the server and a copy is kept, without one the copies are used. New versions therefore appear with the next start, there is no version number to raise. Pictures of the timer are kept once they have been shown, or all at once with a button in the settings.
+
+Opened from the disk or as an artifact, the app works as before, only without these additions.
+
+To put it online, any host for static files will do. There is no build command, the project folder itself is what is published. All paths are relative, so a subfolder works too.
+
+Entries belong to the web address they were made at. If the address changes, they do not move along.
 
 ## Settings
 

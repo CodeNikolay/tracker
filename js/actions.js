@@ -604,6 +604,8 @@ const settingsActions = {
   },
 
   listen: previewAmbience,
+  installApp,
+  savePictures,
 };
 
 const ACTIONS = {

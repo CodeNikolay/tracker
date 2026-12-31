@@ -175,5 +175,6 @@ function settingsView() {
       <p class="muted">${t('They apply to this device.')}</p>
     </div>
     ${appearanceCard()}
+    ${installationCard()}
     <div class="columns">${languageCard()}${soundCard()}</div>`;
 }

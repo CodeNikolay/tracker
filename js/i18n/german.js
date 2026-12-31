@@ -369,4 +369,25 @@ const GERMAN = {
   'Sound of the timer': 'Klang des Timers',
   Listen: 'Anhören',
   'Signals at start, breaks and end': 'Signaltöne bei Start, Pausen und Ende',
+
+  App: 'App',
+  'Install app': 'App installieren',
+  'You are using the installed app.': 'Du benutzt die installierte App.',
+  'Installed. Open the app from your home screen or your programs.':
+    'Installiert. Öffne die App über deinen Startbildschirm oder deine Programme.',
+  'On the iPhone and iPad: open this page in Safari, tap Share and then “Add to Home Screen”.':
+    'Auf iPhone und iPad: Öffne diese Seite in Safari, tippe auf Teilen und dann auf „Zum Home-Bildschirm“.',
+  'In Chrome and Edge: use the install icon in the address bar. In Safari on the Mac: File, then “Add to Dock”.':
+    'In Chrome und Edge: Nutze das Installieren-Symbol in der Adressleiste. In Safari am Mac: Ablage, dann „Zum Dock hinzufügen“.',
+  'Your entries stay on this device. Other devices and browsers do not see them.':
+    'Deine Einträge bleiben auf diesem Gerät. Andere Geräte und Browser sehen sie nicht.',
+  'Without internet': 'Ohne Internet',
+  'The app also starts without internet. Pictures of the timer are available once you have seen them, or all of them after a download of about 30 MB.':
+    'Die App startet auch ohne Internet. Bilder des Timers sind verfügbar, sobald du sie einmal gesehen hast, oder alle nach einem Download von etwa 30 MB.',
+  'Save all pictures': 'Alle Bilder speichern',
+  'Save pictures again': 'Bilder erneut speichern',
+  'Saving … {percent} %': 'Speichert … {percent} %',
+  'All pictures are saved on this device.': 'Alle Bilder sind auf diesem Gerät gespeichert.',
+  'The pictures could not be saved. Is there a connection to the internet?':
+    'Die Bilder konnten nicht gespeichert werden. Besteht eine Verbindung zum Internet?',
 };

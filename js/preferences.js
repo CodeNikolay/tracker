@@ -122,6 +122,9 @@ function applyAppearance() {
   root.dataset.mode = mode;
   root.dataset.theme = currentTheme().id;
   applyOwnAccent(root, mode);
+  // The frame of the window and the status bar of a phone take the colour of the page
+  const themeColour = document.querySelector('meta[name="theme-color"]');
+  if (themeColour) [themeColour.content] = currentTheme()[mode];
 
   const font = currentFont();
   root.style.setProperty('--heading-font', font.heading);

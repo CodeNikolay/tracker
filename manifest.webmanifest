@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "My Tracker",
+  "short_name": "Tracker",
+  "description": "Dashboard, nutrition tracker and study timer in one app.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131211",
+  "theme_color": "#131211",
+  "categories": ["productivity", "health", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Study timer", "url": "./#study" },
+    { "name": "Nutrition", "url": "./#nutrition" }
+  ]
+}

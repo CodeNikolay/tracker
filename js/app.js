@@ -76,3 +76,4 @@ translatePage();
 readViewFromAddress();
 closeSidebarOnPhone();
 loadData();
+startServiceWorker();
