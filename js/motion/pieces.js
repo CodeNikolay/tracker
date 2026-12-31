@@ -1,7 +1,7 @@
 /*
- * Light things that drift through the air: snow, leaves, petals and so on. Everything answers to
- * the wind and to the pointer in its own way: a snowflake is blown away at once, a leaf tumbles,
- * an egg only starts to roll and a firefly darts off and goes dark.
+ * Light things that drift through the air: snow, leaves, petals and so on. Everything drifts
+ * with the wind. Behind the page it also gives way to the pointer, gently and each in its own way:
+ * a snowflake is carried along, a leaf turns, an egg starts to roll and a firefly goes dark.
  *
  * Lengths and speeds are measured in CSS pixels, or in the unit of the surface.
  *
@@ -9,20 +9,18 @@
  * swing        how far a piece drifts to the sides on its own
  * windShare    speed that a steady wind gives it
  * lightness    speed that a strong draught of the pointer gives it
- * calming      seconds until it has lost that speed again
  * spins        turns slowly all the time
  * tumbles      turns over in the air, so that it is seen from the edge now and then
  * excited      what the pointer changes besides the speed: rolls, swells, flares or hides
  */
 const PIECE_KINDS = {
-  snow: { draw: drawFlake, fall: 26, swing: 22, windShare: 34, lightness: 620, calming: 0.9 },
+  snow: { draw: drawFlake, fall: 26, swing: 22, windShare: 34, lightness: 60 },
   crystals: {
     draw: drawCrystal,
     fall: 17,
     swing: 26,
     windShare: 30,
-    lightness: 560,
-    calming: 1,
+    lightness: 55,
     spins: true,
   },
   leaves: {
@@ -30,8 +28,7 @@ const PIECE_KINDS = {
     fall: 27,
     swing: 46,
     windShare: 40,
-    lightness: 430,
-    calming: 0.7,
+    lightness: 50,
     spins: true,
     tumbles: true,
   },
@@ -40,8 +37,7 @@ const PIECE_KINDS = {
     fall: 23,
     swing: 42,
     windShare: 36,
-    lightness: 480,
-    calming: 0.8,
+    lightness: 55,
     spins: true,
     tumbles: true,
   },
@@ -50,8 +46,7 @@ const PIECE_KINDS = {
     fall: 19,
     swing: 24,
     windShare: 6,
-    lightness: 170,
-    calming: 0.5,
+    lightness: 24,
     spins: true,
     excited: 'rolls',
   },
@@ -60,8 +55,7 @@ const PIECE_KINDS = {
     fall: -20,
     swing: 24,
     windShare: 14,
-    lightness: 260,
-    calming: 0.8,
+    lightness: 34,
     excited: 'swells',
   },
   stars: {
@@ -69,8 +63,7 @@ const PIECE_KINDS = {
     fall: 14,
     swing: 16,
     windShare: 6,
-    lightness: 150,
-    calming: 0.8,
+    lightness: 20,
     twinkles: true,
     excited: 'flares',
   },
@@ -79,8 +72,7 @@ const PIECE_KINDS = {
     fall: -8,
     swing: 60,
     windShare: 3,
-    lightness: 520,
-    calming: 0.35,
+    lightness: 60,
     twinkles: true,
     excited: 'hides',
   },
@@ -89,8 +81,7 @@ const PIECE_KINDS = {
     fall: -3,
     swing: 34,
     windShare: 14,
-    lightness: 380,
-    calming: 1.2,
+    lightness: 50,
     twinkles: true,
   },
   embers: {
@@ -98,8 +89,7 @@ const PIECE_KINDS = {
     fall: -46,
     swing: 30,
     windShare: 26,
-    lightness: 420,
-    calming: 0.6,
+    lightness: 50,
     twinkles: true,
   },
   bubbles: {
@@ -107,8 +97,7 @@ const PIECE_KINDS = {
     fall: -38,
     swing: 14,
     windShare: 0,
-    lightness: 210,
-    calming: 0.5,
+    lightness: 30,
   },
 };
 
@@ -118,10 +107,11 @@ function drawFlake(context, piece) {
   else drawDisc(context);
 }
 
-/**
- * `area` is { left, top, width, height }. Pieces that leave it on one side come in again on the
- * other side.
- */
+const PUSH_SECONDS = 0.3; // time in which a piece takes up the speed of the draught
+const CALM_SECONDS = 1.3; // and in which it loses it again
+const LONGEST_BREAK = 5; // seconds until a new piece comes for one that has left
+
+/** `area` is { left, top, width, height }. */
 function createPiece(kind, { area, colours, size: [smallest, largest], speed = 1 }) {
   const share = Math.random();
   return {
@@ -137,33 +127,58 @@ function createPiece(kind, { area, colours, size: [smallest, largest], speed = 1
     pushX: 0,
     pushY: 0,
     excitement: 0,
+    restingSeconds: 0, // a new piece that has not come in yet
   };
 }
 
 function movePiece(piece, kind, area, air, seconds) {
+  if (piece.restingSeconds > 0) {
+    piece.restingSeconds -= seconds;
+    return;
+  }
   const { unit, time } = air;
-  const [draughtX, draughtY] = air.push(piece.x, piece.y);
-  const draught = Math.hypot(draughtX, draughtY);
-  const answer = Math.min(1, seconds * 9);
-  piece.pushX += draughtX * kind.lightness * answer;
-  piece.pushY += draughtY * kind.lightness * answer;
-  const kept = Math.exp(-seconds / kind.calming);
-  piece.pushX *= kept;
-  piece.pushY *= kept;
-  piece.excitement = Math.max(
-    piece.excitement * Math.exp(-seconds / 0.9),
-    Math.min(1, draught * 2),
-  );
+  const [pushX, pushY] = air.push(piece.x, piece.y);
+  const force = Math.min(1, Math.hypot(pushX, pushY));
+  const approach = (value, wanted) => {
+    const duration = force > 0.01 ? PUSH_SECONDS : CALM_SECONDS;
+    return value + (wanted - value) * (1 - Math.exp(-seconds / duration));
+  };
+  piece.pushX = approach(piece.pushX, pushX * kind.lightness);
+  piece.pushY = approach(piece.pushY, pushY * kind.lightness);
+  piece.excitement = approach(piece.excitement, force);
 
   const swing = kind.swing * 0.35 * Math.cos(time * 0.35 + piece.phase);
   const speedX = (kind.windShare * air.wind + swing) * piece.pace + piece.pushX;
   const speedY = kind.fall * piece.pace + piece.pushY;
-  piece.x = wrap(piece.x + speedX * unit * seconds, area.left, area.width);
-  piece.y = wrap(piece.y + speedY * unit * seconds, area.top, area.height);
+  piece.x += speedX * unit * seconds;
+  piece.y += speedY * unit * seconds;
+  if (!isInside(piece, area)) sendNewPiece(piece, kind, area, air);
 
-  const pushedSpin = kind.excited === 'rolls' ? 9 : 2.5;
+  const pushedSpin = kind.excited === 'rolls' ? 4 : 1.2;
   const direction = piece.pushX < 0 ? -1 : 1;
   piece.turn += (piece.spin + direction * piece.excitement * pushedSpin) * seconds;
+}
+
+function isInside({ x, y }, { left, top, width, height }) {
+  return x >= left && x <= left + width && y >= top && y <= top + height;
+}
+
+/**
+ * What has left the area stays away. After a while a new piece comes in from where such things
+ * come: from above, or from below if they rise, and in a steady wind also from its side.
+ */
+function sendNewPiece(piece, kind, area, { wind, isSteady }) {
+  const sideways = Math.abs(kind.windShare * wind) * area.height;
+  const upright = Math.abs(kind.fall) * area.width;
+  const comesFromSide = isSteady && Math.random() * (sideways + upright) < sideways;
+  piece.x = area.left + Math.random() * area.width;
+  piece.y = area.top + Math.random() * area.height;
+  if (comesFromSide) piece.x = wind > 0 ? area.left : area.left + area.width;
+  else piece.y = kind.fall > 0 ? area.top : area.top + area.height;
+  piece.pushX = 0;
+  piece.pushY = 0;
+  piece.excitement = 0;
+  piece.restingSeconds = Math.random() * LONGEST_BREAK;
 }
 
 function wrap(value, start, length) {
@@ -171,6 +186,7 @@ function wrap(value, start, length) {
 }
 
 function drawPiece(context, piece, kind, time, opacity) {
+  if (piece.restingSeconds > 0) return;
   const { x, y, radius, phase, excitement, colour } = piece;
   let size = radius;
   let strength = kind.twinkles ? 0.5 + 0.5 * Math.sin(time * 1.3 + phase * 3) : 1;

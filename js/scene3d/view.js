@@ -10,6 +10,8 @@ const INERTIA = 0.93; // speed that is left after one frame
 const MAX_PIXEL_RATIO = 2;
 const FRAMES_PER_SECOND = 30; // while the scene plays
 
+const WIND_SPEED = 3.4; // in 1/72 of the radius of the scene per second
+
 const LIGHT_COLOURS = {
   dot: [1, 0.86, 0.32],
   dotCore: [1, 0.98, 0.86],
@@ -23,7 +25,6 @@ function createSceneView({ canvas, backdrop, onDraw }) {
   const renderer = createRenderer(canvas);
   if (!renderer) return null;
 
-  const air = createSceneAir(canvas);
   const view = { yaw: 0, pitch: 30, zoom: 1 };
   const speed = { yaw: 0, pitch: 0 };
   // Part of the canvas that is not covered by the panel, in CSS pixels
@@ -36,6 +37,7 @@ function createSceneView({ canvas, backdrop, onDraw }) {
   let isFrameRequested = false;
   let isPlaying = false;
   let playedSeconds = 0;
+  let blown = 0; // how far the wind has carried things so far
   let lastFrameTime = 0;
 
   /* ---------- Camera ---------- */
@@ -150,7 +152,7 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       canvas.height = height;
     }
     updateCamera();
-    renderer.draw({ camera, spots: spots(), time: playedSeconds, air });
+    renderer.draw({ camera, spots: spots(), time: playedSeconds, blown });
     onDraw?.();
   }
 
@@ -174,19 +176,8 @@ function createSceneView({ canvas, backdrop, onDraw }) {
     const step = Math.min(elapsed, 100) / 1000;
     playedSeconds += step;
     if (!model || !isVisible()) return;
-    moveAir(step);
+    blown += windAt(playedSeconds) * WIND_SPEED * step;
     if (!isFrameRequested) draw();
-  }
-
-  function moveAir(elapsed) {
-    air.step(playedSeconds, elapsed);
-    if (!camera) return;
-    startleBirds(model.parts ?? [], {
-      time: playedSeconds,
-      elapsed,
-      toCanvas: projectPoint,
-      canvas,
-    });
   }
 
   /** Position of a point in CSS pixels. */

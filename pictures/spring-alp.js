@@ -1,7 +1,10 @@
 /* What moves in the picture "Spring on the Alp", see js/scene2d/. */
 
 registerPicture('spring-alp', {
-  fronts: [[0, 244, 2560, 1256], [0, 880, 2560, 620]],
+  fronts: [
+    [0, 244, 2560, 1256],
+    [0, 880, 2560, 620],
+  ],
   sheet: [496, 460],
   parts: [
     {
@@ -74,11 +77,11 @@ registerPicture('spring-alp', {
     {
       kind: 'wave',
       layer: 1,
-      at: [1793.2, 569],
-      corner: [-0.6, -5.4],
-      sprite: [0, 447.2, 18.4, 10.4],
-      height: 1.4,
-      length: 18.4,
+      at: [1785.08, 559.48],
+      corner: [-0.48, -5.08],
+      sprite: [0, 447.2, 19.2, 10.4],
+      height: 1.47,
+      length: 19.32,
       seconds: 1.1,
     },
     {

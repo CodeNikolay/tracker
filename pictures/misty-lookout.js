@@ -1,7 +1,10 @@
 /* What moves in the picture "Lookout in the Mist", see js/scene2d/. */
 
 registerPicture('misty-lookout', {
-  fronts: [[0, 164, 2560, 1336], [0, 744, 2560, 756]],
+  fronts: [
+    [0, 232, 2560, 1268],
+    [0, 744, 2560, 756],
+  ],
   sheet: [1148, 176],
   parts: [
     {

@@ -93,15 +93,14 @@ function walkState({ path, speed, rest }, time) {
 const flightAngle = ({ seconds, phase, turn = 1 }, time) =>
   turn * (time / seconds) * FULL_TURN + phase;
 
-/** Place of a bird on its circle. `alarm` (0 to 1) lets it climb, see startleBirds(). */
+/** Place of a bird on its circle. */
 function flightPosition(part, time) {
-  const { center, radii, phase, alarm = 0 } = part;
+  const { center, radii, phase } = part;
   const angle = flightAngle(part, time);
-  const climb = radii[0] * 0.22 * smoothStep(0, 1, alarm);
   return [
     center[0] + radii[0] * Math.cos(angle),
     center[1] + radii[1] * Math.sin(angle),
-    center[2] + radii[0] * 0.05 * Math.sin(2 * angle + phase) + climb,
+    center[2] + radii[0] * 0.05 * Math.sin(2 * angle + phase),
   ];
 }
 
@@ -143,17 +142,15 @@ const MOTIONS = {
 
   /** Circles like a bird. Parts with `wing` flap, with short glides in between. */
   fly(part, time) {
-    const { radii, phase, wing = 0, turn = 1, alarm = 0 } = part;
+    const { radii, phase, wing = 0, turn = 1 } = part;
     const angle = flightAngle(part, time);
     const position = flightPosition(part, time);
     const heading = Math.atan2(
       turn * radii[1] * Math.cos(angle),
       -turn * radii[0] * Math.sin(angle),
     );
-    const calmFlapping = smoothStep(-0.2, 0.5, oscillate(time, 5.5, phase * 5));
-    const effort = Math.max(calmFlapping, alarm);
-    const beat = oscillate(time, 0.62, phase * 9) + alarm * 0.5 * oscillate(time, 0.31, phase * 9);
-    const flap = 0.12 + effort * 0.6 * beat;
+    const effort = smoothStep(-0.2, 0.5, oscillate(time, 5.5, phase * 5));
+    const flap = 0.12 + effort * 0.6 * oscillate(time, 0.62, phase * 9);
     const roll = -0.22 * turn + wing * flap;
     return placedAt(
       part,

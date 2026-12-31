@@ -108,9 +108,9 @@ function createRenderer(canvas) {
 
   /**
    * `spots` is a list of { at, radius (pixels) or size (units), color, opacity, softness },
-   * `time` the seconds that the scene has been playing and `air` comes from createSceneAir().
+   * `time` the seconds that the scene has been playing, `blown` see drawParticles().
    */
-  function draw({ camera, spots, time, air }) {
+  function draw({ camera, spots, time, blown }) {
     if (!model) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
@@ -141,7 +141,7 @@ function createRenderer(canvas) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    drawParticles({ gl, ...particleProgram, seeds: particleSeeds, model, camera, time, air });
+    drawParticles({ gl, ...particleProgram, seeds: particleSeeds, model, camera, time, blown });
     drawSpots(camera, spots);
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);

@@ -43,7 +43,7 @@ const SPRITE_MOTIONS = {
     return {
       x,
       y: height * oscillate(time, period, state.phase),
-      angle: tilt * oscillate(time, period * 1.3, state.phase + 1) + state.lean * 6,
+      angle: tilt * oscillate(time, period * 1.3, state.phase + 1),
       scaleX: direction,
     };
   },
@@ -52,9 +52,9 @@ const SPRITE_MOTIONS = {
   float(part, { time }, state) {
     const { width = 16, height = 12, tilt = 2, period = 11 } = part;
     return {
-      x: width * oscillate(time, period * 1.7, state.phase) + state.shiftX,
-      y: height * oscillate(time, period, state.phase + 2) + state.shiftY,
-      angle: tilt * oscillate(time, period * 0.8, state.phase) + state.lean * 9,
+      x: width * oscillate(time, period * 1.7, state.phase),
+      y: height * oscillate(time, period, state.phase + 2),
+      angle: tilt * oscillate(time, period * 0.8, state.phase),
     };
   },
 
@@ -62,7 +62,7 @@ const SPRITE_MOTIONS = {
   sway(part, { time, air }, state) {
     const { angle = 1.4, period = 4 } = part;
     const swinging = oscillate(time, period, state.phase) + 0.4 * oscillate(time, period * 0.37);
-    return { angle: angle * (0.45 + air.wind) * swinging + state.lean * angle * 5 };
+    return { angle: angle * (0.45 + air.wind) * swinging };
   },
 
   /** Sails of a mill. `seconds` for one turn. */
@@ -74,7 +74,7 @@ const SPRITE_MOTIONS = {
   settle(part, { time }, state) {
     const { angle = 7, period = 9 } = part;
     const share = (time / period + state.phase) % 1;
-    return { angle: angle * Math.exp(-share * 4) * Math.sin(share * 26) + state.lean * 30 };
+    return { angle: angle * Math.exp(-share * 4) * Math.sin(share * 26) };
   },
 
   /** Sleeping animals. */
@@ -84,7 +84,7 @@ const SPRITE_MOTIONS = {
     return { scaleY: 1 + depth * breath, scaleX: 1 + depth * 0.4 * breath };
   },
 
-  /** Sheep and cows: they graze, take a few steps and hop aside when they are startled. */
+  /** Sheep and cows: they graze and take a few steps. */
   graze(part, { time }, state) {
     const { roam = 26, period = 24 } = part;
     const share = time / period + state.phase;
@@ -94,7 +94,7 @@ const SPRITE_MOTIONS = {
     const nod = isWalking ? 0 : 2.2 * oscillate(time, 2.6, state.phase);
     return {
       x: roam * stepping,
-      y: -step - state.startled * 16 * Math.abs(Math.sin(time * 9)),
+      y: -step,
       angle: nod,
     };
   },
@@ -190,33 +190,12 @@ function trackLengths(track, depth) {
   return lengths;
 }
 
-/* ---------- Answer to the pointer ---------- */
-
-const createSpriteState = () => ({
-  phase: Math.random() * FULL_TURN,
-  lean: 0, // how far the draught bends it, -1 to 1
-  startled: 0, // fright of an animal, 0 to 1
-  shiftX: 0, // balloons are pushed aside and come back
-  shiftY: 0,
-});
-
-function pushSprite(part, state, { air, seconds }) {
-  const [, , width, height] = part.sprite;
-  const centreX = part.at[0] + part.corner[0] + width / 2;
-  const centreY = part.at[1] + part.corner[1] + height / 2;
-  const [pushX, pushY] = air.push(centreX, centreY, 1.3);
-  const kept = Math.exp(-seconds / 0.7);
-  state.lean = clamp(state.lean * kept + pushX * seconds * 5, -1, 1);
-  state.startled = Math.max(state.startled * kept, Math.min(1, Math.hypot(pushX, pushY) * 3));
-  const returning = Math.exp(-seconds / 2.5);
-  state.shiftX = clamp(state.shiftX * returning + pushX * seconds * 260, -90, 90);
-  state.shiftY = clamp(state.shiftY * returning + pushY * seconds * 200, -60, 60);
-}
+/* A different phase for every part, so that they do not move in step. */
+const createSpriteState = () => ({ phase: Math.random() * FULL_TURN });
 
 /* ---------- Drawing ---------- */
 
 function drawSprite(context, part, state, frame) {
-  pushSprite(part, state, frame);
   if (part.kind === 'wave') {
     drawWavingSprite(context, part, state, frame);
     return;
@@ -263,7 +242,7 @@ function drawWavingSprite(context, part, state, frame) {
   const { height = 5, length = 90, seconds = 1.6, isCurtain = false } = part;
   const [left, top, width, spriteHeight] = part.sprite;
   const stripWidth = grid || Math.max(isCurtain ? 8 : 2, width / 60);
-  const strength = isCurtain ? 1 : 0.4 + 0.8 * air.wind + Math.abs(state.lean) * 2;
+  const strength = isCurtain ? 1 : 0.4 + 0.8 * air.wind;
 
   for (let start = 0; start < width; start += stripWidth) {
     const size = Math.min(stripWidth, width - start);

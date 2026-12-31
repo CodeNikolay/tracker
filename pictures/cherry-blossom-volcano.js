@@ -1,7 +1,10 @@
 /* What moves in the picture "Cherry Blossom Volcano", see js/scene2d/. */
 
 registerPicture('cherry-blossom-volcano', {
-  fronts: [[0, 268, 2560, 1232], [0, 1180, 2560, 320]],
+  fronts: [
+    [0, 268, 2560, 1232],
+    [0, 1180, 2560, 320],
+  ],
   sheet: [1004, 952],
   parts: [
     {
@@ -45,7 +48,10 @@ registerPicture('cherry-blossom-volcano', {
     {
       kind: 'glints',
       layer: 1,
-      items: [[300, 998, 160, 5, 0.6, 0], [200, 1088, 240, 5, 0.6, 0]],
+      items: [
+        [300, 998, 158, 5, 0.6, 0],
+        [200, 1088, 239, 5, 0.6, 0],
+      ],
       colours: ['#ffffff'],
     },
     {

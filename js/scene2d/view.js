@@ -80,13 +80,6 @@ function createPictureView(canvas) {
   let time = 0;
   let lastFrameTime = 0;
 
-  /** Turns window coordinates into those of the picture. */
-  function toPicture(x, y) {
-    const box = canvas.getBoundingClientRect();
-    const { left, top, pixelsPerUnit } = visiblePart;
-    return [left + (x - box.left) / pixelsPerUnit, top + (y - box.top) / pixelsPerUnit];
-  }
-
   function fitCanvas() {
     const pixelRatio = Math.min(devicePixelRatio || 1, 2);
     const width = Math.round(canvas.clientWidth * pixelRatio);
@@ -117,7 +110,7 @@ function createPictureView(canvas) {
     const frame = {
       time,
       seconds,
-      air: surfaceAir(time, toPicture, 1 / visiblePart.pixelsPerUnit),
+      air: pictureAir(time, 1 / visiblePart.pixelsPerUnit),
       grid: picture.grid ?? 0,
       sheet: picture.sheetImage,
       sheetScale: picture.sheet ? picture.sheetImage.naturalWidth / picture.sheet[0] : 1,

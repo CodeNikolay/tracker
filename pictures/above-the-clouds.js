@@ -1,7 +1,11 @@
 /* What moves in the picture "Above the Clouds", see js/scene2d/. */
 
 registerPicture('above-the-clouds', {
-  fronts: [[0, 1044, 2560, 456], [0, 1100, 2560, 400]],
+  fronts: [
+    [0, 316, 2528, 1016],
+    [0, 1044, 2560, 456],
+    [0, 1100, 2560, 400],
+  ],
   sheet: [1060, 1080],
   parts: [
     {
@@ -51,10 +55,14 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'ride',
+      layer: 1,
       at: [250, 771],
       corner: [-59.6, -3.6],
       sprite: [325.6, 902.4, 119.2, 114.4],
-      track: [[-80, 622], [528, 898]],
+      track: [
+        [-80, 622],
+        [528, 898],
+      ],
       seconds: 34,
       pause: 7,
       returns: true,
@@ -63,14 +71,15 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'smoke',
-      at: [2135, 800.8],
-      size: 4.68,
+      layer: 1,
+      at: [2144, 781.8],
+      size: 5.58,
       colour: '#ffffff',
       opacity: 0.62,
     },
     {
       kind: 'drift',
-      layer: 1,
+      layer: 2,
       at: [900, 1215],
       corner: [-249.6, -147.4],
       sprite: [0, 528, 465.6, 199.2],
@@ -78,7 +87,7 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'drift',
-      layer: 1,
+      layer: 2,
       at: [1750, 1235],
       corner: [-211.6, -124.6],
       sprite: [397.6, 730.4, 394.4, 168.8],
@@ -86,7 +95,7 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'drift',
-      layer: 1,
+      layer: 2,
       at: [2350, 1205],
       corner: [-230.6, -136.4],
       sprite: [468.8, 528, 430.4, 184.8],
@@ -94,7 +103,7 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'drift',
-      layer: 2,
+      layer: 3,
       at: [300, 1330],
       corner: [-307.6, -181.4],
       sprite: [0, 279.2, 573.6, 245.6],
@@ -102,7 +111,7 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'drift',
-      layer: 2,
+      layer: 3,
       at: [1500, 1400],
       corner: [-345.6, -204.4],
       sprite: [0, 0, 644.8, 276],
@@ -110,7 +119,7 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'float',
-      layer: 2,
+      layer: 3,
       at: [1560, 430],
       corner: [-72.4, -78.4],
       sprite: [576.8, 279.2, 144, 215.2],
@@ -119,7 +128,7 @@ registerPicture('above-the-clouds', {
     },
     {
       kind: 'float',
-      layer: 2,
+      layer: 3,
       at: [1330, 600],
       corner: [-36.4, -39.4],
       sprite: [448, 902.4, 72.8, 108],

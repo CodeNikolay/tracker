@@ -44,11 +44,29 @@ const randomPhases = (count) => Array.from({ length: count }, () => Math.random(
 const flameStrength = (time, phase) =>
   0.72 + 0.16 * Math.sin(time * 9 + phase) + 0.12 * Math.sin(time * 15.7 + phase * 2);
 
+/**
+ * Limits what is drawn next to the given outlines, so that nothing moves on the land beside the
+ * water. Each outline is a list [x, y, x, y, ...].
+ */
+function clipToOutlines(context, outlines) {
+  context.beginPath();
+  for (const outline of outlines) {
+    context.moveTo(outline[0], outline[1]);
+    for (let index = 2; index < outline.length; index += 2) {
+      context.lineTo(outline[index], outline[index + 1]);
+    }
+    context.closePath();
+  }
+  context.clip('evenodd');
+}
+
 /** The part of the picture in which something falls or flies. */
 const partArea = ({ area = [-40, -40, 2640, 1580] }) => {
   const [left, top, width, height] = area;
   return { left, top, width, height };
 };
+
+const WAY_OUT = 80; // how far animals fly beyond the edge of the picture
 
 const PICTURE_EFFECTS = {
   /** Light on the water. `items` are [x, y, width, height, opacity, number of the colour]. */
@@ -205,15 +223,13 @@ const PICTURE_EFFECTS = {
   },
 
   /**
-   * Smoke of a chimney or steam. It leans with the wind and is blown away by the pointer. With a
-   * `track` it comes from a locomotive, `chimney` is the place of the opening on it.
+   * Smoke of a chimney or steam. It leans with the wind. With a `track` it comes from a locomotive,
+   * `chimney` is the place of the opening on it.
    */
   smoke: {
     create: ({ count = 7 }) =>
       Array.from({ length: count }, (_, index) => ({
         age: index / count,
-        shiftX: 0,
-        shiftY: 0,
         source: null,
       })),
     draw(context, part, puffs, { time, seconds, air, grid }) {
@@ -222,7 +238,7 @@ const PICTURE_EFFECTS = {
       puffs.forEach((puff, index) => {
         puff.age += seconds / life;
         const isNew = puff.age >= 1;
-        if (isNew) Object.assign(puff, { age: puff.age - 1, shiftX: 0, shiftY: 0 });
+        if (isNew) puff.age -= 1;
         if (isNew || !puff.source) puff.source = smokeSource(part, time);
         const { age } = puff;
         const { x, y, scale } = puff.source;
@@ -230,11 +246,8 @@ const PICTURE_EFFECTS = {
         const size = part.size * scale;
         const height = age * rise * size;
         const lean = (0.25 + air.wind * 0.5) * age * age * rise * size * 0.6;
-        const left = x + lean + Math.sin(time * 0.8 + index * 2) * size * age + puff.shiftX;
-        const top = y - height + puff.shiftY;
-        const [pushX, pushY] = air.push(left, top);
-        puff.shiftX += pushX * seconds * 420;
-        puff.shiftY += pushY * seconds * 420;
+        const left = x + lean + Math.sin(time * 0.8 + index * 2) * size * age;
+        const top = y - height;
 
         const radius = size * (0.5 + 1.5 * age);
         context.globalAlpha = opacity * Math.min(1, age * 6) * (1 - age);
@@ -251,7 +264,10 @@ const PICTURE_EFFECTS = {
     },
   },
 
-  /** Ripples that travel down a river. `course` are points [x, y, width of the river]. */
+  /**
+   * Ripples that travel down a river. `course` are points [x, y, width of the river], `clip` are
+   * the outlines of the water, see clipToOutlines().
+   */
   flow: {
     create({ course, count = 40 }) {
       const lengths = trackLengths(course);
@@ -276,6 +292,8 @@ const PICTURE_EFFECTS = {
         const direction = Math.atan2(to[1] - from[1], to[0] - from[0]);
         return { x: value(0), y: value(1), width: value(2), direction };
       };
+      context.save();
+      if (part.clip) clipToOutlines(context, part.clip);
       context.strokeStyle = colour;
       context.fillStyle = colour;
       context.lineCap = 'round';
@@ -303,7 +321,7 @@ const PICTURE_EFFECTS = {
         context.quadraticCurveTo(x, y + 4 * size, x + cosine * reach, y + sine * reach);
         context.stroke();
       }
-      context.globalAlpha = 1;
+      context.restore();
     },
   },
 
@@ -427,6 +445,7 @@ const PICTURE_EFFECTS = {
           drawPiece(context, piece, kind, time, opacity);
           continue;
         }
+        if (piece.restingSeconds > 0) continue;
         const strength = kind.twinkles ? 0.55 + 0.45 * Math.sin(time * 1.6 + piece.phase * 3) : 1;
         const side = Math.max(grid, snapTo(grid, piece.radius * 2));
         context.globalAlpha = opacity * strength;
@@ -437,7 +456,7 @@ const PICTURE_EFFECTS = {
     },
   },
 
-  /** Rain in `area`. It slants with the wind and gives way to the pointer. */
+  /** Rain in `area`. It slants with the wind. */
   rain: {
     create(part) {
       const { left, top, width, height } = partArea(part);
@@ -455,12 +474,11 @@ const PICTURE_EFFECTS = {
       context.fillStyle = colour;
       context.lineWidth = 2.2;
       for (const drop of drops) {
-        const [pushX] = air.push(drop.x, drop.y);
         const way = speed * drop.pace * seconds;
-        drop.x = wrap(drop.x + slant * way + pushX * 700 * seconds, left, width);
+        drop.x = wrap(drop.x + slant * way, left, width);
         drop.y = wrap(drop.y + way, top, height);
         const reach = length * drop.pace;
-        const lean = slant * reach + pushX * 30;
+        const lean = slant * reach;
         context.globalAlpha = opacity * drop.pace;
         if (grid) {
           const [x, y] = [snapTo(grid, drop.x), snapTo(grid, drop.y)];
@@ -491,17 +509,19 @@ const PICTURE_EFFECTS = {
       );
     },
     draw(context, part, flyers, frame) {
-      const { animal, colours, wayOut = 260 } = part;
+      const { animal, colours } = part;
       const { time, seconds, air, grid } = frame;
-      const [left, top, width, height] = part.area;
+      const [, top, , height] = part.area;
+      // They leave the picture at its sides, never in the middle of the sky
       const range = {
-        left: left - wayOut,
-        width: width + 2 * wayOut,
-        top: top - (animal === 'fish' ? 0 : wayOut),
-        height: height + (animal === 'fish' ? 0 : 2 * wayOut),
+        left: -WAY_OUT,
+        width: PICTURE_WIDTH + 2 * WAY_OUT,
+        top: top - (animal === 'fish' ? 0 : WAY_OUT),
+        height: height + (animal === 'fish' ? 0 : 2 * WAY_OUT),
       };
       flyers.forEach((flyer, index) => {
         moveFlyer(flyer, FLYER_KINDS[animal], range, air, seconds);
+        if (flyer.restingSeconds > 0) return;
         const colour = colours[index % colours.length];
         if (part.sprites)
           drawSpriteFish(context, part.sprites[index % part.sprites.length], flyer, frame);

@@ -267,28 +267,11 @@ const PARTICLE_VERTEX_SHADER = `#version 300 es
   uniform vec4 globe; // centre and radius, radius 0 for no limit
   uniform float blown; // how far the wind has carried this kind so far
   uniform float breeze; // how far it bends rising smoke at the moment
-  uniform float pushed;
-  uniform vec2 canvasSize;
-  uniform float puffRadius;
-  uniform vec3 puffs[${MOST_PUFFS}]; // place in the canvas and force
-  uniform vec2 puffDirections[${MOST_PUFFS}];
 
   const vec3 WIND = vec3(0.92, 0.38, 0.0);
 
   out float visibility;
   out float spin;
-
-  /* Way in pixels that the pointer has blown the thing at this place aside */
-  vec2 pushAt(vec2 place) {
-    vec2 way = vec2(0.0);
-    for (int index = 0; index < ${MOST_PUFFS}; index += 1) {
-      vec2 away = place - puffs[index].xy;
-      float near = max(0.0, 1.0 - length(away) / puffRadius);
-      vec2 direction = away / max(length(away), 1.0) + puffDirections[index] * 0.9;
-      way += direction * near * puffs[index].z;
-    }
-    return way * puffRadius * 0.5 * pushed * (0.6 + 0.8 * seed.w);
-  }
 
   void main() {
     vec3 position;
@@ -317,11 +300,6 @@ const PARTICLE_VERTEX_SHADER = `#version 300 es
     if (globe.w > 0.0 && distance(position, globe.xyz) > globe.w) visibility = 0.0;
     spin = seed.x * 6.28 + time * (seed.z - 0.5) * 3.0;
     gl_Position = viewMatrix * vec4(position, 1.0);
-
-    vec2 inPixels = (gl_Position.xy / gl_Position.w * vec2(0.5, -0.5) + 0.5) * canvasSize;
-    vec2 push = pushAt(inPixels);
-    gl_Position.xy += push / canvasSize * vec2(2.0, -2.0) * gl_Position.w;
-    spin += length(push) / puffRadius * 9.0;
     gl_PointSize = max(1.5, size * scale);
   }
 `;

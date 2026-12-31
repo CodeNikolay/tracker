@@ -40,12 +40,7 @@ function todayCard(day, goals) {
       <div class="meters">${meters.join('')}</div>
       <div class="card-section stack">
         ${waterControl(day, goals)}
-        <div class="row spread">
-          <span>${trainingSummary(day)}</span>
-          <button class="secondary" data-action="openView" data-value="training">
-            ${t('Open training')}
-          </button>
-        </div>
+        <span>${trainingSummary(day)}</span>
       </div>
     </section>`;
 }

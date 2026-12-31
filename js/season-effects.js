@@ -1,10 +1,10 @@
 /*
  * Quiet effects of the seasonal themes: snow, leaves, petals, bats and so on. They move on a canvas
- * behind the content of the page and answer to the wind and to the pointer. There are only a few
- * of them at a time. How each kind moves is described in js/motion/.
+ * behind the content of the page and drift with the wind. Only here something answers to the
+ * pointer, and only gently. There are only a few pieces at a time. How each kind moves is described
+ * in js/motion/.
  */
 
-const EFFECT_FRAMES_PER_SECOND = 30;
 const AREA_PER_PIECE = 21000; // square pixels of the window
 const MOST_PIECES = 76;
 
@@ -90,7 +90,7 @@ const seasonDisplay = {
 
 /* ---------- Movement ---------- */
 
-const EFFECT_MARGIN = 24; // pixels outside the window in which pieces disappear and return
+const EFFECT_MARGIN = 24; // pixels outside the window, there pieces disappear for good
 
 const effectArea = () => ({
   left: -EFFECT_MARGIN,
@@ -139,7 +139,6 @@ function drawSeasonFrame(now) {
   if (!seasonDisplay.isRunning) return;
   requestAnimationFrame(drawSeasonFrame);
   const elapsed = now - seasonDisplay.lastFrameTime;
-  if (elapsed < 1000 / EFFECT_FRAMES_PER_SECOND - 4) return;
   seasonDisplay.lastFrameTime = now;
   if (timer.isOpen) return; // the timer covers the page
 
@@ -156,7 +155,8 @@ function drawSeasonFrame(now) {
 
   const time = now / 1000;
   const seconds = Math.min(elapsed, 100) / 1000;
-  const air = surfaceAir(time);
+  moveDraught(seconds);
+  const air = pageAir(time);
   const area = effectArea();
   for (const piece of pieces) {
     const kind = PIECE_KINDS[effect.pieces];
@@ -165,7 +165,7 @@ function drawSeasonFrame(now) {
   }
   for (const bat of flyers) {
     moveFlyer(bat, FLYER_KINDS[effect.flyers], area, air, seconds);
-    drawFlyingBat(context, bat, time);
+    if (bat.restingSeconds <= 0) drawFlyingBat(context, bat, time);
   }
 }
 

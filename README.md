@@ -37,7 +37,8 @@ js/
   dropdown.js, calendar.js
   charts/             drawing.js draws, catalog.js lists all history charts
   motion/             shared by the seasonal effects and the pictures:
-                      wind.js wind and pointer, pieces.js things that fall or drift,
+                      wind.js wind, pointer.js the breeze around the pointer
+                      (seasonal effects only), pieces.js things that fall or drift,
                       flyers.js birds and bats, shapes.js their outlines
   timer/              study timer
     session.js        plan, elapsed time, logging
@@ -49,8 +50,7 @@ js/
   scene2d/            movement in the 2D pictures: sprites.js moves cut out parts,
                       effects.js draws water, light, smoke and animals, view.js plays them
   scene3d/            WebGL renderer: model loading, shaders, camera, sky,
-                      life.js moves people, animals and flames, particles.js snow and smoke,
-                      air.js wind and pointer
+                      life.js moves people, animals and flames, particles.js snow and smoke
   views/              one file per page
   render.js           draws the sidebar and the current view
   actions.js          everything the user can do
@@ -74,7 +74,7 @@ The fonts are loaded from Google Fonts. Without an internet connection, system f
 The settings page is at the bottom of the sidebar. The choices are kept per browser, separate from the diary.
 
 - **Appearance:** light, dark or like the browser (default), six themes, an own accent colour and six fonts. A theme is a set of colours in `css/themes.css` and an entry in `THEMES` in `js/preferences.js`.
-- **Seasonal themes:** New Year, winter, Valentine's Day, spring, Easter, summer, autumn, Halloween and Christmas time. They change by date, or one is chosen for good. Two switches turn off the colours or only the effects. The effects move behind the content of the page, follow the wind and give way to the pointer: snow and petals are blown aside, bats dart away. The browser setting for reduced motion turns the effects off too. A season is an entry in `js/seasons.js` with colours in `css/themes.css`.
+- **Seasonal themes:** New Year, winter, Valentine's Day, spring, Easter, summer, autumn, Halloween and Christmas time. They change by date, or one is chosen for good. Two switches turn off the colours or only the effects. The effects move behind the content of the page, follow the wind and give way a little to the pointer: snow and petals are nudged aside, bats move off. What leaves the screen stays outside; new pieces come from above. The browser setting for reduced motion turns the effects off too. A season is an entry in `js/seasons.js` with colours in `css/themes.css`.
 - **Language:** the browser decides at first. In the code, `t('Save')` returns the text in the chosen language; the English text is the key. German is in `js/i18n/german.js`, names of foods, places and so on in `german-names.js`. Entries are always saved with their English names.
 - **Sound:** background sound, volume and signals of the timer.
 
@@ -94,7 +94,7 @@ There are 59 pictures in eight groups: landscapes, cosy evenings, little worlds,
 
 The block worlds, the floating islands, the treehouse, the reading room, the snow globe and the campervan are 3D scenes. Drag to turn and tilt them, use the mouse wheel or two fingers to zoom, or the arrow keys. Only the scene turns, the sky stands still. Without WebGL 2 their still picture is shown.
 
-All pictures are alive as long as they can be seen, with or without a running session: fires flicker, rivers flow, windows light up, birds circle, trains pass. Snow, leaves, petals and birds react to the pointer. With the browser setting for reduced motion they stand still.
+All pictures are alive as long as they can be seen, with or without a running session: fires flicker, rivers flow, windows light up, birds circle, trains pass. They only play and do not react to the pointer; only the seasonal effects of the dashboard do. With the browser setting for reduced motion they stand still.
 
 - Every picture covers 2560 × 1500 units. The timer shows the inner 1920 × 1080 whenever the window allows it, and the margin fills the rest, so there are no bars in full screen.
 - `js/data/scenes.js` holds the trail and the stations of each picture in coordinates of the inner area. For 3D scenes the trail in space is part of the model. `hidden` lists the parts of a trail behind a hill, where the dot cannot be seen.

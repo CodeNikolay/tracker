@@ -56,10 +56,8 @@ const GERMAN = {
   'Start with your own data': 'Mit eigenen Daten starten',
   'You are viewing sample data. Try anything you like, nothing is saved here.':
     'Du siehst Beispieldaten. Probiere alles aus, hier wird nichts gespeichert.',
-  'Entries are saved in this browser only.':
-    'Einträge werden nur in diesem Browser gespeichert.',
-  'Your saved data cannot be reached yet.':
-    'Deine gespeicherten Daten sind noch nicht erreichbar.',
+  'Entries are saved in this browser only.': 'Einträge werden nur in diesem Browser gespeichert.',
+  'Your saved data cannot be reached yet.': 'Deine gespeicherten Daten sind noch nicht erreichbar.',
   'Connection to storage lost. Please reload the page.':
     'Verbindung zum Speicher verloren. Bitte lade die Seite neu.',
   'Saving is not possible in this browser.': 'In diesem Browser kann nicht gespeichert werden.',
@@ -71,7 +69,6 @@ const GERMAN = {
   'of {goal} kcal, {rest} left': 'von {goal} kcal, noch {rest}',
   'of {goal} kcal, {rest} over': 'von {goal} kcal, {rest} darüber',
   'No training logged yet': 'Noch kein Training eingetragen',
-  'Open training': 'Training öffnen',
   '{percent}% done': '{percent}% erledigt',
   'Calculated automatically from your entries': 'Wird automatisch aus deinen Einträgen berechnet',
   'Choose charts': 'Diagramme auswählen',
@@ -122,10 +119,8 @@ const GERMAN = {
     'Durchschnittlich gedeckter Tagesbedarf, niedrigster zuerst',
   'Average {percent}% done': 'Im Schnitt {percent}% erledigt',
   'Share of days on which you did it': 'Anteil der Tage, an denen du es geschafft hast',
-  'Weight moved per week, last {count} weeks':
-    'Bewegtes Gewicht pro Woche, letzte {count} Wochen',
-  'Weekly average. Full bar = {count} sets':
-    'Wochendurchschnitt. Voller Balken = {count} Sätze',
+  'Weight moved per week, last {count} weeks': 'Bewegtes Gewicht pro Woche, letzte {count} Wochen',
+  'Weekly average. Full bar = {count} sets': 'Wochendurchschnitt. Voller Balken = {count} Sätze',
   '{count} sets per week': '{count} Sätze pro Woche',
   'Sets per week': 'Sätze pro Woche',
   'estimated one-rep max': 'geschätztes Maximum für eine Wiederholung',
@@ -140,8 +135,7 @@ const GERMAN = {
   Macros: 'Makros',
   'Share of calories on the selected day': 'Anteil der Kalorien am ausgewählten Tag',
   'On the selected day': 'Am ausgewählten Tag',
-  'Coverage on the selected day, lowest first':
-    'Abdeckung am ausgewählten Tag, niedrigste zuerst',
+  'Coverage on the selected day, lowest first': 'Abdeckung am ausgewählten Tag, niedrigste zuerst',
   'Log a meal to see your macros.': 'Trage eine Mahlzeit ein, um deine Makros zu sehen.',
   'Log a meal to see your coverage.': 'Trage eine Mahlzeit ein, um deine Abdeckung zu sehen.',
   'Log a meal to see how your calories are spread.':
@@ -232,8 +226,7 @@ const GERMAN = {
   'Study time {round} of {rounds}': 'Lernzeit {round} von {rounds}',
   '{time} of study': '{time} Lernzeit',
   '{time} left in total': 'insgesamt noch {time}',
-  'Session ended, {time} of study time logged.':
-    'Sitzung beendet, {time} Lernzeit eingetragen.',
+  'Session ended, {time} of study time logged.': 'Sitzung beendet, {time} Lernzeit eingetragen.',
   'Session ended, less than a minute is not logged.':
     'Sitzung beendet. Weniger als eine Minute wird nicht eingetragen.',
 
@@ -300,8 +293,7 @@ const GERMAN = {
 
   'These details are used to calculate your daily needs. You then start with an empty diary.':
     'Aus diesen Angaben wird dein Tagesbedarf berechnet. Danach startest du mit einem leeren Tagebuch.',
-  'Your daily goals are based on these details.':
-    'Deine Tagesziele beruhen auf diesen Angaben.',
+  'Your daily goals are based on these details.': 'Deine Tagesziele beruhen auf diesen Angaben.',
   'Reference values for': 'Referenzwerte für',
   'Please choose': 'Bitte wählen',
   Men: 'Männer',
@@ -372,7 +364,8 @@ const GERMAN = {
   'Easy to read': 'Gut lesbar',
   System: 'System',
   Language: 'Sprache',
-  'Your own entries stay as you typed them.': 'Eigene Einträge bleiben so, wie du sie geschrieben hast.',
+  'Your own entries stay as you typed them.':
+    'Eigene Einträge bleiben so, wie du sie geschrieben hast.',
   'Sound of the timer': 'Klang des Timers',
   Listen: 'Anhören',
   'Signals at start, breaks and end': 'Signaltöne bei Start, Pausen und Ende',
