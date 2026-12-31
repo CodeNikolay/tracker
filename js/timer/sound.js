@@ -1,6 +1,6 @@
 /*
- * Sound of the study timer: a background sound during a session, also while it is paused, and
- * short signals when it starts, when it is paused, when a break begins and when a break ends.
+ * Sound of the study timer: a background sound while a session runs and short signals when it
+ * starts, when it is paused, when a break begins and when a break ends.
  *
  * Browsers slow down the timers of background tabs. The next signal is therefore planned on the
  * clock of the audio system as soon as its time is known.
@@ -45,7 +45,7 @@ const sound = {
   output: null, // volume of the background sound
   ambience: null, // { id, stop }
   signal: null, // the next signal: { index, time, oscillators }
-  previewTimeout: null, // set while a sound is tried out in the settings
+  previewTimeout: null, // set while a sound is tried out in the settings without a running session
 };
 
 /* ---------- Audio system ---------- */
@@ -202,15 +202,16 @@ function updateSound() {
   const session = currentSession();
   const plan = sessionPlan(session);
   const phase = currentPhase(elapsedTime(session), plan);
-  const hasSession = Boolean(session) && !phase.isFinished;
-  if (!hasSession || !session.run) cancelSignal();
-  if (!hasSession) {
+  const isRunning = Boolean(session?.run) && !phase.isFinished;
+  if (!isRunning) {
+    // A paused session is silent, only the signal of the pause button may still fade away
+    cancelSignal();
     if (!sound.previewTimeout) stopAmbience();
     return;
   }
+  endPreview();
   if (sound.context?.state !== 'running') return;
-  // The background sound goes on during a pause, only the clock and the signals stop
-  if (session.run) planSignal(plan, phase);
+  planSignal(plan, phase);
   updateAmbience(wantedAmbience());
 }
 
@@ -226,11 +227,16 @@ function announceStart() {
 function previewAmbience() {
   const PREVIEW_LENGTH = 9000;
   const context = audioContext();
-  if (!context || currentSession()) return;
-  clearTimeout(sound.previewTimeout);
+  if (!context || currentSession()?.run) return;
+  endPreview();
   sound.previewTimeout = setTimeout(() => {
-    sound.previewTimeout = null;
+    endPreview();
     updateSound();
   }, PREVIEW_LENGTH);
   context.resume().then(() => updateAmbience(wantedAmbience()));
+}
+
+function endPreview() {
+  clearTimeout(sound.previewTimeout);
+  sound.previewTimeout = null;
 }

@@ -7,7 +7,11 @@
  * Scenes in which nobody travels anywhere, such as the reading room, have no route.
  */
 
-const currentScene = () => SCENES.find((scene) => scene.id === settings().scene) || SCENES[0];
+const DEFAULT_SCENE = 'camp-at-dusk';
+
+const sceneWithId = (id) => SCENES.find((scene) => scene.id === id);
+
+const currentScene = () => sceneWithId(settings().scene) ?? sceneWithId(DEFAULT_SCENE);
 
 const hasRoute = (scene) => Boolean(scene.route);
 

@@ -86,11 +86,11 @@ Most pictures have a hiking trail with a start, three checkpoints and a destinat
 
 While a session runs, the picture is also on the dashboard. Pause, resume and end are next to the clock, on the small picture and in full screen.
 
-During a session, also while it is paused, a quiet background sound plays that fits the picture, for example rain, waves or a campfire. Another sound, calm music or silence can be chosen. Short signals mark the start, a click on pause, the beginning of a break and its end (three equal beeps). All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
+While a session runs, a quiet background sound plays that fits the picture, for example rain, waves or a campfire. It stops when the session is paused and returns when it goes on. Another sound, calm music or silence can be chosen. Short signals mark the start, a click on pause, the beginning of a break and its end (three equal beeps). All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
 
 ## Pictures
 
-There are 59 pictures in eight groups: landscapes, cosy evenings, little worlds, block worlds, floating islands, paper cut, pixel art and contour maps.
+There are 59 pictures in eight groups: floating islands, little worlds, block worlds, landscapes, pixel art, contour maps, cosy evenings and paper cut. They are offered in the order of the list in `js/data/scenes.js`; the picture for a start without a choice is `DEFAULT_SCENE` in `js/timer/route.js`.
 
 The block worlds, the floating islands, the treehouse, the reading room, the snow globe and the campervan are 3D scenes. Drag to turn and tilt them, use the mouse wheel or two fingers to zoom, or the arrow keys. Only the scene turns, the sky stands still. Without WebGL 2 their still picture is shown.
 
