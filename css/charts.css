@@ -54,10 +54,6 @@
   paint-order: stroke;
 }
 
-.plot .goal {
-  fill: var(--text);
-}
-
 .legend {
   display: flex;
   flex-wrap: wrap;

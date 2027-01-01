@@ -95,7 +95,13 @@ function connectAccount({ id, email }) {
   state.isDemo = !ownData.cfg;
   state.notice = isStorageReady ? '' : 'Your entries are loading …';
   // Placeholder until the library is ready, nothing can be entered before that
-  remoteStorage = { save() {}, sync() {}, close() {}, hasChanges: () => false };
+  remoteStorage = {
+    save() {},
+    sync() {},
+    close() {},
+    hasChanges: () => false,
+    mayBeOutdated: () => true,
+  };
   if (account.client) openStorage();
   render();
 }
@@ -157,6 +163,7 @@ function leaveAccount() {
   remoteStorage = null;
   localStorage.removeItem(ACCOUNT_KEY);
   Object.assign(account, { user: null, form: 'signIn', question: '', status: 'saved' });
+  mealDialog.copiedMeal = null;
   state.fields = {};
   useLocalStorage();
 }

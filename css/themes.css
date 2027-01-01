@@ -36,6 +36,9 @@
   --accent-hover: color-mix(in oklab, var(--accent) 86%, #fff);
   --shadow: #000a;
 
+  --good: #62cf8b;
+  --bad: #ff8f80;
+
   --second: #4f8fdc;
   --third: #3aa87a;
 
@@ -195,6 +198,9 @@
   --text: oklch(0.24 var(--tint) var(--hue));
   --text-muted: oklch(0.5 var(--tint) var(--hue));
   --text-faint: oklch(0.67 var(--tint) var(--hue));
+
+  --good: #17753a;
+  --bad: #bd3226;
 
   --on-accent: #fff;
   --accent-hover: color-mix(in oklab, var(--accent) 88%, #000);

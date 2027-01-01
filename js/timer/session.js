@@ -92,6 +92,15 @@ function currentPhase(elapsed, plan) {
   };
 }
 
+/** Study time in ms after `elapsed` ms, without breaks. While a session is paused nothing elapses. */
+function studiedTime(elapsed, plan) {
+  const studied = plan.phases.map((length, index) => {
+    const start = sum(plan.phases.slice(0, index));
+    return index % 2 === 0 ? clamp(elapsed - start, 0, length) : 0;
+  });
+  return sum(studied);
+}
+
 /* ---------- Actions ---------- */
 
 function startSession() {

@@ -13,6 +13,10 @@
   aspect-ratio: 16 / 9;
 }
 
+.timer {
+  --panel-motion: 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
 /* On the dashboard the scene stands next to the habits while a session runs */
 .dashboard-session #timer-slot {
   align-self: start;
@@ -243,21 +247,30 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  width: 390px;
   max-width: calc(100% - 36px);
   padding: 3px;
   border-radius: 15px;
+  transition: opacity var(--panel-motion);
 }
 
 .timer-bar button:hover {
   background: #ffffff1f;
 }
 
+/* The bar keeps its width, so a longer status has to fit into what is left */
 .timer-pill {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: baseline;
   gap: 12px;
   padding: 6px 12px;
   border-radius: 12px;
+}
+
+.timer-bar .icon-button {
+  flex: none;
 }
 
 .timer-pill .status {
@@ -272,7 +285,8 @@
 }
 
 .timer.open:not(.panel-hidden) .timer-bar {
-  display: none;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .timer .status,
@@ -295,11 +309,25 @@
   border-radius: 18px;
   scrollbar-color: #ffffff40 transparent;
   scrollbar-width: thin;
-  transform: translateY(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(calc(-100% - 50px), -50%);
+  transition:
+    transform var(--panel-motion),
+    opacity var(--panel-motion),
+    visibility 0s 0.38s;
+}
+
+/* The panel slides in and out like the sidebar, and the 3D object moves along */
+.timer.open .timer-panel {
+  display: block;
 }
 
 .timer.fullscreen:not(.panel-hidden) .timer-panel {
-  display: block;
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(-50%);
+  transition-delay: 0s;
 }
 
 .timer-panel button:hover {
@@ -329,6 +357,60 @@
 #timer-hide-panel {
   margin-right: -10px;
   color: var(--text-muted);
+}
+
+/* ---------- Circle of the current study time ---------- */
+
+.progress-ring {
+  display: block;
+  fill: none;
+  stroke: #ffffff30;
+  stroke-width: 3;
+  transform: rotate(-90deg);
+}
+
+.progress-ring .progress {
+  stroke: #f3cf6a;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.on-break .progress-ring .progress {
+  stroke: #8fd0f5;
+}
+
+.phase-progress {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-top: -8px;
+}
+
+.phase-progress .progress-ring {
+  position: absolute;
+  inset: 0;
+}
+
+.phase-progress .percent {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+#timer-toggle {
+  position: relative;
+}
+
+#timer-toggle .progress-ring {
+  position: absolute;
+  inset: 4px;
+}
+
+#timer-toggle span {
+  display: grid;
+  place-items: center;
 }
 
 .session-progress {
@@ -498,13 +580,17 @@
     bottom: auto;
   }
 
-  .timer.fullscreen .timer-panel {
+  .timer.open .timer-panel {
     top: auto;
     right: 12px;
     bottom: 12px;
     left: 12px;
     width: auto;
     max-height: 72%;
+    transform: translateY(calc(100% + 20px));
+  }
+
+  .timer.fullscreen:not(.panel-hidden) .timer-panel {
     transform: none;
   }
 
@@ -541,7 +627,9 @@
     animation: none;
   }
 
-  .model-scene {
+  .model-scene,
+  .timer-bar,
+  .timer .timer-panel {
     transition: none;
   }
 }

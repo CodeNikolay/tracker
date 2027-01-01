@@ -15,8 +15,7 @@ const translated = (text) => t(text);
 
 const dayPoint = (date) => ({ label: formatDate(date), title: formatDate(date, LONG_DATE) });
 
-const pointValues = (points) =>
-  points.map((point) => point.value).filter((value) => value != null);
+const pointValues = (points) => points.map((point) => point.value).filter((value) => value != null);
 
 function nutrientPoints(index, days) {
   return trackedDays(days).map((date) => {
@@ -25,12 +24,11 @@ function nutrientPoints(index, days) {
   });
 }
 
-function averageSubtitle(points, goal, unit, decimals = 0) {
+function averageSubtitle(points, unit, decimals = 0) {
   const values = pointValues(points);
   if (!values.length) return t('Per day');
-  return t('Average {mean} per day, goal {goal}', {
+  return t('Average {mean} per day, dashed line: goal', {
     mean: `${formatNumber(average(values), decimals)} ${unit}`,
-    goal: formatNumber(goal, decimals),
   });
 }
 
@@ -107,7 +105,7 @@ function caloriesChart(days) {
     return { ...dayPoint(date), value: totals[CALORIES], parts: caloriesByMacro(totals) };
   });
   return {
-    subtitle: `${t('By macro.')} ${averageSubtitle(points, goal, 'kcal')}`,
+    subtitle: `${t('By macro.')} ${averageSubtitle(points, 'kcal')}`,
     plot: { points, goal, unit: 'kcal', partNames: macroNames(), partColours: SHADES.main },
   };
 }
@@ -118,7 +116,7 @@ function nutrientChart(index, plotOptions) {
     const points = nutrientPoints(index, days);
     const { unit } = NUTRIENTS[index];
     return {
-      subtitle: averageSubtitle(points, goal, unit),
+      subtitle: averageSubtitle(points, unit),
       plot: { points, goal, unit, ...plotOptions },
     };
   };
@@ -163,7 +161,7 @@ function waterChart(days) {
     return { ...dayPoint(date), value: water ? water / 1000 : null };
   });
   return {
-    subtitle: averageSubtitle(points, goal, 'l', 1),
+    subtitle: averageSubtitle(points, 'l', 1),
     plot: { points, goal, unit: 'l', colour: 'second', decimals: 2 },
   };
 }
@@ -344,7 +342,12 @@ const CHARTS = [
   },
   { id: 'makro', group: 'Nutrition', name: 'Macro split', build: macroSplitChart },
   { id: 'meals', group: 'Nutrition', name: 'Calories by meal', build: mealsChart },
-  { id: 'fib', group: 'Nutrition', name: 'Fibre', build: nutrientChart(FIBRE, { colour: 'second' }) },
+  {
+    id: 'fib',
+    group: 'Nutrition',
+    name: 'Fibre',
+    build: nutrientChart(FIBRE, { colour: 'second' }),
+  },
   { id: 'water', group: 'Nutrition', name: 'Water', build: waterChart },
   { id: 'micro', group: 'Nutrition', name: 'Vitamins and minerals', build: micronutrientChart },
   { id: 'hday', group: 'Habits', name: 'Habit progress', build: habitProgressChart },

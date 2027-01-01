@@ -8,6 +8,7 @@ const ZOOM_LIMITS = [0.7, 2.6];
 const DEGREES_PER_PIXEL = 0.32;
 const INERTIA = 0.93; // speed that is left after one frame
 const MAX_PIXEL_RATIO = 2;
+const SLIDE_DURATION = 380; // ms, the same as --panel-motion in css/timer.css
 const FRAMES_PER_SECOND = 30; // while the scene plays
 
 const WIND_SPEED = 3.4; // in 1/72 of the radius of the scene per second
@@ -29,6 +30,7 @@ function createSceneView({ canvas, backdrop, onDraw }) {
   const speed = { yaw: 0, pitch: 0 };
   // Part of the canvas that is not covered by the panel, in CSS pixels
   let freeArea = { left: 0, top: 0, right: 0, bottom: 0 };
+  let areaMove = null; // { from, to, startTime } while the object slides to another place
   let model = null;
   let marks = []; // positions of the stations
   let dotPosition = null;
@@ -67,7 +69,19 @@ function createSceneView({ canvas, backdrop, onDraw }) {
     return Math.max(...distances) * 1.06;
   }
 
+  function moveFreeArea() {
+    if (!areaMove) return;
+    const { from, to, startTime } = areaMove;
+    const progress = clamp((performance.now() - startTime) / SLIDE_DURATION, 0, 1);
+    const eased = 1 - (1 - progress) ** 3;
+    freeArea = {};
+    for (const side in to) freeArea[side] = from[side] + (to[side] - from[side]) * eased;
+    if (progress === 1) areaMove = null;
+    else requestDraw();
+  }
+
   function updateCamera() {
+    moveFreeArea();
     const { clientWidth, clientHeight } = canvas;
     const freeWidth = Math.max(80, clientWidth - freeArea.left - freeArea.right);
     const freeHeight = Math.max(80, clientHeight - freeArea.top - freeArea.bottom);
@@ -320,10 +334,14 @@ function createSceneView({ canvas, backdrop, onDraw }) {
       if (hasMoved) requestDraw();
     },
 
+    /** The object slides into the middle of the new area, like the panel next to it. */
     setFreeArea(area) {
-      const hasChanged = Object.keys(area).some((side) => area[side] !== freeArea[side]);
-      freeArea = area;
-      if (hasChanged) requestDraw();
+      const current = areaMove?.to ?? freeArea;
+      if (Object.keys(area).every((side) => area[side] === current[side])) return;
+      const canSlide = model && !prefersStillness();
+      areaMove = canSlide ? { from: freeArea, to: area, startTime: performance.now() } : null;
+      if (!canSlide) freeArea = area;
+      requestDraw();
     },
 
     project: projectPoint,

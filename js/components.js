@@ -174,6 +174,8 @@ const ICONS = {
   camera:
     'M4 8h4l1.500-2.500h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',
   barcode: 'M4 5v14M7 5v14M10.500 5v14M13 5v14M17 5v14M20 5v14',
+  copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
+  paste: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM12 11v6M9 14.500l3 3 3-3',
   text: 'M4 6h16M4 11h16M4 16h10',
   close: 'M6 6l12 12M18 6 6 18',
   left: 'M14 6l-6 6 6 6',

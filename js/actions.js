@@ -45,8 +45,6 @@ function changeCategories(categories) {
   updateSettings((draft) => {
     draft.cats = categories;
   });
-  const editor = find('#category-editor');
-  if (editor) editor.open = true;
 }
 
 const withoutId = (entries, id) => entries.filter((entry) => entry.id !== id);
@@ -325,11 +323,13 @@ const timerActions = {
     }
     timer.element.classList.toggle('panel-hidden');
     timer.element.classList.remove('choosing-scene');
+    updateTimer();
   },
 
   toggleSceneList() {
     const isChoosing = timer.element.classList.toggle('choosing-scene');
     inTimer('.timer-panel').scrollTop = 0;
+    updateTimer();
     inTimer(isChoosing ? '#timer-back' : '#timer-scene-button').focus({ preventScroll: true });
   },
 

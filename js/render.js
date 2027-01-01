@@ -1,4 +1,7 @@
-/* Draws the sidebar and the current view. Called after every change of data or state. */
+/*
+ * Draws the sidebar and the current view. Called after every change of data or state. The page stays
+ * where it was scrolled to, and opened sections with an id stay open.
+ */
 
 const VIEWS = {
   dashboard: dashboardView,
@@ -75,7 +78,10 @@ function sampleDataNotice() {
 
 function render({ scrollToTop = false } = {}) {
   const content = find('#content');
+  const page = find('main');
   const focus = rememberFocus();
+  const { scrollTop } = page;
+  const openDetails = [...content.querySelectorAll('details[id][open]')].map(({ id }) => id);
 
   pendingPlots = [];
   hideTooltip();
@@ -87,13 +93,14 @@ function render({ scrollToTop = false } = {}) {
     ${showsSampleNotice ? sampleDataNotice() : ''}
     ${state.notice ? `<p class="muted">${t(state.notice)}</p>` : ''}
     ${VIEWS[state.view]()}`;
+  openDetails.forEach((id) => document.getElementById(id)?.setAttribute('open', ''));
 
   styleSelects(content);
   mountTimer();
   updateSeasonEffect();
   drawPendingPlots();
-  if (scrollToTop) find('main').scrollTop = 0;
   restoreFocus(focus);
+  page.scrollTop = scrollToTop ? 0 : scrollTop;
 }
 
 /* A render replaces the page content, so the focused field has to be focused again. */

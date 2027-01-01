@@ -77,8 +77,8 @@ function showModel(scene) {
       modelDisplay.scene = scene;
       modelDisplay.route = model.route ?? null;
       timer.element.classList.add('shows-model');
+      updateTimer(); // the places of the new scene have to be known before it is drawn
       view.setModel(model);
-      updateTimer();
     })
     .catch(() => {
       // The still picture stays
@@ -120,8 +120,10 @@ function playModelScene() {
 /** Margins in which the object would be covered by the panel. */
 function freeArea() {
   const area = { left: 0, top: 0, right: 0, bottom: 0 };
+  const { classList } = timer.element;
+  const isPanelShown = classList.contains('fullscreen') && !classList.contains('panel-hidden');
+  if (!isPanelShown) return area;
   const panel = inTimer('.timer-panel');
-  if (!panel.offsetWidth) return area;
   const isBelow = panel.offsetWidth > timer.element.clientWidth * 0.6;
   if (isBelow) return { ...area, bottom: panel.offsetHeight + 12 };
   return { ...area, left: panel.offsetLeft + panel.offsetWidth };

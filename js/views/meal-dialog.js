@@ -1,6 +1,6 @@
 /*
  * The two dialogs of the nutrition page: one for a meal of the day and one for an own food. The
- * second can also be opened from the first and leads back to it.
+ * second is opened from the first and leads back to it.
  *
  * Nothing is saved before the user presses "Save". Until then the foods are only kept here.
  */
@@ -14,8 +14,9 @@ const mealDialog = {
   message: '',
   isBusy: false,
   task: null, // changes when the result of a running request is no longer wanted
-  ownFood: null, // what the form for an own food was opened with: { barcode, returnsToMeal }
+  ownFood: null, // what the form for an own food was opened with: { barcode }
   similar: null, // foods like the own one, while the user is asked whether to add it anyway
+  copiedMeal: null, // { meal, foods }, stays until another one is copied
   opener: '', // selector of the button that gets the focus back
 };
 
@@ -60,7 +61,7 @@ function clearDialogFields() {
 
 /** Escape, the close button and "Cancel". */
 function leaveDialog() {
-  if (mealDialog.form === 'food' && mealDialog.ownFood.returnsToMeal) backToMeal();
+  if (mealDialog.form === 'food') backToMeal();
   else closeDialog();
 }
 
@@ -148,6 +149,7 @@ function mealForm() {
     : `<p class="muted">${t('Nothing here yet. Add foods in one of these ways:')}</p>`;
   const content = `
     ${list}
+    ${clipboardButtons()}
     <div class="add-methods" role="group" aria-label="${t('Add foods')}">${methods.join('')}</div>
     <div class="add-panel stack">
       ${message ? `<p role="status">${escapeHtml(message)}</p>` : ''}
@@ -160,6 +162,24 @@ function mealForm() {
     buttons: `<button class="primary" data-action="saveMeal">${t('Save')}</button>`,
   });
 }
+
+/* A copied meal can be pasted into any meal of any day. */
+
+function clipboardButtons() {
+  const { foods, copiedMeal } = mealDialog;
+  const copyButton = `
+    <button class="secondary" data-action="copyMeal">${icon('copy')} ${t('Copy meal')}</button>`;
+  const pasteButton = () => `
+    <button class="secondary" data-action="pasteMeal">
+      ${icon('paste')} ${t('Paste {meal}', { meal: describeMeal(copiedMeal) })}
+    </button>`;
+  if (!foods.length && !copiedMeal) return '';
+  return `
+    <div class="row">${foods.length ? copyButton : ''}${copiedMeal ? pasteButton() : ''}</div>`;
+}
+
+const describeMeal = ({ meal, foods }) =>
+  `${t(MEALS[meal])} (${plural(foods.length, 'food', 'foods')})`;
 
 /* ---------- Ways to add foods ---------- */
 
@@ -331,7 +351,7 @@ function findBarcode(code) {
       }
       clearFields('barcode-number');
       if (!food?.n || !food.v[CALORIES]) {
-        openOwnFoodForm({ barcode: code, food, returnsToMeal: true });
+        openOwnFoodForm({ barcode: code, food });
         showToast(t('This product is not known completely. You can add it yourself.'));
         return;
       }
@@ -443,7 +463,7 @@ async function scan(readBarcodes, video) {
 /* ---------- Own food ---------- */
 
 /** `food` fills in what is already known of it. */
-function openOwnFoodForm({ barcode, food, returnsToMeal }) {
+function openOwnFoodForm({ barcode, food } = {}) {
   stopScanner();
   if (food) {
     state.fields['own-food-name'] = food.n;
@@ -451,7 +471,7 @@ function openOwnFoodForm({ barcode, food, returnsToMeal }) {
       if (value) state.fields[`own-food-${index}`] = editableNumber(value);
     });
   }
-  openDialog('food', { ownFood: { barcode, returnsToMeal } });
+  openDialog('food', { ownFood: { barcode } });
 }
 
 function ownFoodForm() {
@@ -529,13 +549,9 @@ function saveOwnFood(food) {
   showToast(t(isShared ? 'Saved and handed in for approval.' : 'Saved as your own food.'));
 }
 
-/** Adds the food to the meal that is being edited, if there is one. */
+/** Adds the food to the meal that is being edited. */
 function useFood(food) {
   clearFields('own-food-name', ...NUTRIENTS.map((_, index) => `own-food-${index}`));
-  if (!mealDialog.ownFood.returnsToMeal) {
-    closeDialog();
-    return;
-  }
   addToDraft([{ n: food.n, g: food.p, v: food.v }]);
   backToMeal();
 }
@@ -615,6 +631,18 @@ const mealActions = {
     renderDialog();
   },
 
+  copyMeal() {
+    const { meal, foods } = mealDialog;
+    mealDialog.copiedMeal = { meal, foods: foods.map(({ n, g, v }) => ({ n, g, v })) };
+    showDialogMessage(t('Copied. Open any meal on any day to paste it.'));
+  },
+
+  pasteMeal() {
+    const { copiedMeal } = mealDialog;
+    addToDraft(copiedMeal.foods);
+    showDialogMessage(t('{meal} pasted.', { meal: describeMeal(copiedMeal) }));
+  },
+
   choosePhoto() {
     find('#meal-photo').click();
   },
@@ -640,7 +668,7 @@ const mealActions = {
   },
 
   openOwnFood() {
-    openOwnFoodForm({ returnsToMeal: mealDialog.form === 'meal' });
+    openOwnFoodForm();
   },
 
   createFood() {
@@ -666,22 +694,6 @@ const mealActions = {
 
   useSimilarFood(name) {
     useFood(mealDialog.similar.find(({ n }) => n === name));
-  },
-
-  copyPreviousDay() {
-    const foods = dayEntry(addDays(state.date, -1)).foods || [];
-    if (!foods.length) {
-      showToast(t('Nothing was logged on the previous day.'));
-      return;
-    }
-    const addCopies = (day) => {
-      const copies = foods.map((food) => ({ ...food, id: createId() }));
-      day.foods = [...(day.foods || []), ...copies];
-    };
-    const message = t('{entries} copied.', {
-      entries: plural(foods.length, 'entry', 'entries'),
-    });
-    updateDayWithUndo(state.date, addCopies, message);
   },
 
   changeWater(millilitres) {

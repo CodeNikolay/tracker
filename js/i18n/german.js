@@ -109,7 +109,8 @@ const GERMAN = {
   Rate: 'Quote',
   Time: 'Zeit',
   'Per day': 'Pro Tag',
-  'Average {mean} per day, goal {goal}': 'Im Schnitt {mean} pro Tag, Ziel {goal}',
+  'Average {mean} per day, dashed line: goal':
+    'Im Schnitt {mean} pro Tag, gestrichelte Linie: Ziel',
   'By macro.': 'Nach Makros.',
   'Share of calories, daily average': 'Anteil der Kalorien, Tagesdurchschnitt',
   'Share per meal, daily average': 'Anteil je Mahlzeit, Tagesdurchschnitt',
@@ -141,7 +142,6 @@ const GERMAN = {
     'Trage eine Mahlzeit ein, um die Verteilung deiner Kalorien zu sehen.',
   'Sodium: {amount} mg, at most {limit} mg': 'Natrium: {amount} mg, höchstens {limit} mg',
   '(exceeded)': '(überschritten)',
-  'Copy previous day': 'Vortag übernehmen',
   'Nothing logged yet': 'Noch nichts eingetragen',
   'Grams of {name}': '{name} in Gramm',
   Search: 'Suchen',
@@ -152,6 +152,62 @@ const GERMAN = {
   Name: 'Name',
   'Values per 100 g, as on the package': 'Werte pro 100 g, wie auf der Packung',
   'Vitamins and minerals (optional)': 'Vitamine und Mineralstoffe (optional)',
+  'Copy meal': 'Mahlzeit kopieren',
+  'Paste {meal}': '{meal} einfügen',
+  'Copied. Open any meal on any day to paste it.':
+    'Kopiert. Öffne eine beliebige Mahlzeit an einem beliebigen Tag, um sie einzufügen.',
+  '{meal} pasted.': '{meal} eingefügt.',
+  'How does this work?': 'Wie funktioniert das?',
+  'This card only looks at the meals of the selected day.':
+    'Hier zählen nur die Mahlzeiten des ausgewählten Tages.',
+  'It lists fibre, vitamins and minerals that are below {percent}% of your daily goal: at most {count}, fibre first and then the lowest value.':
+    'Aufgeführt sind Ballaststoffe, Vitamine und Mineralstoffe unter {percent}% deines Tagesziels: höchstens {count}, zuerst Ballaststoffe, dann der niedrigste Wert.',
+  'Next to each one are the three built-in foods with the most of it in a usual serving.':
+    'Daneben stehen die drei Standard-Lebensmittel, die davon in einer üblichen Portion am meisten enthalten.',
+  'Below that is the protein that is still missing, if any.':
+    'Darunter steht, wie viel Protein gegebenenfalls noch fehlt.',
+  'Your goals come from your profile and general reference values for adults.':
+    'Deine Ziele ergeben sich aus deinem Profil und allgemeinen Referenzwerten für Erwachsene.',
+  'Balance over weeks and months': 'Ausgewogenheit über Wochen und Monate',
+  'What to eat in the next days': 'Was du in den nächsten Tagen essen kannst',
+  'Based on your last {count} logged days, without today':
+    'Anhand deiner letzten {count} eingetragenen Tage, ohne heute',
+  'Recommendations appear after {count} days with meals.':
+    'Empfehlungen erscheinen nach {count} Tagen mit Mahlzeiten.',
+  'Your last days were balanced. Keep it up.': 'Deine letzten Tage waren ausgewogen. Weiter so.',
+  'The average of these days shows what is missing: protein, fibre, vitamins or minerals.':
+    'Der Durchschnitt dieser Tage zeigt, was fehlt: Protein, Ballaststoffe, Vitamine oder Mineralstoffe.',
+  'The foods are chosen so that together they fill these gaps. The percentages are the share of your daily goal in one serving.':
+    'Die Lebensmittel sind so ausgewählt, dass sie zusammen diese Lücken füllen. Die Prozente geben an, wie viel deines Tagesziels in einer Portion steckt.',
+  'Foods that you already eat are preferred.': 'Lebensmittel, die du schon isst, werden bevorzugt.',
+  '“Less” appears when calories, fat or sodium were too high on average.':
+    '„Weniger“ erscheint, wenn Kalorien, Fett oder Natrium im Schnitt zu hoch waren.',
+  'Products from a barcode often come without vitamins and minerals. These can then look lower than they are.':
+    'Bei Produkten per Barcode fehlen Vitamine und Mineralstoffe oft. Sie können dann niedriger aussehen, als sie sind.',
+  'Less {name}': 'Weniger {name}',
+  '{percent}% of your goal, mostly from {foods}':
+    '{percent}% deines Ziels, vor allem durch {foods}',
+  Trends: 'Trends',
+  'Average share of your daily goal, without today':
+    'Durchschnittlicher Anteil deines Tagesziels, ohne heute',
+  'Average of': 'Durchschnitt über',
+  'Trends appear after {count} days with meals.':
+    'Trends erscheinen nach {count} Tagen mit Mahlzeiten.',
+  'Over the last 7 days, {count} of {total} values are on target.':
+    'In den letzten 7 Tagen liegen {count} von {total} Werten im Ziel.',
+  'Over 30 days it is {count}.': 'Über 30 Tage sind es {count}.',
+  'Over 90 days it is {count}.': 'Über 90 Tage sind es {count}.',
+  'Closer to your goals': 'Näher an deinen Zielen',
+  'Further from your goals': 'Weiter weg von deinen Zielen',
+  'closer to the goal': 'näher am Ziel',
+  'further from the goal': 'weiter weg vom Ziel',
+  steady: 'gleichbleibend',
+  'Each arrow compares an average with the next longer one: the week with the month, and the month with three months.':
+    'Jeder Pfeil vergleicht einen Durchschnitt mit dem nächstlängeren: die Woche mit dem Monat und den Monat mit drei Monaten.',
+  'Green means closer to your goal, red means further away. A grey arrow means little change, or that the goal is reached either way.':
+    'Grün heißt näher am Ziel, rot heißt weiter weg. Ein grauer Pfeil bedeutet kaum Veränderung oder dass das Ziel ohnehin erreicht ist.',
+  'Calories, carbohydrates and fat should be close to 100%. Sodium should stay below 100%. Everything else should reach 100%.':
+    'Kalorien, Kohlenhydrate und Fett sollten nahe 100% liegen. Natrium sollte unter 100% bleiben. Alles andere sollte 100% erreichen.',
   'What still helps today': 'Was heute noch hilft',
   'Suggestions appear as soon as something is logged.':
     'Vorschläge erscheinen, sobald etwas eingetragen ist.',
@@ -234,8 +290,6 @@ const GERMAN = {
   'Enter an amount in grams.': 'Gib eine Menge in Gramm ein.',
   'Give the food a name.': 'Gib dem Lebensmittel einen Namen.',
   'Enter the calories per 100 g.': 'Gib die Kalorien pro 100 g ein.',
-  'Nothing was logged on the previous day.': 'Am Vortag wurde nichts eingetragen.',
-  '{entries} copied.': '{entries} übernommen.',
 
   /* ---------- Study ---------- */
 
@@ -285,7 +339,7 @@ const GERMAN = {
   'End session': 'Lernzeit beenden',
   'Study time {round} of {rounds}': 'Lernzeit {round} von {rounds}',
   '{time} of study': '{time} Lernzeit',
-  '{time} left in total': 'insgesamt noch {time}',
+  '{time} of study left': 'Noch {time} Lernzeit',
   'Session ended, {time} of study time logged.': 'Sitzung beendet, {time} Lernzeit eingetragen.',
   'Session ended, less than a minute is not logged.':
     'Sitzung beendet. Weniger als eine Minute wird nicht eingetragen.',

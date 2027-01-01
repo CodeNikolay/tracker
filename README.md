@@ -54,6 +54,7 @@ tracker/
 │   ├── installation.js           installing the app and saving its pictures on the device
 │   ├── calculations.js           goals and everything derived from the entries
 │   ├── food-database.js          own and shared foods, products by barcode, estimates
+│   ├── nutrition-balance.js      averages over weeks and months, trends, what to eat next
 │   ├── components.js             building blocks shared by the views, icons
 │   ├── dropdown.js               dropdown in the style of the app
 │   ├── charts/
@@ -114,6 +115,12 @@ A meal is put together in a pop-up from foods of the search, a photo, a barcode 
 - **Shared foods:** a food that somebody with an account creates can be used by that person at once. The app first asks if there is already a similar one. Everybody finds it as soon as an admin has approved it on the account page.
 - **Barcodes** are read on the device. The product data comes from [Open Food Facts](https://world.openfoodfacts.org) (Open Database License).
 - **Photos and descriptions** are estimated by Claude in the function `estimate-meal`. That needs an account. Each user has 15 estimates a day, all together 60, see `count_estimate` in `supabase/schema.sql`.
+
+The page looks at two things: the selected day, and the balance over several days, weeks and months. All of this is calculated in `js/nutrition-balance.js` and leaves out today, because it is not over yet.
+
+- **What still helps today:** fibre, vitamins and minerals below 70% on the selected day, with foods that are rich in them, and the protein that is missing.
+- **What to eat in the next days:** the average of the last four logged days shows the gaps. The foods are chosen one after the other, so that each fills what the previous ones left open.
+- **Trends:** averages of 7, 30 and 90 days. An arrow compares an average with the next longer one. Green is closer to the goal, red further away.
 
 To add a built-in food, append a line to `FOOD_TABLE` in `js/data/foods.js` and its German name in `js/i18n/german-names.js`.
 

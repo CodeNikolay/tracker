@@ -129,7 +129,9 @@ function plotScale(element, plot) {
   const values = plot.points.map((point) => point.value).filter((value) => value != null);
   const high = Math.max(...values, plot.goal || 0);
   const low = plot.startsAtLowest ? Math.min(...values) : 0;
-  const ticks = plot.isPercent ? [0, 25, 50, 75, 100] : axisTicks(low, high === low ? low + 1 : high);
+  const ticks = plot.isPercent
+    ? [0, 25, 50, 75, 100]
+    : axisTicks(low, high === low ? low + 1 : high);
 
   const longestTick = Math.max(3, ...ticks.map((tick) => formatNumber(tick, 2).length));
   const width = element.clientWidth;
@@ -240,16 +242,13 @@ function stackedBar(parts, colours, x, width, scale) {
   return segments.join('');
 }
 
+/** The goal is only a dashed line, without its number. */
 function plotGoal(plot, scale) {
-  const text = `${t('Goal')} ${formatNumber(plot.goal, plot.decimals)} ${plot.unit}`;
   const y = scale.y(plot.goal);
-  const { left, right } = scale;
   return `
-    <line x1="${left}" x2="${right}" y1="${y}" y2="${y}" stroke-width="1.5" stroke-dasharray="6 4"
-      stroke="color-mix(in srgb, ${cssColour(plot.colour)} 60%, var(--text))" />
-    <rect x="${left + 4}" y="${y - 11}" width="${12 + 7.6 * text.length}" height="22" rx="6"
-      fill="var(--raised)" />
-    <text class="goal" x="${left + 10}" y="${y + 5}">${escapeHtml(text)}</text>`;
+    <line x1="${scale.left}" x2="${scale.right}" y1="${y}" y2="${y}" stroke-width="1.5"
+      stroke-dasharray="6 4"
+      stroke="color-mix(in srgb, ${cssColour(plot.colour)} 60%, var(--text))" />`;
 }
 
 function plotTooltip(plot, point) {
@@ -262,7 +261,6 @@ function plotTooltip(plot, point) {
       if (point.parts[index]) lines.push(`${name}: ${formatNumber(point.parts[index])}${unit}`);
     });
   }
-  if (plot.goal) lines.push(`${t('Goal')} ${formatNumber(plot.goal, plot.decimals)}${unit}`);
   return lines.join('\n');
 }
 

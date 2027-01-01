@@ -318,6 +318,60 @@ h2 + .session-row {
   gap: 14px 28px;
 }
 
+details ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ---------- Trends of the nutrition ---------- */
+
+.trend {
+  display: inline-block;
+  width: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.trend.good {
+  color: var(--good);
+}
+
+.trend.bad {
+  color: var(--bad);
+}
+
+.trend.steady {
+  color: var(--text-faint);
+}
+
+.trend-changes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trend-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 0 40px;
+}
+
+.trends th,
+.trends td {
+  padding: 7px 0;
+}
+
+.trends th:first-child {
+  font-weight: 400;
+}
+
 /* ---------- Calendar ---------- */
 
 .calendar {

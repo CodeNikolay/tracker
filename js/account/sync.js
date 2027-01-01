@@ -12,6 +12,7 @@
 const ACCOUNT_KEY = 'my-tracker-account'; // id and address of the account used on this device
 const SAVE_DELAY = 1200; // ms after a change
 const SYNC_INTERVAL = 60 * 1000;
+const OUTDATED_AFTER = 150 * 1000; // for example after the device has slept
 const PAGE_SIZE = 500;
 const CURSOR_OVERLAP = 60 * 1000; // changes that were made at the same time are never missed
 
@@ -35,6 +36,7 @@ function createAccountStorage({ client, userId, onStatus }) {
   let isActive = true;
   let isSyncing = false;
   let isSyncWanted = false;
+  let lastExchange = 0; // also counts attempts without a connection
   let saveTimeout;
 
   ownData = saved?.documents ?? {};
@@ -146,6 +148,7 @@ function createAccountStorage({ client, userId, onStatus }) {
       if (isActive) onStatus(error?.code ? 'problem' : 'offline', error);
     }
     isSyncing = false;
+    lastExchange = Date.now();
     if (!isActive) return false;
     writeToDevice();
     if (hasNews && isStorageReady) {
@@ -157,6 +160,13 @@ function createAccountStorage({ client, userId, onStatus }) {
       return sync();
     }
     return isComplete;
+  }
+
+  /** Whether changes from other devices may be missing. Asks the server for them in that case. */
+  function mayBeOutdated() {
+    const isOutdated = Date.now() - lastExchange > OUTDATED_AFTER;
+    if (isOutdated && !isSyncing) sync();
+    return isOutdated;
   }
 
   const syncWhenVisible = () => sync();
@@ -174,7 +184,7 @@ function createAccountStorage({ client, userId, onStatus }) {
     if (forget || !hasChanges()) localStorage.removeItem(accountDataKey(userId));
   }
 
-  return { userId, save, sync, close, hasChanges, isKnown: Boolean(saved) };
+  return { userId, save, sync, close, hasChanges, mayBeOutdated, isKnown: Boolean(saved) };
 }
 
 /* ========== Combining two versions ========== */

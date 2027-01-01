@@ -17,6 +17,13 @@ const allInTimer = (selector) => timer.element.querySelectorAll(selector);
 
 /* ---------- Building ---------- */
 
+/** A circle that fills up during the current study time or break. */
+const progressRing = () => `
+  <svg class="progress-ring" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="18" />
+    <circle class="progress" cx="20" cy="20" r="18" pathLength="100" />
+  </svg>`;
+
 function planStepper(field, label, unit = '') {
   const name = inSentence(label);
   return `
@@ -69,7 +76,10 @@ function timerPanel() {
           <button class="icon-button" id="timer-hide-panel" data-action="toggleTimerPanel"
             aria-label="${t('Hide panel')}" title="${t('Hide panel')}">${icon('hide')}</button>
         </div>
-        <div class="clock big-number" role="timer"></div>
+        <div class="row spread nowrap">
+          <div class="clock big-number" role="timer"></div>
+          <div class="phase-progress">${progressRing()}<span class="percent"></span></div>
+        </div>
         <div class="session-progress"></div>
         <p class="summary"></p>
         <div class="plan">
@@ -114,7 +124,9 @@ function createTimer() {
       <button class="timer-pill" data-action="toggleTimerPanel">
         <b class="clock"></b><span class="status"></span>
       </button>
-      <button class="icon-button" id="timer-toggle" data-action="toggleSession"></button>
+      <button class="icon-button" id="timer-toggle" data-action="toggleSession">
+        ${progressRing()}<span></span>
+      </button>
       <button class="icon-button" id="timer-cancel" data-action="endSession"
         aria-label="${t('End session')}" title="${t('End session')}">${icon('stop')}</button>
     </div>
@@ -214,8 +226,8 @@ function summaryText({ session, plan, phase, elapsed }) {
   const time = formatDuration(plan.focus * plan.rounds);
   if (phase.isFinished) return t('{time} studied', { time });
   if (session) {
-    const timeLeft = formatDuration(Math.ceil((plan.duration - elapsed) / MINUTE));
-    return t('{time} left in total', { time: timeLeft });
+    const studyLeft = plan.focus * plan.rounds * MINUTE - studiedTime(elapsed, plan);
+    return t('{time} of study left', { time: formatDuration(Math.ceil(studyLeft / MINUTE)) });
   }
   const studyText = t('{time} of study', { time });
   const breakCount = plan.rounds - 1;
@@ -237,6 +249,7 @@ function startButtonText(session, phase) {
 
 function updateControls({ session, plan, phase }) {
   updateSessionProgress(plan, phase);
+  updateProgressRings(phase);
   timer.element.classList.toggle('has-session', Boolean(session));
   setText('#timer-start', startButtonText(session, phase));
   inTimer('#timer-end').hidden = !session || phase.isFinished;
@@ -259,7 +272,9 @@ function updateToggleButton(session, phase) {
   if (button.title === label) return;
   button.title = label;
   button.setAttribute('aria-label', label);
-  button.innerHTML = icon(session?.run && !phase.isFinished ? 'pause' : 'play');
+  button.querySelector('span').innerHTML = icon(
+    session?.run && !phase.isFinished ? 'pause' : 'play',
+  );
 }
 
 function updateSoundControls() {
@@ -292,6 +307,15 @@ function updateSessionProgress(plan, phase) {
     if (index === phase.index) percent = phase.fraction * 100;
     bar.style.width = `${percent}%`;
   });
+}
+
+function updateProgressRings(phase) {
+  const percent = phase.fraction * 100;
+  timer.element.classList.toggle('on-break', !phase.isFocus);
+  allInTimer('.progress-ring .progress').forEach((circle) => {
+    circle.style.strokeDashoffset = 100 - percent;
+  });
+  setText('.percent', `${Math.floor(percent)}%`);
 }
 
 function updateCategorySelect() {
@@ -408,6 +432,11 @@ function tick() {
   updateSound();
   const session = currentSession();
   if (!session?.run) return;
+  if (remoteStorage?.mayBeOutdated?.()) {
+    // The session may be paused on another device, and that time must not be logged as study time
+    if (!timer.isFlying) updateTimer();
+    return;
+  }
   let hasLogged = logStudyTime({ includeCurrentRound: false });
   const { duration } = sessionPlan(session);
   if (elapsedTime(session) >= duration) {
