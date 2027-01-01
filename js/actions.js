@@ -274,6 +274,25 @@ const studyActions = {
     });
   },
 
+  editStudyEntry(id) {
+    if (isStillGrowing(id)) {
+      showToast(t('This round is not over yet. You can edit it afterwards.'));
+      return;
+    }
+    studyEdit.entryId = id;
+    openDialog('study');
+  },
+
+  saveStudyEntry() {
+    const entry = typedStudyEntry();
+    if (!entry) return;
+    closeDialog();
+    const change = (day) => {
+      day.learn = day.learn.map((existing) => (existing.id === entry.id ? entry : existing));
+    };
+    updateDayWithUndo(state.date, change, t('Study time changed.'));
+  },
+
   deleteStudyEntry(id) {
     const remove = (day) => {
       day.learn = withoutId(day.learn, id);
@@ -507,6 +526,7 @@ const ACTIONS = {
   ...navigationActions,
   ...chartActions,
   ...mealActions,
+  leaveDialog,
   ...habitActions,
   ...trainingActions,
   ...studyActions,

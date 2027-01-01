@@ -6,7 +6,6 @@
  */
 
 const mealDialog = {
-  form: null, // meal or food while a dialog is open
   meal: 0,
   foods: [], // { id, n, g, v }, as in a day
   previousIds: [], // of the foods that the meal had when the dialog was opened
@@ -17,7 +16,6 @@ const mealDialog = {
   ownFood: null, // what the form for an own food was opened with: { barcode }
   similar: null, // foods like the own one, while the user is asked whether to add it anyway
   copiedMeal: null, // { meal, foods }, stays until another one is copied
-  opener: '', // selector of the button that gets the focus back
 };
 
 const ADD_METHODS = [
@@ -27,87 +25,22 @@ const ADD_METHODS = [
   { id: 'text', name: 'Describe', icon: 'text' },
 ];
 
-const isDialogOpen = () => mealDialog.form !== null;
-
 /* ---------- Opening and closing ---------- */
 
-function openDialog(form, values) {
-  const { activeElement } = document;
-  if (!isDialogOpen() && activeElement?.dataset.action) {
-    const { action, value } = activeElement.dataset;
-    mealDialog.opener = `[data-action="${action}"]${value ? `[data-value="${value}"]` : ''}`;
-  }
-  Object.assign(
-    mealDialog,
-    { form, message: '', isBusy: false, task: null, similar: null },
-    values,
-  );
-  renderDialog();
-  find('#dialog [data-focus]')?.focus({ preventScroll: true });
+/** `form` is meal or food, see js/dialog.js. */
+function openMealDialog(form, values) {
+  Object.assign(mealDialog, { message: '', isBusy: false, task: null, similar: null }, values);
+  openDialog(form);
 }
 
-function closeDialog() {
+function stopMealDialog() {
   stopScanner();
-  Object.assign(mealDialog, { form: null, task: null, isBusy: false });
-  clearDialogFields();
-  renderDialog();
-  find(mealDialog.opener || 'main')?.focus({ preventScroll: true });
-}
-
-function clearDialogFields() {
-  const isOwn = (id) => /^(draft-|own-food-|food-search$|barcode-number$|meal-text$)/.test(id);
-  clearFields(...Object.keys(state.fields).filter(isOwn));
-}
-
-/** Escape, the close button and "Cancel". */
-function leaveDialog() {
-  if (mealDialog.form === 'food') backToMeal();
-  else closeDialog();
+  Object.assign(mealDialog, { task: null, isBusy: false });
 }
 
 function backToMeal() {
   const { task } = mealDialog;
-  openDialog('meal', { ownFood: null, method: 'search', task });
-}
-
-/** The page behind cannot be used while the dialog is open. */
-function renderDialog() {
-  const isOpen = isDialogOpen();
-  const element = find('#dialog');
-  const focus = rememberFocus();
-  const scrollTop = find('#dialog .dialog-content')?.scrollTop ?? 0;
-  element.classList.toggle('visible', isOpen);
-  document.querySelectorAll('#sidebar, #sidebar-open, main').forEach((part) => {
-    part.inert = isOpen;
-  });
-  if (!isOpen) {
-    element.innerHTML = '';
-    return;
-  }
-  element.innerHTML = mealDialog.form === 'meal' ? mealForm() : ownFoodForm();
-  find('#dialog .dialog-content').scrollTop = scrollTop;
-  mountScanner();
-  restoreFocus(focus);
-}
-
-function dialogFrame({ title, subtitle = '', content, buttons }) {
-  return `
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-      <header class="row spread">
-        <div>
-          <h2 id="dialog-title">${title}</h2>
-          ${subtitle ? `<p class="muted">${subtitle}</p>` : ''}
-        </div>
-        <button class="icon-button" data-action="leaveDialog" aria-label="${t('Close')}">
-          ${icon('close')}
-        </button>
-      </header>
-      <div class="dialog-content stack">${content}</div>
-      <footer>
-        <button class="secondary" data-action="leaveDialog">${t('Cancel')}</button>
-        ${buttons}
-      </footer>
-    </div>`;
+  openMealDialog('meal', { ownFood: null, method: 'search', task });
 }
 
 /* ---------- Meal ---------- */
@@ -471,7 +404,7 @@ function openOwnFoodForm({ barcode, food } = {}) {
       if (value) state.fields[`own-food-${index}`] = editableNumber(value);
     });
   }
-  openDialog('food', { ownFood: { barcode } });
+  openMealDialog('food', { ownFood: { barcode } });
 }
 
 function ownFoodForm() {
@@ -597,7 +530,7 @@ const mealActions = {
       v,
     }));
     loadSharedFoods();
-    openDialog('meal', {
+    openMealDialog('meal', {
       meal,
       foods,
       previousIds: foods.map(({ id }) => id),
@@ -606,7 +539,6 @@ const mealActions = {
     });
   },
 
-  leaveDialog,
   saveMeal,
 
   chooseAddMethod(method) {

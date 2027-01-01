@@ -218,8 +218,7 @@ function statusText({ scene, session, plan, phase }) {
     round: phase.round + 1,
     rounds: plan.rounds,
   });
-  const text = phase.isFocus ? roundText : breakText;
-  return session.run ? text : `${text}, ${t('paused')}`;
+  return phase.isFocus ? roundText : breakText;
 }
 
 function summaryText({ session, plan, phase, elapsed }) {
@@ -440,7 +439,7 @@ function tick() {
   let hasLogged = logStudyTime({ includeCurrentRound: false });
   const { duration } = sessionPlan(session);
   if (elapsedTime(session) >= duration) {
-    saveSession({ ...currentSession(), run: 0, el: duration });
+    saveSession(stoppedSession(currentSession()));
     hasLogged = true;
   }
   const showsStudyTime = ['study', 'dashboard'].includes(state.view);

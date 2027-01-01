@@ -57,6 +57,7 @@ tracker/
 │   ├── nutrition-balance.js      averages over weeks and months, trends, what to eat next
 │   ├── components.js             building blocks shared by the views, icons
 │   ├── dropdown.js               dropdown in the style of the app
+│   ├── dialog.js                 pop-up window
 │   ├── charts/
 │   │   ├── drawing.js            draws
 │   │   └── catalog.js            lists all history charts
@@ -120,7 +121,7 @@ The page looks at two things: the selected day, and the balance over several day
 
 - **What still helps today:** fibre, vitamins and minerals below 70% on the selected day, with foods that are rich in them, and the protein that is missing.
 - **What to eat in the next days:** the average of the last four logged days shows the gaps. The foods are chosen one after the other, so that each fills what the previous ones left open.
-- **Trends:** averages of 7, 30 and 90 days. An arrow compares an average with the next longer one. Green is closer to the goal, red further away.
+- **Trends:** averages of 7, 30 and 90 days. An arrow compares an average with the next longer one. Green is an increase, red a decrease.
 
 To add a built-in food, append a line to `FOOD_TABLE` in `js/data/foods.js` and its German name in `js/i18n/german-names.js`.
 
@@ -140,6 +141,8 @@ The choices are kept per browser, separate from the diary.
 ## Study timer
 
 By default a session has three hours of study in four rounds of 45 minutes, with three breaks of 10 minutes. On pictures with a trail the dot walks from one place to the next while you study and rests at a checkpoint during each break.
+
+Every round is logged with the times at which it was started, paused and ended. Two charts on the study page show how the study time is spread over the day, on the selected day and on average. An entry can be changed afterwards.
 
 A quiet background sound plays while a session runs, and cosy music during its breaks. All sounds are calculated in the browser. If the page is reloaded during a session, the browser allows sound again after the first click.
 

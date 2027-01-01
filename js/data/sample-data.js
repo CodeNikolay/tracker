@@ -84,12 +84,17 @@ function createSampleData() {
     );
   }
 
-  function sampleStudy(entryCount) {
-    return Array.from({ length: entryCount }, () => ({
-      id: createId(),
-      c: DEFAULT_CATEGORIES[Math.floor(random() * random() * 4)],
-      min: random() < 0.6 ? 45 : 25 + Math.round(random() * 8) * 5,
-    }));
+  function sampleStudy(date, index, entryCount) {
+    const START_HOURS = [8, 9, 14, 10, 16, 8, 13];
+    const SHORT_BREAK = 10;
+    let start = parseDate(date).setHours(START_HOURS[index % START_HOURS.length], (index % 4) * 10);
+    return Array.from({ length: entryCount }, () => {
+      const category = DEFAULT_CATEGORIES[Math.floor(random() * random() * 4)];
+      const minutes = random() < 0.6 ? 45 : 25 + Math.round(random() * 8) * 5;
+      const time = { from: start, to: start + minutes * MINUTE };
+      start = time.to + SHORT_BREAK * MINUTE;
+      return { id: createId(), c: category, min: minutes, at: [time] };
+    });
   }
 
   lastDays(SAMPLE_DAYS).forEach((date, index) => {
@@ -127,7 +132,9 @@ function createSampleData() {
     if (!isToday && random() < 0.45 + index / 450) day.h.t = 1;
 
     const studyChance = weekday % 6 ? 0.85 : 0.4;
-    if (isRecent || random() < studyChance) day.learn = sampleStudy(isRecent ? 3 : 1 + pickIndex(3));
+    if (isRecent || random() < studyChance) {
+      day.learn = sampleStudy(date, index, isRecent ? 3 : 1 + pickIndex(3));
+    }
 
     data[dayKey(date)] = day;
   });

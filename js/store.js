@@ -4,7 +4,8 @@
  * Everything is stored as documents in one object:
  *   cfg            settings: habits, foods (own foods), hide (hidden charts), p (profile),
  *                  g (own goals), water (ml), cats (study categories), scene, timerPlan
- *   d-2026-05-31   one day: foods [{ id, n, g, m, v }], water, h (habits), sets, sport, kg, learn
+ *   d-2026-05-31   one day: foods [{ id, n, g, m, v }], water, h (habits), sets, sport, kg,
+ *                  learn [{ id, c (category), min, at [{ from, to }] (times in ms, if known) }]
  *   timer          the running study session, see js/timer/session.js
  *
  * The short field names are part of the saved format. Renaming them would lose existing entries.

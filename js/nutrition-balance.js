@@ -10,7 +10,6 @@ const BALANCE_PERIODS = [7, 30, 90];
 const MIN_DAYS_FOR_AVERAGE = 3;
 
 const ON_TARGET_TOLERANCE = 10; // percent of the goal
-const STEADY_CHANGE = 5; // smaller changes are no trend
 
 /* Everything in the trends: energy and macros, sodium, vitamins and minerals */
 const BALANCE_NUTRIENTS = [...MAIN_NUTRIENTS, SODIUM, ...MICRONUTRIENTS];
@@ -58,19 +57,13 @@ const isOnTarget = (nutrient, percent) =>
   distanceFromTarget(nutrient, percent) <= ON_TARGET_TOLERANCE;
 
 /**
- * Compares a shorter average with the next longer one. `tone` is good if the value has come closer
- * to its target, bad if it has moved away, and steady otherwise.
+ * Compares a shorter average with the next longer one. Only the values count, not the goal.
+ * `change` is the share of the longer average by which the shorter one is higher or lower.
  */
-function nutrientTrend(nutrient, shorter, longer) {
-  const change = shorter - longer;
-  const improvement = distanceFromTarget(nutrient, longer) - distanceFromTarget(nutrient, shorter);
-  if (Math.abs(change) < STEADY_CHANGE)
-    return { direction: 'steady', tone: 'steady', improvement: 0 };
-
-  let tone = 'steady';
-  if (improvement >= STEADY_CHANGE) tone = 'good';
-  if (improvement <= -STEADY_CHANGE) tone = 'bad';
-  return { direction: change > 0 ? 'up' : 'down', tone, improvement };
+function nutrientTrend(shorter, longer) {
+  const difference = Math.round(shorter) - Math.round(longer); // as shown
+  if (!difference) return { direction: 'steady', change: 0 };
+  return { direction: difference > 0 ? 'up' : 'down', change: difference / Math.max(longer, 1) };
 }
 
 /* ---------- What to eat next ---------- */

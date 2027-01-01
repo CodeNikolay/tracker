@@ -188,8 +188,6 @@ const GERMAN = {
   '{percent}% of your goal, mostly from {foods}':
     '{percent}% deines Ziels, vor allem durch {foods}',
   Trends: 'Trends',
-  'Average share of your daily goal, without today':
-    'Durchschnittlicher Anteil deines Tagesziels, ohne heute',
   'Average of': 'Durchschnitt über',
   'Trends appear after {count} days with meals.':
     'Trends erscheinen nach {count} Tagen mit Mahlzeiten.',
@@ -197,15 +195,9 @@ const GERMAN = {
     'In den letzten 7 Tagen liegen {count} von {total} Werten im Ziel.',
   'Over 30 days it is {count}.': 'Über 30 Tage sind es {count}.',
   'Over 90 days it is {count}.': 'Über 90 Tage sind es {count}.',
-  'Closer to your goals': 'Näher an deinen Zielen',
-  'Further from your goals': 'Weiter weg von deinen Zielen',
-  'closer to the goal': 'näher am Ziel',
-  'further from the goal': 'weiter weg vom Ziel',
   steady: 'gleichbleibend',
   'Each arrow compares an average with the next longer one: the week with the month, and the month with three months.':
     'Jeder Pfeil vergleicht einen Durchschnitt mit dem nächstlängeren: die Woche mit dem Monat und den Monat mit drei Monaten.',
-  'Green means closer to your goal, red means further away. A grey arrow means little change, or that the goal is reached either way.':
-    'Grün heißt näher am Ziel, rot heißt weiter weg. Ein grauer Pfeil bedeutet kaum Veränderung oder dass das Ziel ohnehin erreicht ist.',
   'Calories, carbohydrates and fat should be close to 100%. Sodium should stay below 100%. Everything else should reach 100%.':
     'Kalorien, Kohlenhydrate und Fett sollten nahe 100% liegen. Natrium sollte unter 100% bleiben. Alles andere sollte 100% erreichen.',
   'What still helps today': 'Was heute noch hilft',
@@ -215,8 +207,6 @@ const GERMAN = {
   '{amount} g protein to go': 'Noch {amount} g Protein',
   'For muscle growth, best spread over several meals of about {amount} g each.':
     'Für den Muskelaufbau am besten auf mehrere Mahlzeiten mit je etwa {amount} g verteilt.',
-  'Nutrition values are approximations per 100 g. The body also makes vitamin D from sunlight. Not a substitute for medical advice.':
-    'Nährwerte sind Näherungen pro 100 g. Vitamin D bildet der Körper auch durch Sonnenlicht. Kein Ersatz für ärztlichen Rat.',
   'Edit meal': 'Mahlzeit bearbeiten',
   'Add a meal': 'Mahlzeit hinzufügen',
   Close: 'Schließen',
@@ -293,6 +283,36 @@ const GERMAN = {
 
   /* ---------- Study ---------- */
 
+  'Study time over the day': 'Lernzeit über den Tag',
+  'Usual study time over the day': 'Übliche Lernzeit über den Tag',
+  'No study time with start and end on this day yet.':
+    'An diesem Tag gibt es noch keine Lernzeit mit Beginn und Ende.',
+  '{time} without a start time are not shown.': '{time} ohne Uhrzeit sind nicht enthalten.',
+  Average: 'Durchschnitt',
+  'Average of {days}': 'Durchschnitt über {days}',
+  'Appears as soon as the timer has recorded study time.':
+    'Erscheint, sobald der Timer Lernzeit aufgezeichnet hat.',
+  'Edit {name}': '{name} bearbeiten',
+  'Edit study time': 'Lernzeit bearbeiten',
+  'Started at': 'Beginn',
+  'Ended at': 'Ende',
+  'Breaks and pauses in between do not count as study time.':
+    'Pausen dazwischen zählen nicht als Lernzeit.',
+  'Enter both start and end, or neither.': 'Gib Beginn und Ende an oder keines von beiden.',
+  'The study time is longer than the time between start and end.':
+    'Die Lernzeit ist länger als die Zeit zwischen Beginn und Ende.',
+  'This round is not over yet. You can edit it afterwards.':
+    'Diese Runde läuft noch. Danach kannst du sie bearbeiten.',
+  'Study time changed.': 'Lernzeit geändert.',
+  'higher than before': 'höher als zuvor',
+  'lower than before': 'niedriger als zuvor',
+  unchanged: 'unverändert',
+  'Increased most': 'Am stärksten gestiegen',
+  'Decreased most': 'Am stärksten gesunken',
+  'The numbers are the average share of your daily goal. Today is left out.':
+    'Die Zahlen sind der durchschnittliche Anteil deines Tagesziels. Heute zählt nicht mit.',
+  'Green means that the value has increased, red that it has decreased. Whether that is good depends on the value.':
+    'Grün heißt, der Wert ist gestiegen, rot, er ist gesunken. Ob das gut ist, hängt vom Wert ab.',
   'Study time this week': 'Lernzeit diese Woche',
   'No study time logged this week yet.': 'Diese Woche ist noch keine Lernzeit eingetragen.',
   '{time} studied': '{time} gelernt',

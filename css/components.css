@@ -140,6 +140,10 @@
   text-align: right;
 }
 
+.study-entry {
+  grid-template-columns: minmax(0, 1fr) auto 44px 44px;
+}
+
 .session-row {
   display: flex;
   flex-wrap: wrap;
@@ -336,11 +340,11 @@ details ul {
   text-align: center;
 }
 
-.trend.good {
+.trend.up {
   color: var(--good);
 }
 
-.trend.bad {
+.trend.down {
   color: var(--bad);
 }
 

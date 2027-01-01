@@ -139,9 +139,6 @@ function suggestionsCard(day, totals, goals) {
         t('Below that is the protein that is still missing, if any.'),
         t('Your goals come from your profile and general reference values for adults.'),
       ])}
-      <small>
-        ${t('Nutrition values are approximations per 100 g. The body also makes vitamin D from sunlight. Not a substitute for medical advice.')}
-      </small>
     </section>`;
 }
 
@@ -219,11 +216,11 @@ function recommendationsCard(goals) {
 /* ---------- Trends ---------- */
 
 const TREND_ARROWS = { up: '↑', down: '↓', steady: '→' };
-const TREND_NAMES = { good: 'closer to the goal', bad: 'further from the goal', steady: 'steady' };
+const TREND_NAMES = { up: 'higher than before', down: 'lower than before', steady: 'unchanged' };
 
-function trendArrow({ direction, tone }) {
-  const name = t(TREND_NAMES[tone]);
-  return `<span class="trend ${tone}" role="img" aria-label="${name}" title="${name}">${TREND_ARROWS[direction]}</span>`;
+function trendArrow({ direction }) {
+  const name = t(TREND_NAMES[direction]);
+  return `<span class="trend ${direction}" role="img" aria-label="${name}" title="${name}">${TREND_ARROWS[direction]}</span>`;
 }
 
 /* Far above the goal the exact number says nothing more */
@@ -236,7 +233,7 @@ function trendRow(nutrient, averages) {
   const cells = averages.map(({ coverage }, index) => {
     if (!coverage) return '<td class="muted">–</td>';
     const longer = averages[index + 1]?.coverage;
-    const trend = longer && nutrientTrend(nutrient, coverage[nutrient], longer[nutrient]);
+    const trend = longer && nutrientTrend(coverage[nutrient], longer[nutrient]);
     return `<td>${coverageText(coverage[nutrient])}${trend ? trendArrow(trend) : ''}</td>`;
   });
   return `<tr><th scope="row">${nutrientName(nutrient)}</th>${cells.join('')}</tr>`;
@@ -267,20 +264,19 @@ function trendSummary([week, month, quarter]) {
   if (week.coverage && month.coverage) {
     const trends = BALANCE_NUTRIENTS.map((nutrient) => ({
       nutrient,
-      ...nutrientTrend(nutrient, week.coverage[nutrient], month.coverage[nutrient]),
-    })).sort((a, b) => Math.abs(b.improvement) - Math.abs(a.improvement));
-    const names = (tone) =>
+      ...nutrientTrend(week.coverage[nutrient], month.coverage[nutrient]),
+    })).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+    const names = (direction) =>
       trends
-        .filter((trend) => trend.tone === tone)
+        .filter((trend) => trend.direction === direction)
         .slice(0, 3)
         .map(({ nutrient }) => nutrientName(nutrient))
         .join(', ');
-    const line = (tone, arrow, label) =>
-      names(tone)
-        ? `<li><span class="trend ${tone}">${arrow}</span> ${t(label)}: ${names(tone)}</li>`
+    const line = (direction, label) =>
+      names(direction)
+        ? `<li>${trendArrow({ direction })} ${t(label)}: ${names(direction)}</li>`
         : '';
-    changes =
-      line('good', '✓', 'Closer to your goals') + line('bad', '!', 'Further from your goals');
+    changes = line('up', 'Increased most') + line('down', 'Decreased most');
   }
   return `
     <p>${sentences.filter(Boolean).join(' ')}</p>
@@ -298,20 +294,24 @@ function trendsCard(goals) {
         ${trendTable(BALANCE_NUTRIENTS.slice(0, half), averages)}
         ${trendTable(BALANCE_NUTRIENTS.slice(half), averages)}
       </div>`
-    : `<p class="empty">${t('Trends appear after {count} days with meals.', { count: MIN_DAYS_FOR_AVERAGE })}</p>`;
+    : '';
+  const message = t('Trends appear after {count} days with meals.', {
+    count: MIN_DAYS_FOR_AVERAGE,
+  });
   return `
     <section class="card stack" id="trends">
       <div>
         <h2>${t('Trends')}</h2>
-        <p class="muted">${t('Average share of your daily goal, without today')}</p>
+        ${hasTrends ? '' : `<p class="muted">${message}</p>`}
       </div>
       ${content}
       ${explanation('explain-trends', [
+        t('The numbers are the average share of your daily goal. Today is left out.'),
         t(
           'Each arrow compares an average with the next longer one: the week with the month, and the month with three months.',
         ),
         t(
-          'Green means closer to your goal, red means further away. A grey arrow means little change, or that the goal is reached either way.',
+          'Green means that the value has increased, red that it has decreased. Whether that is good depends on the value.',
         ),
         t(
           'Calories, carbohydrates and fat should be close to 100%. Sodium should stay below 100%. Everything else should reach 100%.',

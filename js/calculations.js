@@ -149,6 +149,33 @@ const studyCategories = () => settings().cats || DEFAULT_CATEGORIES;
 
 const studyMinutes = (date) => sum((dayEntry(date).learn || []).map((entry) => entry.min));
 
+const studyEntries = (dates) => dates.flatMap((date) => dayEntry(date).learn || []);
+
+/** Minutes of the entries for each hour of the day. Entries without times are left out. */
+function studyMinutesByHour(entries) {
+  const minutes = Array(24).fill(0);
+  for (const { min, at = [] } of entries) {
+    const length = sum(at.map(({ from, to }) => to - from));
+    for (const { from, to } of at) {
+      let start = from;
+      while (start < to) {
+        const hour = new Date(start);
+        const end = Math.min(to, new Date(start).setMinutes(60, 0, 0));
+        minutes[hour.getHours()] += (min * (end - start)) / length;
+        start = end;
+      }
+    }
+  }
+  return minutes;
+}
+
+/** The days since times are recorded for study time, at most the last `count`. */
+function daysWithStudyTimes(count) {
+  const hasTimes = (date) => studyEntries([date]).some(({ at }) => at?.length);
+  const first = savedDates().find(hasTimes);
+  return first ? trackedDays(count).filter((date) => date >= first) : [];
+}
+
 /** Minutes per category as [name, minutes]: the largest four, everything else as one part. */
 function studyByCategory(dates) {
   const minutes = {};

@@ -187,8 +187,30 @@ details summary {
   display: flex;
   align-items: center;
   min-height: 44px;
+  gap: 10px;
   color: var(--text-muted);
   cursor: pointer;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Arrow: to the right while the section is closed, downwards while it is open */
+details summary::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+details[open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
 }
 
 /* ---------- Tables ---------- */

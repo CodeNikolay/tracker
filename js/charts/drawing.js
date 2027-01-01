@@ -107,6 +107,7 @@ function donut({ parts, colours, centreValue, centreUnit, emptyText }) {
 const PLOT_HEIGHT = 210;
 const PLOT_MARGIN = { top: 20, bottom: 26 };
 const CHARACTER_WIDTH = 8;
+const HOUR_LABEL_STEPS = [1, 2, 3, 6, 12, 24];
 
 /** Round axis values that cover the range from `low` to `high`. */
 function axisTicks(low, high) {
@@ -165,9 +166,14 @@ function plotAxes(plot, scale) {
   });
 
   const lastIndex = plot.points.length - 1;
-  const labelEvery = Math.max(1, Math.ceil(54 / step));
+  const roomyStep = Math.max(1, Math.ceil(54 / step));
+  const labelEvery = plot.isDayOfHours
+    ? HOUR_LABEL_STEPS.find((steps) => steps >= roomyStep)
+    : roomyStep;
   const labels = plot.points.map((point, index) => {
-    const isShown = (lastIndex - index) % labelEvery === 0 && scale.x(index) > left + 12;
+    const isShown = plot.isDayOfHours
+      ? index % labelEvery === 0
+      : (lastIndex - index) % labelEvery === 0 && scale.x(index) > left + 12;
     if (!isShown) return '';
     const alignsToEnd = index === lastIndex && step < 40 && !plot.isLine;
     return `
@@ -201,6 +207,11 @@ function plotLine(plot, scale) {
     <text class="value" x="${x + 9}" y="${y + 4}">${formatNumber(lastValue, plot.decimals)}</text>`;
 }
 
+/** Marks the day under the pointer in a line plot. Bars are highlighted themselves. */
+const plotHighlight = (scale) => `
+  <rect class="highlight" y="${PLOT_MARGIN.top}" height="${scale.bottom - PLOT_MARGIN.top}"
+    width="${Math.max(scale.step, 2)}" fill="var(--text)" opacity="0" />`;
+
 /** A bar with rounded upper corners. */
 function barPath(x, width, top, bottom, radius) {
   const flatWidth = width - 2 * radius;
@@ -216,12 +227,13 @@ function plotBars(plot, scale) {
   const bars = plot.points.map((point, index) => {
     if (!point.value) return '';
     const x = scale.x(index) - width / 2;
-    if (point.parts) return stackedBar(point.parts, plot.partColours, x, width, scale);
+    const column = (content) => `<g class="column" data-index="${index}">${content}</g>`;
+    if (point.parts) return column(stackedBar(point.parts, plot.partColours, x, width, scale));
     const top = scale.y(point.value);
     const radius = Math.min(4, width / 2, scale.bottom - top);
-    const opacity = index === lastFilledIndex ? 1 : 0.72;
+    const opacity = index === lastFilledIndex && !plot.isDayOfHours ? 1 : 0.72;
     const path = barPath(x, width, top, scale.bottom, radius);
-    return `<path d="${path}" fill="${cssColour(plot.colour)}" opacity="${opacity}" />`;
+    return column(`<path d="${path}" fill="${cssColour(plot.colour)}" opacity="${opacity}" />`);
   });
   return bars.join('');
 }
@@ -242,11 +254,11 @@ function stackedBar(parts, colours, x, width, scale) {
   return segments.join('');
 }
 
-/** The goal is only a dashed line, without its number. */
+/** The goal is only a dashed line. Its number is shown when the pointer is on it. */
 function plotGoal(plot, scale) {
   const y = scale.y(plot.goal);
   return `
-    <line x1="${scale.left}" x2="${scale.right}" y1="${y}" y2="${y}" stroke-width="1.5"
+    <line class="goal" x1="${scale.left}" x2="${scale.right}" y1="${y}" y2="${y}" stroke-width="1.5"
       stroke-dasharray="6 4"
       stroke="color-mix(in srgb, ${cssColour(plot.colour)} 60%, var(--text))" />`;
 }
@@ -268,7 +280,8 @@ function plotTooltip(plot, point) {
  * Draws a plot into `element`.
  *
  * plot: { name, points, unit, colour, goal, decimals, isLine, isPercent, startsAtLowest,
- *         connectsGaps, partNames, partColours }
+ *         connectsGaps, partNames, partColours, isDayOfHours }
+ * `isDayOfHours` has one point for each hour instead of each day, so the last one is nothing special.
  * point: { label, title, value, parts }
  */
 function drawPlot(element, options) {
@@ -280,47 +293,71 @@ function drawPlot(element, options) {
   }
 
   const scale = plotScale(element, plot);
-  const plotHeight = scale.bottom - PLOT_MARGIN.top;
   const label = t('{name}. Use the arrow keys to read single values.', { name: plot.name });
   element.innerHTML = `
     <svg height="${PLOT_HEIGHT}" viewBox="0 0 ${scale.width} ${PLOT_HEIGHT}"
       preserveAspectRatio="none" tabindex="0" role="img"
       aria-label="${escapeHtml(label)}">
       ${plotAxes(plot, scale)}
-      <rect class="highlight" y="${PLOT_MARGIN.top}" height="${plotHeight}"
-        width="${Math.max(scale.step, 2)}" fill="var(--text)" opacity="0" />
-      ${plot.isLine ? plotLine(plot, scale) : plotBars(plot, scale)}
+      ${plot.isLine ? plotHighlight(scale) + plotLine(plot, scale) : plotBars(plot, scale)}
       ${plot.goal ? plotGoal(plot, scale) : ''}
     </svg>`;
   addPlotInteraction(element.firstElementChild, plot, scale);
 }
 
+const GOAL_REACH = 7; // pixels above and below the line of the goal
+
 function addPlotInteraction(svg, plot, scale) {
   const highlight = svg.querySelector('.highlight');
+  const columns = [...svg.querySelectorAll('.column')];
+  const goalLine = svg.querySelector('.goal');
   let currentIndex = plot.points.length;
+
+  /** The other columns become pale, like the other parts of a donut. */
+  function highlightPoint(index) {
+    const current = columns.find((column) => Number(column.dataset.index) === index);
+    svg.classList.toggle('has-active-column', Boolean(current));
+    columns.forEach((column) => column.classList.toggle('active', column === current));
+    highlight?.setAttribute('x', scale.x(index) - scale.step / 2);
+    highlight?.setAttribute('opacity', index < 0 ? 0 : 0.09);
+  }
 
   function showPoint(index) {
     currentIndex = clamp(index, 0, plot.points.length - 1);
     const point = plot.points[currentIndex];
     const box = svg.getBoundingClientRect();
     const y = point.value == null ? PLOT_MARGIN.top + 40 : scale.y(point.value);
-    highlight.setAttribute('x', scale.x(currentIndex) - scale.step / 2);
-    highlight.setAttribute('opacity', 0.09);
+    goalLine?.classList.remove('active');
+    highlightPoint(currentIndex);
     showTooltip(plotTooltip(plot, point), box.left + scale.x(currentIndex), box.top + y);
   }
 
-  function showPointAtPointer(event) {
-    const x = event.clientX - svg.getBoundingClientRect().left;
-    showPoint(Math.floor((x - scale.left) / scale.step));
+  function showGoal(x) {
+    const box = svg.getBoundingClientRect();
+    const unit = plot.unit === '%' ? '%' : ` ${plot.unit}`;
+    const text = `${t('Goal')}: ${formatNumber(plot.goal, plot.decimals)}${unit}`;
+    highlightPoint(-1);
+    goalLine.classList.add('active');
+    showTooltip(text, box.left + x, box.top + scale.y(plot.goal));
+  }
+
+  function showAtPointer(event) {
+    const box = svg.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const isOnGoal =
+      goalLine && Math.abs(event.clientY - box.top - scale.y(plot.goal)) <= GOAL_REACH;
+    if (isOnGoal) showGoal(x);
+    else showPoint(Math.floor((x - scale.left) / scale.step));
   }
 
   function hidePoint() {
-    highlight.setAttribute('opacity', 0);
+    highlightPoint(-1);
+    goalLine?.classList.remove('active');
     hideTooltip();
   }
 
-  svg.onpointermove = showPointAtPointer;
-  svg.onpointerdown = showPointAtPointer;
+  svg.onpointermove = showAtPointer;
+  svg.onpointerdown = showAtPointer;
   svg.onpointerleave = hidePoint;
   svg.onblur = hidePoint;
   svg.onkeydown = (event) => {

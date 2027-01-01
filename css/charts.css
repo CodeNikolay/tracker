@@ -41,6 +41,23 @@
   touch-action: pan-y;
 }
 
+.plot .column {
+  transition: opacity 0.15s;
+}
+
+/* The column under the pointer stands out like a part of a donut */
+.plot .has-active-column .column:not(.active) {
+  opacity: 0.45;
+}
+
+.plot .column.active path {
+  opacity: 1;
+}
+
+.plot .goal.active {
+  stroke-width: 3;
+}
+
 .plot text {
   fill: var(--text-muted);
   font: 11.5px var(--text-font);

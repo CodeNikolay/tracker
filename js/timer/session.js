@@ -7,6 +7,7 @@
  * A running session is saved in the document "timer":
  *   id, c (category), f / p / n (study minutes, break minutes, rounds),
  *   el (elapsed ms), run (start time in ms, 0 while paused),
+ *   log (when it has been running so far: { from, to } in ms),
  *   cred (what is already logged: round -> [date, minutes])
  */
 
@@ -101,6 +102,37 @@ function studiedTime(elapsed, plan) {
   return sum(studied);
 }
 
+/* ---------- Start and end times ---------- */
+
+/** All times in which the session has been running, as { from, to } in ms. */
+function runningTimes(session) {
+  const { log = [], run, el } = session;
+  const sinceStart = elapsedTime(session) - el;
+  return run && sinceStart > 0 ? [...log, { from: run, to: run + sinceStart }] : log;
+}
+
+/** The part of them that belongs to the elapsed time from `start` to `end`. */
+function timesBetween(session, start, end) {
+  const times = runningTimes(session);
+  // A session that was started before times were recorded has gone on for longer than they say
+  let position = elapsedTime(session) - sum(times.map(({ from, to }) => to - from));
+  const parts = times.map(({ from, to }) => {
+    const partStart = from + Math.max(0, start - position);
+    const partEnd = from + Math.min(to - from, end - position);
+    position += to - from;
+    return { from: partStart, to: partEnd };
+  });
+  return parts.filter(({ from, to }) => to > from);
+}
+
+/** The session as it is saved when its clock stops. */
+const stoppedSession = (session) => ({
+  ...session,
+  el: elapsedTime(session),
+  run: 0,
+  log: runningTimes(session),
+});
+
 /* ---------- Actions ---------- */
 
 function startSession() {
@@ -118,8 +150,7 @@ function startSession() {
 }
 
 function pauseSession() {
-  const session = currentSession();
-  saveSession({ ...session, el: elapsedTime(session), run: 0 });
+  saveSession(stoppedSession(currentSession()));
   logStudyTime({ includeCurrentRound: true });
 }
 
@@ -164,6 +195,16 @@ function changeCategory(category) {
 
 /* ---------- Logging ---------- */
 
+const roundEntryId = (session, round) => `${session.id}-${round}`;
+
+/** The entry of a round that is not over yet is written again and again, so it cannot be edited. */
+function isStillGrowing(entryId) {
+  const session = currentSession();
+  if (!session) return false;
+  const phase = currentPhase(elapsedTime(session), sessionPlan(session));
+  return phase.isFocus && !phase.isFinished && entryId === roundEntryId(session, phase.round);
+}
+
 /**
  * Adds finished rounds to the study diary, and on request the current one too. Every round has a
  * fixed entry id, so it is never logged twice. Returns whether anything changed.
@@ -190,7 +231,9 @@ function logStudyTime({ includeCurrentRound }) {
     const endedAt =
       isComplete && session.run ? session.run + roundStart + focusLength - session.el : Date.now();
     const date = loggedDate || toDateString(new Date(endedAt));
-    writeStudyEntry(date, { id: `${session.id}-${round}`, c: session.c, min: minutes });
+    const at = timesBetween(session, roundStart, roundStart + studied);
+    const entry = { id: roundEntryId(session, round), c: session.c, min: minutes };
+    writeStudyEntry(date, at.length ? { ...entry, at } : entry);
     credits[round] = [date, minutes];
     hasChanged = true;
   }
