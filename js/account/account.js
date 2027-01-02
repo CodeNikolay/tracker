@@ -140,6 +140,7 @@ async function loadFirstTime(storage) {
   isStorageReady = true;
   state.notice = '';
   state.isDemo = !ownData.cfg;
+  addBreaksToOldEntries();
   if (account.form === 'newPassword') {
     renderWhenIdle(); // the new password may be half typed
     return;
@@ -181,6 +182,7 @@ const hasDeviceDiary = () => isSignedIn() && Boolean(readLocalData().cfg);
 
 function takeOverDeviceDiary() {
   addDocuments(readLocalData());
+  addBreaksToOldEntries();
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(OLD_STORAGE_KEY);
 }

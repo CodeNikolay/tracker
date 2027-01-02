@@ -118,14 +118,6 @@
   --third: #4bab96;
 }
 
-:root[data-mode='dark'][data-theme='christmas'] {
-  --hue: 30;
-  --tint: 0.006;
-  --accent: #ef7466;
-  --second: #d3ab4c;
-  --third: #55b285;
-}
-
 :root[data-mode='dark'][data-theme='valentine'] {
   --hue: 10;
   --tint: 0.02;
@@ -278,14 +270,6 @@
   --accent: #8a6414;
   --second: #4f56b8;
   --third: #1f7d6b;
-}
-
-:root[data-mode='light'][data-theme='christmas'] {
-  --hue: 30;
-  --tint: 0.004;
-  --accent: #b3352c;
-  --second: #86650f;
-  --third: #257a50;
 }
 
 :root[data-mode='light'][data-theme='valentine'] {

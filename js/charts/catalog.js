@@ -27,7 +27,7 @@ function nutrientPoints(index, days) {
 function averageSubtitle(points, unit, decimals = 0) {
   const values = pointValues(points);
   if (!values.length) return t('Per day');
-  return t('Average {mean} per day, dashed line: goal', {
+  return t('Average {mean} per day', {
     mean: `${formatNumber(average(values), decimals)} ${unit}`,
   });
 }

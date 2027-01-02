@@ -112,7 +112,10 @@ function currentSeason() {
   return SEASONS.find((season) => season.id === preferences.season) || seasonOfDate(new Date());
 }
 
-const currentTheme = () => currentSeason() || chosenTheme();
+const hasOwnColours = (season) => Boolean(season?.dark);
+
+/** What the colours come from: the season, or the chosen theme if the season has none. */
+const currentTheme = () => (hasOwnColours(currentSeason()) ? currentSeason() : chosenTheme());
 
 const currentFont = () => FONTS.find((font) => font.id === preferences.font) || FONTS[0];
 

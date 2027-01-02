@@ -1,5 +1,6 @@
 /*
- * Seasonal themes: colours for a time of the year and a quiet effect such as falling snow.
+ * Seasonal themes: colours for a time of the year and a quiet effect such as falling snow. A season
+ * without colours keeps those of the chosen theme.
  *
  * This file runs before preferences.js, which chooses the colours. They are in css/themes.css,
  * the effects are drawn in season-effects.js. The first season in the list whose time has come
@@ -51,8 +52,6 @@ const SEASONS = [
     name: 'Christmas time',
     effect: 'crystals',
     isNow: (date) => isBetween(date, '12-01', '01-06'),
-    dark: ['#1e1b1a', '#ef7466'],
-    light: ['#f9f7f7', '#b3352c'],
   },
   {
     id: 'valentine',

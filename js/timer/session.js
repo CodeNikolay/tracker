@@ -2,13 +2,14 @@
  * Study session: planning, elapsed time and logging of study time.
  *
  * The plan is `rounds` times study time with a break between two rounds. By default that is
- * three hours of study with three breaks, one at every checkpoint of the hiking route.
+ * three hours of study with three breaks, one at every checkpoint of the hiking route. Breaks count
+ * as study time too.
  *
  * A running session is saved in the document "timer":
  *   id, c (category), f / p / n (study minutes, break minutes, rounds),
  *   el (elapsed ms), run (start time in ms, 0 while paused),
  *   log (when it has been running so far: { from, to } in ms),
- *   cred (what is already logged: round -> [date, minutes])
+ *   cred (what is already logged: round -> [date, minutes, category])
  */
 
 const MINUTE = 60 * 1000;
@@ -91,15 +92,6 @@ function currentPhase(elapsed, plan) {
     fraction: 1,
     remaining: 0,
   };
-}
-
-/** Study time in ms after `elapsed` ms, without breaks. While a session is paused nothing elapses. */
-function studiedTime(elapsed, plan) {
-  const studied = plan.phases.map((length, index) => {
-    const start = sum(plan.phases.slice(0, index));
-    return index % 2 === 0 ? clamp(elapsed - start, 0, length) : 0;
-  });
-  return sum(studied);
 }
 
 /* ---------- Start and end times ---------- */
@@ -202,11 +194,13 @@ function isStillGrowing(entryId) {
   const session = currentSession();
   if (!session) return false;
   const phase = currentPhase(elapsedTime(session), sessionPlan(session));
-  return phase.isFocus && !phase.isFinished && entryId === roundEntryId(session, phase.round);
+  return !phase.isFinished && entryId === roundEntryId(session, phase.round);
 }
 
 /**
- * Adds finished rounds to the study diary, and on request the current one too. Every round has a
+ * Adds finished rounds to the study diary, and on request the current one too. The break after a
+ * round counts as study time and belongs to its entry, only paused time does not count. A round is
+ * therefore logged when its break begins and once more when the break is over. Every round has a
  * fixed entry id, so it is never logged twice. Returns whether anything changed.
  */
 function logStudyTime({ includeCurrentRound }) {
@@ -220,21 +214,31 @@ function logStudyTime({ includeCurrentRound }) {
   let hasChanged = false;
 
   for (let round = 0; round < plan.rounds; round += 1) {
+    const isLastRound = round === plan.rounds - 1;
+    const roundLength = focusLength + (isLastRound ? 0 : plan.pause * MINUTE);
     const roundStart = round * (plan.focus + plan.pause) * MINUTE;
-    const studied = Math.min(focusLength, elapsed - roundStart);
-    const isComplete = studied >= focusLength;
+    const studied = Math.min(roundLength, elapsed - roundStart);
     const minutes = Math.floor(studied / MINUTE);
-    const [loggedDate, loggedMinutes] = credits[round] || [];
-    const isDue = isComplete || includeCurrentRound;
+    const [loggedDate, loggedMinutes = 0, loggedCategory] = credits[round] || [];
+
+    const isBreakOver = studied >= roundLength;
+    const isBreakNew = studied >= focusLength && loggedMinutes < plan.focus;
+    const isDue = isBreakOver || isBreakNew || includeCurrentRound;
     if (!isDue || minutes < 1 || minutes === loggedMinutes) continue;
 
-    const endedAt =
-      isComplete && session.run ? session.run + roundStart + focusLength - session.el : Date.now();
+    const roundEnd = roundStart + studied;
+    const endedAt = session.run ? session.run + roundEnd - session.el : Date.now();
     const date = loggedDate || toDateString(new Date(endedAt));
-    const at = timesBetween(session, roundStart, roundStart + studied);
-    const entry = { id: roundEntryId(session, round), c: session.c, min: minutes };
-    writeStudyEntry(date, at.length ? { ...entry, at } : entry);
-    credits[round] = [date, minutes];
+    const category = loggedCategory ?? session.c;
+    const at = timesBetween(session, roundStart, roundEnd);
+    writeStudyEntry(date, {
+      id: roundEntryId(session, round),
+      c: category,
+      min: minutes,
+      b: Math.max(0, minutes - plan.focus),
+      ...(at.length && { at }),
+    });
+    credits[round] = [date, minutes, category];
     hasChanged = true;
   }
 
@@ -248,6 +252,74 @@ function writeStudyEntry(date, entry) {
   day.learn = [...otherEntries, entry];
   documents()[dayKey(date)] = day;
   saveDocument(dayKey(date));
+}
+
+/* ---------- Entries from before breaks counted ---------- */
+
+const LONGEST_STUDY_BREAK = PLAN_LIMITS.pause[1]; // minutes
+
+/**
+ * Entries of rounds as a list of { key, entry, next }, `next` being the entry of the following round
+ * of the same session. Entries by hand have no number of a round at the end of their id.
+ */
+function loggedRounds() {
+  const rounds = new Map();
+  for (const key of Object.keys(ownData).filter((id) => id.startsWith('d-'))) {
+    for (const entry of ownData[key].learn || []) {
+      const [, sessionId, round] = /^(.+)-(\d+)$/.exec(entry.id) ?? [];
+      if (sessionId) rounds.set(entry.id, { key, entry, sessionId, round: Number(round) });
+    }
+  }
+  return [...rounds.values()].map((item) => ({
+    ...item,
+    next: rounds.get(`${item.sessionId}-${item.round + 1}`)?.entry,
+  }));
+}
+
+/** Minutes from the end of an entry to the start of the next one, null if the times are unknown. */
+function breakBetween({ entry, next }) {
+  if (!entry.at?.length || !next.at?.length) return null;
+  const minutes = Math.round((next.at[0].from - entry.at.at(-1).to) / MINUTE);
+  return minutes >= 0 && minutes <= LONGEST_STUDY_BREAK ? minutes : null;
+}
+
+/**
+ * Adds the breaks to entries that were logged without them, recognisable by the missing field `b`.
+ * A break is as long as the shortest time between two rounds of the session, because a pause can
+ * only make it longer. Without known times it is the break of the current plan. Whatever was
+ * changed has `b` afterwards, so nothing is added twice. Returns whether anything changed.
+ */
+function addBreaksToOldEntries() {
+  if (state.isDemo) return false;
+  const oldRounds = loggedRounds().filter(
+    ({ entry, next, sessionId }) =>
+      next && entry.b === undefined && sessionId !== ownData.timer?.id,
+  );
+  const usualBreak = ownData.cfg?.timerPlan?.pause ?? DEFAULT_PLAN.pause;
+  const breakOfSession = new Map();
+  for (const round of oldRounds) {
+    const minutes = breakBetween(round);
+    if (minutes === null) continue;
+    const shortest = breakOfSession.get(round.sessionId) ?? LONGEST_STUDY_BREAK;
+    breakOfSession.set(round.sessionId, Math.min(shortest, minutes));
+  }
+
+  const changedKeys = new Set();
+  for (const { key, entry, sessionId } of oldRounds) {
+    const minutes = breakOfSession.get(sessionId) ?? usualBreak;
+    const changed = { ...entry, min: entry.min + minutes, b: minutes };
+    if (entry.at?.length) {
+      const { to } = entry.at.at(-1);
+      changed.at = [...entry.at, { from: to, to: to + minutes * MINUTE }];
+    }
+    ownData[key] = {
+      ...ownData[key],
+      learn: ownData[key].learn.map((existing) => (existing.id === entry.id ? changed : existing)),
+    };
+    changedKeys.add(key);
+  }
+  changedKeys.forEach(saveDocument);
+  return changedKeys.size > 0;
 }
 
 /* ========== Trail ========== */

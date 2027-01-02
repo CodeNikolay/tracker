@@ -5,7 +5,8 @@
  *   cfg            settings: habits, foods (own foods), hide (hidden charts), p (profile),
  *                  g (own goals), water (ml), cats (study categories), scene, timerPlan
  *   d-2026-05-31   one day: foods [{ id, n, g, m, v }], water, h (habits), sets, sport, kg,
- *                  learn [{ id, c (category), min, at [{ from, to }] (times in ms, if known) }]
+ *                  learn [{ id, c (category), min, b (minutes of break in it),
+ *                  at [{ from, to }] (times in ms, if known) }]
  *   timer          the running study session, see js/timer/session.js
  *
  * The short field names are part of the saved format. Renaming them would lose existing entries.
@@ -119,6 +120,7 @@ function useLocalStorage(notice = '') {
   isStorageReady = true;
   state.isDemo = !ownData.cfg;
   state.notice = notice;
+  addBreaksToOldEntries();
   render();
 }
 
@@ -219,6 +221,7 @@ function receiveSnapshot(snapshot) {
   ownData = received;
 
   if (isStorageReady) {
+    addBreaksToOldEntries();
     if (!snapshot.metadata.hasPendingWrites && !state.isDemo) renderWhenIdle();
     return;
   }
@@ -227,6 +230,7 @@ function receiveSnapshot(snapshot) {
   state.notice = '';
   if (!ownData.cfg) importLocalData();
   state.isDemo = !ownData.cfg;
+  addBreaksToOldEntries();
   render();
 }
 

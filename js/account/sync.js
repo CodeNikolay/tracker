@@ -151,6 +151,8 @@ function createAccountStorage({ client, userId, onStatus }) {
     lastExchange = Date.now();
     if (!isActive) return false;
     writeToDevice();
+    // Only with everything from the server it is known which rounds belong together
+    if (isComplete && isStorageReady && addBreaksToOldEntries()) hasNews = true;
     if (hasNews && isStorageReady) {
       if (state.isDemo && !hadDiary && ownData.cfg) state.isDemo = false;
       renderWhenIdle();

@@ -22,8 +22,9 @@ function segmentedChoice(action, options, selected, label) {
 
 /** A button for a theme or a season with its colours in dark and light. */
 function themeChoice(theme, { action, isChosen, name = t(theme.name) }) {
-  const [darkCard, darkAccent] = theme.dark;
-  const [lightCard, lightAccent] = theme.light;
+  const { dark, light } = hasOwnColours(theme) ? theme : chosenTheme();
+  const [darkCard, darkAccent] = dark;
+  const [lightCard, lightAccent] = light;
   return `
     <button class="choice" data-action="${action}" data-value="${theme.id}"
       aria-pressed="${isChosen}">
@@ -35,7 +36,7 @@ function themeChoice(theme, { action, isChosen, name = t(theme.name) }) {
 }
 
 function themeChoices() {
-  const isSeasonal = Boolean(currentSeason());
+  const isSeasonal = hasOwnColours(currentSeason());
   return THEMES.map((theme) =>
     themeChoice(theme, {
       action: 'setTheme',

@@ -222,16 +222,16 @@ function statusText({ scene, session, plan, phase }) {
 }
 
 function summaryText({ session, plan, phase, elapsed }) {
-  const time = formatDuration(plan.focus * plan.rounds);
+  const time = formatDuration(plan.duration / MINUTE);
   if (phase.isFinished) return t('{time} studied', { time });
   if (session) {
-    const studyLeft = plan.focus * plan.rounds * MINUTE - studiedTime(elapsed, plan);
-    return t('{time} of study left', { time: formatDuration(Math.ceil(studyLeft / MINUTE)) });
+    const timeLeft = Math.ceil((plan.duration - elapsed) / MINUTE);
+    return t('{time} of study left', { time: formatDuration(timeLeft) });
   }
-  const studyText = t('{time} of study', { time });
   const breakCount = plan.rounds - 1;
-  if (!breakCount || !plan.pause) return studyText;
-  return `${studyText}, ${plural(breakCount, 'break', 'breaks')}`;
+  if (!breakCount || !plan.pause) return t('{time} of study', { time });
+  const breaks = plural(breakCount, 'break', 'breaks');
+  return t('{time} of study, including {breaks}', { time, breaks });
 }
 
 function updateTexts(view) {

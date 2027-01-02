@@ -469,7 +469,8 @@ const settingsActions = {
 
   setTheme(theme) {
     setPreference('theme', theme);
-    setPreference('season', 'off');
+    // Otherwise the colours of the season would cover it
+    if (hasOwnColours(currentSeason())) setPreference('season', 'off');
     render();
   },
 

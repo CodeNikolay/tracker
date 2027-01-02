@@ -224,7 +224,7 @@ function studyEntryForm() {
         ${timeField('edit-study-from', t('Started at'), times.from)}
         ${timeField('edit-study-to', t('Ended at'), times.to)}
       </div>
-      <small>${t('Breaks and pauses in between do not count as study time.')}</small>`,
+      <small>${t('Breaks count as study time. Time in which the timer was paused does not.')}</small>`,
     buttons: `<button class="primary" data-action="saveStudyEntry">${t('Save')}</button>`,
   });
 }

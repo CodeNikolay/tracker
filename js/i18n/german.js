@@ -109,8 +109,7 @@ const GERMAN = {
   Rate: 'Quote',
   Time: 'Zeit',
   'Per day': 'Pro Tag',
-  'Average {mean} per day, dashed line: goal':
-    'Im Schnitt {mean} pro Tag, gestrichelte Linie: Ziel',
+  'Average {mean} per day': 'Im Schnitt {mean} pro Tag',
   'By macro.': 'Nach Makros.',
   'Share of calories, daily average': 'Anteil der Kalorien, Tagesdurchschnitt',
   'Share per meal, daily average': 'Anteil je Mahlzeit, Tagesdurchschnitt',
@@ -296,8 +295,8 @@ const GERMAN = {
   'Edit study time': 'Lernzeit bearbeiten',
   'Started at': 'Beginn',
   'Ended at': 'Ende',
-  'Breaks and pauses in between do not count as study time.':
-    'Pausen dazwischen zählen nicht als Lernzeit.',
+  'Breaks count as study time. Time in which the timer was paused does not.':
+    'Pausen zählen als Lernzeit. Zeit, in der der Timer angehalten war, zählt nicht.',
   'Enter both start and end, or neither.': 'Gib Beginn und Ende an oder keines von beiden.',
   'The study time is longer than the time between start and end.':
     'Die Lernzeit ist länger als die Zeit zwischen Beginn und Ende.',
@@ -359,6 +358,7 @@ const GERMAN = {
   'End session': 'Lernzeit beenden',
   'Study time {round} of {rounds}': 'Lernzeit {round} von {rounds}',
   '{time} of study': '{time} Lernzeit',
+  '{time} of study, including {breaks}': '{time} Lernzeit, inklusive {breaks}',
   '{time} of study left': 'Noch {time} Lernzeit',
   'Session ended, {time} of study time logged.': 'Sitzung beendet, {time} Lernzeit eingetragen.',
   'Session ended, less than a minute is not logged.':

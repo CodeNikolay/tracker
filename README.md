@@ -135,12 +135,12 @@ To put the app online, publish the project folder as it is on any host for stati
 
 The choices are kept per browser, separate from the diary.
 
-- **Themes:** a theme is a set of colours in `css/themes.css` and an entry in `THEMES` in `js/preferences.js`. A season is an entry in `js/seasons.js` with colours in `css/themes.css`.
+- **Themes:** a theme is a set of colours in `css/themes.css` and an entry in `THEMES` in `js/preferences.js`. A season is an entry in `js/seasons.js` with colours in `css/themes.css`. Without colours, like Christmas, it only adds its effect to the chosen theme.
 - **Language:** in the code, `t('Save')` returns the text in the chosen language; the English text is the key. Entries are always saved with their English names.
 
 ## Study timer
 
-By default a session has three hours of study in four rounds of 45 minutes, with three breaks of 10 minutes. On pictures with a trail the dot walks from one place to the next while you study and rests at a checkpoint during each break.
+By default a session has three hours of study in four rounds of 45 minutes, with three breaks of 10 minutes. Breaks count as study time, so this session is logged with 3 h 30 min. Only the time in which the timer is paused does not count. On pictures with a trail the dot walks from one place to the next while you study and rests at a checkpoint during each break.
 
 Every round is logged with the times at which it was started, paused and ended. Two charts on the study page show how the study time is spread over the day, on the selected day and on average. An entry can be changed afterwards.
 
